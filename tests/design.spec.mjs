@@ -34,6 +34,27 @@ test('mobile navigation and calendar expose the selected page and selected date'
  await expect(page.getByRole('heading',{name:'Daily Sadhana',exact:true})).toBeVisible();
 });
 
+test('calendar imports a local Ekadashi and Parana, keeps progress available and restores the import',async({page})=>{
+ await open(page,'calendar');
+ await page.getByRole('button',{name:'Import Vaishnava calendar'}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.getByLabel('Calendar city').fill('Dhaka');
+ await dialog.getByLabel('Calendar time zone').fill('Asia/Dhaka');
+ await dialog.getByLabel('iCalendar file').setInputFiles({name:'sample.ics',mimeType:'text/calendar',buffer:Buffer.from([
+  'BEGIN:VCALENDAR','BEGIN:VEVENT','DTSTART;VALUE=DATE:20261217','SUMMARY:Sample Ekadashi','END:VEVENT',
+  'BEGIN:VEVENT','DTSTART:20261218T003000Z','DTEND:20261218T021500Z','SUMMARY:Break fast','END:VEVENT','END:VCALENDAR'
+ ].join('\r\n'))});
+ await dialog.getByRole('button',{name:'Import calendar',exact:true}).click();
+ await expect(page.getByText('Dhaka · Asia/Dhaka')).toBeVisible();
+ const parana=page.locator('.day-cell').filter({hasText:'Break fast'});
+ await parana.click();
+ await expect(page.getByText(/Parana · 06:30–08:15/)).toBeVisible();
+ await expect(page.getByRole('heading',{name:'My practice'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByText('Dhaka · Asia/Dhaka')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Open daily record'})).toBeVisible();
+});
+
 test('library tabs and search have specific empty states and keep books available',async({page})=>{
  await open(page,'library');
  await page.getByRole('searchbox',{name:'Search books'}).fill('unmatched title');

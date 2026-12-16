@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
 import { dateLabel, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
-import { Empty, Field, Lotus, NewButton, PageTop, Tabs, download, useText } from './ui';
+import { Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Tabs, download, useText } from './ui';
+import { importVaishnavaCalendar } from './vaishnava-calendar.mjs';
 import { activityMetrics, detailsFor } from './personalization.mjs';
 import { dateField, field, minsField, notesField, RecordEditor, Records, Stats, titleField, useRemove } from './practice';
 export function report(docs,prefs,from,to) {
@@ -140,6 +141,10 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  const [month,setMonth]=useState('');
  const [entry,setEntry]=useState(null);
  const [filter,setFilter]=useState('All events');
+ const [showImport,setShowImport]=useState(false);
+ const [importError,setImportError]=useState('');
+ const [importing,setImporting]=useState(false);
+ const source=docs['vaishnava:active'];
  const current=month||date.slice(0,7);
  const first=current+'-01';
  const day=new Date(first+'T12:00:00Z');
@@ -148,19 +153,57 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  const days=totalDates(first,shift(next,-1),31);
  const entries=list(docs,'calendar');
  const visible=entries.filter(x=>filter==='All events'||x.type===filter);
+ const festivals=filter==='Personal'?[]:source?.events||[];
+ const practice=summary(docs,date,prefs);
  const remove=useRemove(update,notify,'calendar');
  function move(value){setMonth(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+value,1,12)).toISOString().slice(0,7));}
- return <div><PageTop eyebrow="Plan ahead" title="Calendar" guide="calendar" action={<NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton>}/>
+ async function importCalendar(event) {
+  event.preventDefault();
+  const values=new FormData(event.currentTarget);
+  const file=values.get('calendar');
+  setImportError('');
+  setImporting(true);
+  try {
+   if(!file?.size||file.size>2_000_000)throw new Error('Choose an iCalendar file under 2 MB.');
+   const city=values.get('city').trim();
+   const zone=values.get('zone').trim();
+   if(!city||!zone)throw new Error('Enter the city and time zone used in the calendar export.');
+   const events=importVaishnavaCalendar(await file.text(),zone);
+   update({'vaishnava:active':{city,zone,events}});
+   const focus=events.find(item=>item.date>=today)||events.at(-1);
+   setDate(focus.date);setMonth(focus.date.slice(0,7));setFilter('All events');setShowImport(false);
+   notify('Vaishnava calendar imported.');
+  } catch(error){setImportError(error instanceof RangeError?'Enter a valid time zone, such as Asia/Dhaka.':error.message);}
+  finally{setImporting(false);}
+ }
+ return <div><PageTop eyebrow="Plan ahead" title="Calendar" guide="calendar" action={<div className="row"><button className="secondary" onClick={()=>{setImportError('');setShowImport(true);}}>Import Vaishnava calendar</button><NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton></div>}/>
  <div className="calendar-layout"><section className="panel form calendar-month"><div className="row between"><h2 aria-live="polite">{dateLabel(first,prefs.language,{month:'long',year:'numeric'})}</h2><div className="row"><button className="icon-btn" aria-label="Previous month" onClick={()=>move(-1)}><ArrowLeft size={16}/></button><button className="icon-btn" aria-label="Next month" onClick={()=>move(1)}><ArrowRight size={16}/></button></div></div>
  <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'short'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
   const data=summary(docs,key,prefs);
   const events=visible.filter(x=>x.date===key);
-  const detail=events[0]?.title||(data.recorded?data.count+' rounds':'');
+  const festival=festivals.find(item=>item.date===key);
+  const detail=festival?.title||events[0]?.title||(data.recorded?data.count+' rounds':'');
   const dayNumber=Number(key.slice(-2));
   const descriptionId='calendar-date-'+key;
-  return <button className="day-cell" key={key} data-event={events.length>0} aria-pressed={key===date} aria-current={key===today?'date':undefined} aria-describedby={descriptionId} onClick={()=>setDate(key)}><span>{dayNumber}</span>{detail&&<small className="calendar-day-detail">{detail}</small>}<span id={descriptionId} hidden>{dateLabel(key,prefs.language)}</span></button>;
+  return <button className="day-cell" key={key} data-event={events.length>0||Boolean(festival)} aria-pressed={key===date} aria-current={key===today?'date':undefined} aria-describedby={descriptionId} onClick={()=>setDate(key)}><span>{dayNumber}</span>{detail&&<small className="calendar-day-detail">{detail}</small>}<span id={descriptionId} hidden>{dateLabel(key,prefs.language)}{festival?' · '+festival.title:''}</span></button>;
  })}</div><div className="calendar-key"><span>Event</span><span>Practice logged</span></div></section>
- <section className="panel form calendar-agenda"><div className="eyebrow">Selected day</div><h2>{dateLabel(date,prefs.language)}</h2><Tabs value={filter} set={setFilter} options={['All events','Personal','Festival']}/><Records items={visible.filter(x=>x.date===date)} empty="No events on this day" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/><button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button><p className="muted">Festival dates shown here are personal entries. Verify local observance and parana timings with your temple.</p></section></div>
+ <section className="panel form calendar-agenda"><div className="eyebrow">Selected day</div><h2>{dateLabel(date,prefs.language)}</h2><Tabs value={filter} set={setFilter} options={['All events','Personal','Festival']}/>
+ {filter!=='Personal'&&<section className="form"><h3>Vaishnava calendar</h3>
+ <p className="muted">{source?source.city+' · '+source.zone:'Import a GCal export for your city to see festivals, Ekadashi, and Parana.'}</p>
+ {source&&<ul className="record-list">{festivals.filter(item=>item.date===date).map((item,index)=><li key={index}><div><strong>{item.title}</strong><small>{[item.category,item.time&&[item.time,item.end].filter(Boolean).join('–'),item.notes].filter(Boolean).join(' · ')}</small></div></li>)}</ul>}
+ </section>}
+ <Records items={visible.filter(x=>x.date===date)} empty="No personal entries for this selection" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>
+ <h3>My practice</h3>{practice.recorded?<p>{practice.count} / {practice.target} Japa rounds · {practice.day.arati||'Arati unlogged'} · {practice.study} min study</p>:<p className="muted">No practice recorded for this day.</p>}
+ <button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button></section></div>
+ {showImport&&<Modal title="Import Vaishnava calendar" close={()=>setShowImport(false)}><form className="form" onSubmit={importCalendar}>
+ <p>Export an iCalendar file for your location from <a href="https://github.com/gopaladasa/GCAL-for-Windows" target="_blank" rel="noreferrer">GCal</a>, or download a <a href="https://www.vaisnavacalendar.info/calendar-file-downloads/ics-ical-calendar-files" target="_blank" rel="noreferrer">city calendar file</a>. Enter the city and time zone used for the file.</p>
+ <Field label="Calendar city" required><input name="city" required maxLength={80} defaultValue={source?.city}/></Field>
+ <Field label="Calendar time zone" required><input name="zone" required maxLength={80} placeholder="Asia/Dhaka" defaultValue={source?.zone||prefs.zone||Intl.DateTimeFormat().resolvedOptions().timeZone}/></Field>
+ <Field label="iCalendar file" required><input name="calendar" type="file" accept=".ics,text/calendar" required/></Field>
+ {source&&<p className="muted">Importing replaces the current Vaishnava calendar.</p>}
+ {importError&&<ErrorMessage>{importError}</ErrorMessage>}
+ <footer><button className="secondary" type="button" onClick={()=>setShowImport(false)}>Cancel</button><button className="primary" disabled={importing}>{importing?'Importing…':'Import calendar'}</button></footer>
+ </form></Modal>}
  {entry&&<RecordEditor title="Calendar event" description="A source or location is required for festival events." entry={entry} close={()=>setEntry(null)} fields={[titleField,dateField,field('time','Start time','time'),field('type','Category',null,{options:['Personal','Festival'],required:true}),field('source','Festival source or location','text',{optional:false}),notesField]} save={v=>{if(v.type==='Festival'&&!v.source?.trim())throw new Error('Enter the festival source or location.');update({['calendar:'+(entry.id||id())]:v});setEntry(null);setDate(v.date);setMonth(v.date.slice(0,7));notify('Event saved.');}}/>}</div>;
 }
 
