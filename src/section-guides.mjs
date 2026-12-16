@@ -126,14 +126,14 @@ export const sectionGuides = {
   'प्रकाशित समूह देखने और पसंदीदा समूह में शामिल होने के लिए साइन इन करें। अपने समूह शामिल हुए समूहों की सूची में पाएँ।',
  ],
  mentor: [
-  'Adults can request a mentor connection. When your mentor accepts, they can see your recent Japa, Mangal Arati, and study totals. You can stop automatic sharing under Connections.',
-  'প্রাপ্তবয়স্করা মেন্টরের সঙ্গে সংযোগের অনুরোধ করতে পারেন। মেন্টর গ্রহণ করলে তিনি আপনার সাম্প্রতিক জপ, মঙ্গল আরতি ও পড়াশোনার মোট হিসাব দেখতে পারবেন। Connections থেকে স্বয়ংক্রিয় শেয়ার বন্ধ করতে পারবেন।',
-  'वयस्क मेंटर से जुड़ने का अनुरोध कर सकते हैं। मेंटर की स्वीकृति के बाद वे आपके हाल के जप, मंगल आरती और पढ़ाई के कुल आँकड़े देख सकते हैं। Connections में आप अपने आप होने वाली साझेदारी बंद कर सकते हैं।',
+  'Adults can request a mentor connection. After acceptance, the mentor can open the practice reports you agree to share. Manage detailed reports and automatic sharing under Connections.',
+  'প্রাপ্তবয়স্করা মেন্টরের সঙ্গে সংযোগের অনুরোধ করতে পারেন। মেন্টর গ্রহণ করলে তিনি আপনার অনুমতি দেওয়া রিপোর্ট দেখতে পারবেন। Connections থেকে বিস্তারিত রিপোর্ট ও স্বয়ংক্রিয় শেয়ার নিয়ন্ত্রণ করুন।',
+  'वयस्क मेंटर से जुड़ने का अनुरोध कर सकते हैं। स्वीकृति के बाद मेंटर आपकी अनुमति वाली अभ्यास रिपोर्ट देख सकते हैं। Connections में विस्तृत रिपोर्ट और अपने आप साझा होने वाले आँकड़े प्रबंधित करें।',
  ],
  admin: [
-  'Administrators can publish community groups, review moderation reports, and inspect the audit log. The Super Admin can also manage roles and view practice totals in Users and roles.',
-  'অ্যাডমিনরা কমিউনিটি গ্রুপ প্রকাশ করতে, রিপোর্ট পর্যালোচনা করতে ও অডিট লগ দেখতে পারেন। Super Admin Users and roles থেকে রোল পরিচালনা ও অনুশীলনের মোট হিসাব দেখতে পারেন।',
-  'व्यवस्थापक समुदाय समूह प्रकाशित कर सकते हैं, मॉडरेशन रिपोर्ट देख सकते हैं और ऑडिट लॉग पढ़ सकते हैं। Super Admin Users and roles में भूमिकाएँ बदल सकते हैं और अभ्यास के कुल आँकड़े देख सकते हैं।',
+  'Find a member to view and print a weekly or monthly practice report. Administrators can publish groups and review moderation reports. The Super Admin also manages roles in Users and roles.',
+  'সাপ্তাহিক বা মাসিক অনুশীলনের রিপোর্ট দেখতে ও প্রিন্ট করতে সদস্য খুঁজুন। অ্যাডমিনরা গ্রুপ প্রকাশ ও মডারেশন রিপোর্ট পর্যালোচনা করতে পারেন। Super Admin Users and roles থেকে রোল পরিচালনা করেন।',
+  'साप्ताहिक या मासिक अभ्यास रिपोर्ट देखने और प्रिंट करने के लिए सदस्य खोजें। व्यवस्थापक समूह प्रकाशित कर सकते हैं और मॉडरेशन रिपोर्ट देख सकते हैं। Super Admin Users and roles में भूमिकाएँ भी प्रबंधित करते हैं।',
  ],
  studyOverview: [
   'Start by adding a subject. Use the overview to check upcoming work, exams, and today’s study progress.',

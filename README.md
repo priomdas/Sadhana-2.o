@@ -53,9 +53,11 @@ insert into public.sadhana_roles (user_id, role, display_name)
 values ('00000000-0000-0000-0000-000000000000', 'super_admin', 'Display name');
 ```
 
-Open `/#admin` and use **Users and roles** as the Super Admin. Search by email or user ID to grant or remove Admin and Mentor independently. The Super Admin can view per-user Japa, Mangal Arati and study totals for the last 7 or 30 days. Role changes and Super Admin progress reads are recorded in the audit log. Admins retain community publishing and moderation access.
+In `/#admin`, Admins can search **Member progress** by email or user ID. Super Admins use **Users and roles**, where they can also grant or remove Admin and Mentor independently. **View progress** opens a weekly (7-day) or monthly (30-day) report with a selectable end date, activity chart, daily breakdown and **Print / PDF**. Reports use synced practice records and the member's configured time zone, with the viewer's time zone as fallback. Detailed report reads and role changes enter the audit log.
 
-An adult requesting a mentor can enable automatic sharing of the same three totals for the last 7 days. The mentor must accept before seeing those totals. Existing connections can enable sharing in Mentor Connect. The devotee can stop automatic sharing or remove the connection. Optional manual snapshots remain separate. Date windows use the hosted database date, and individual workspace documents stay owner-scoped.
+Adults asking for a new mentor can consent to detailed reports before sending the request. Mentors get access after acceptance. Existing connections keep their original sharing settings. A devotee can enable **Share detailed practice reports** for an accepted connection, turn it off independently, or stop automatic sharing altogether. Optional manual snapshots remain available. Both reporting paths exclude journals, personal notes, and raw workspace documents.
+
+For an existing deployment with migration 003 applied, run `supabase/migrations/202612170004_detailed_practice_reports.sql` before deploying the detailed report UI.
 
 ## Deploy
 

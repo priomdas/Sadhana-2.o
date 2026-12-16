@@ -2,7 +2,16 @@ import { expect,test } from '@playwright/test';
 import { mockSignedInWorkspace } from './workspace-fixture.mjs';
 
 const member={id:'user-2',email:'a-long-sadhana-account-name-for-small-screens@example.test',roles:['admin']};
-const report={from:'2026-12-10',to:'2026-12-16',rounds:14,arati:3,study:95};
+const makeReport=(days,end='2026-12-16',recorded=true)=>{
+ const rows=Array.from({length:days},(_,index)=>{
+  const date=new Date(end+'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate()+index-days+1);
+  return {date:date.toISOString().slice(0,10),count:recorded?2:0,target:16,morning:recorded?2:0,
+   chanting:0,reading:recorded?20:0,study:recorded?5:0,hearing:0,seva:0,recorded,
+   aratiStatus:recorded?'Attended at home':null,rest:false};
+ });
+ return {from:rows[0].date,to:end,today:'2026-12-16',rows};
+};
 
 test('Super Admin can add a second role, open progress, and remove one role',async({page,context})=>{
  await mockSignedInWorkspace(context);
@@ -13,7 +22,7 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
    case 'view': return route.fulfill({json:{role:'admin',roles:['super_admin'],groups:[],mentors:[],links:[]}});
    case 'admin-view': return route.fulfill({json:{users:2,groups:0,reports:[],audit:[]}});
    case 'super-users': return route.fulfill({json:[member]});
-   case 'super-progress': return route.fulfill({json:args.days===30?{...report,study:140}:report});
+   case 'admin-practice-report': return route.fulfill({json:makeReport(args.days,args.end)});
    default:
     changes.push({action,...args});
     return route.fulfill({json:{ok:true}});
@@ -24,12 +33,12 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
  await expect(page.getByText('Admin · Mentor',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'View progress'}).click();
  const dialog=page.getByRole('dialog',{name:'Practice progress'});
- await expect(dialog.getByText('95',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('35 min',{exact:true})).toBeVisible();
  await page.setViewportSize({width:820,height:900});
- await dialog.getByRole('button',{name:'Last 30 days'}).click();
- await expect(dialog.getByText('140',{exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:'Monthly'}).click();
+ await expect(dialog.getByText('150 min',{exact:true})).toBeVisible();
  await page.setViewportSize({width:360,height:800});
- await expect(dialog.getByText('140',{exact:true})).toBeVisible();
+ await expect(dialog.getByText('150 min',{exact:true})).toBeVisible();
  expect(await dialog.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
  await page.keyboard.press('Escape');
  await expect(page.getByRole('group',{name:member.email})).toBeVisible();
@@ -61,5 +70,60 @@ test('a new mentor request explains and records consent for automatic progress s
  await page.getByRole('checkbox',{name:/I agree to share/}).check();
  await send.click();
  await expect(page.getByText('Request sent.')).toBeVisible();
- expect(request).toMatchObject({id:'mentor-1',adult:true,autoProgress:true});
+ expect(request).toMatchObject({id:'mentor-1',adult:true,autoProgress:true,detailedProgress:true});
+});
+
+test('Admin can select a historical monthly report and print the complete practice log without the directory',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.addInitScript(()=>{window.print=()=>{window.reportPrinted=true;};});
+ await page.route('**/api/connected',route=>{
+  const {action,args}=route.request().postDataJSON();
+  if(action==='admin-view')return route.fulfill({json:{users:2,groups:0,reports:[],audit:[]}});
+  if(action==='report-members')return route.fulfill({json:[{id:member.id,email:member.email}]});
+  if(action==='admin-practice-report')return route.fulfill({json:makeReport(args.days,args.end,args.end!=='2026-10-31')});
+  return route.fulfill({json:{roles:['admin'],groups:[],mentors:[],links:[]}});
+ });
+ await page.goto('/#admin');
+ await expect(page.getByRole('heading',{name:'Member progress'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Grant Mentor'})).toHaveCount(0);
+ await page.getByRole('button',{name:'View progress'}).click();
+ const dialog=page.getByRole('dialog',{name:'Practice progress'});
+ await expect(dialog.getByRole('table',{name:'Daily practice log'}).getByRole('row')).toHaveCount(8);
+ await dialog.getByRole('button',{name:'Monthly'}).click();
+ await dialog.getByLabel('Period ending').fill('2026-11-30');
+ await expect(dialog.getByText('November 1, 2026 – November 30, 2026')).toBeVisible();
+ await expect(dialog.getByRole('table',{name:'Daily practice log'}).getByRole('row')).toHaveCount(31);
+ await dialog.getByRole('button',{name:'Print / PDF'}).click();
+ expect(await page.evaluate(()=>window.reportPrinted)).toBe(true);
+ await page.emulateMedia({media:'print'});
+ const print=page.locator('.practice-report-print');
+ await expect(print.getByRole('heading',{name:'Monthly practice report'})).toBeVisible();
+ await expect(print.getByRole('table',{name:'Additional practice details'}).getByRole('row')).toHaveCount(31);
+ await expect(dialog).toBeHidden();
+ await expect(page.getByRole('heading',{name:'Member progress'})).toBeHidden();
+ const pdf=await page.pdf({preferCSSPageSize:true});
+ expect(pdf.subarray(0,4).toString()).toBe('%PDF');
+ expect(pdf.length).toBeGreaterThan(10000);
+ await page.emulateMedia({media:'screen'});
+ await dialog.getByLabel('Period ending').fill('2026-10-31');
+ await expect(dialog.getByText('No synced practice records in this period')).toBeVisible();
+});
+
+test('Mentor sees detailed progress for a consenting connection on mobile',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/api/connected',route=>{
+  const {action,args}=route.request().postDataJSON();
+  if(action==='mentor-practice-report')return route.fulfill({json:makeReport(args.days)});
+  return route.fulfill({json:{roles:['mentor'],groups:[],mentors:[],links:[
+   {id:'devotee-1',name:'Mira',mine:false,status:'approved',autoProgress:true,detailedProgress:true},
+  ]}});
+ });
+ await page.goto('/#mentor');
+ await page.getByRole('button',{name:'View practice report'}).click();
+ const dialog=page.getByRole('dialog',{name:'Practice progress'});
+ await expect(dialog.getByText('35 min',{exact:true})).toBeVisible();
+ await dialog.getByRole('button',{name:'Monthly'}).click();
+ await expect(dialog.getByRole('table',{name:'Daily practice log'}).getByRole('row')).toHaveCount(31);
+ expect(await dialog.evaluate(element=>element.scrollWidth<=element.clientWidth)).toBe(true);
 });

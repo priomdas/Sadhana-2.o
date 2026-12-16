@@ -157,7 +157,21 @@ button:not(:disabled):active { transform: translateY(1px); }
 .record-list li { padding: 11px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .record-list li:last-child { border-bottom: 0; }
 .record-list li small { line-height: 1.45; margin-top: 3px; }
+.practice-progress { width: min(980px,calc(100vw - 24px)); }
 .practice-progress .modal-top p { overflow-wrap: anywhere; }
+.practice-progress .stats:has(.stat:nth-child(8)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.practice-progress .stats .stat:nth-child(4n) { border-right: 0; }
+.practice-progress .stats:has(.stat:nth-child(8)) .stat:nth-child(-n+4) { border-bottom: 1px solid var(--line); }
+.progress-toolbar { gap: 12px; }
+.progress-toolbar .tabs { margin: 0; }
+.progress-toolbar > .row { align-items: end; }
+.practice-day-details { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 11px; margin: 0; }
+.practice-day-details div { padding: 8px 0; border-top: 1px solid var(--line); }
+.practice-day-details dt { color: var(--muted); font-size: .8rem; }
+.practice-day-details dd { margin: 3px 0 0; font-weight: 650; }
+.practice-report-table th[scope=row] { font-size: inherit; color: var(--ink); white-space: nowrap; }
+.practice-report-table tr[data-recorded=false] { color: var(--muted); }
+.practice-report-print { display: none; }
 .empty { padding: clamp(26px, 5vw, 54px) 14px; }
 .empty > .activity-icon { width: 50px; height: 50px; border-radius: 50%; outline: 1px solid var(--line); outline-offset: 4px; }
 .empty h3 { font: 550 1.45rem/1.17 var(--serif); }
@@ -535,6 +549,8 @@ button:not(:disabled):active { transform: translateY(1px); }
   .stats .stat { border-bottom: 1px solid var(--line); padding: 11px 13px; }
   .stats .stat:nth-child(even) { border-right: 0; }
   .stats .stat:last-child { border-bottom: 0; }
+  .practice-progress .stats:has(.stat:nth-child(8)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .practice-progress .stats:has(.stat:nth-child(8)) .stat:nth-last-child(2) { border-bottom: 0; }
   .study-tabs .tabs { flex-wrap: nowrap; overflow: auto; scrollbar-width: thin; padding: 4px 4px 9px; }
   .study-tabs .tabs button { flex: none; }
   .japa-layout, .focus-layout { grid-template-columns: minmax(0,1fr); }
@@ -573,4 +589,27 @@ button:not(:disabled):active { transform: translateY(1px); }
   .plot-grid { min-width: 0; }
   .app-body .plot-day { display: grid!important; min-width: 0; print-color-adjust: exact; }
   .plot-key, .quick-actions { display: none!important; }
+  body:has(> .practice-report-print) > :not(.practice-report-print) { display: none!important; }
+  body:has(> .practice-report-print) { background: white; }
+  .practice-report-print {
+    display: block; page: practice-progress; color: #173027; background: white;
+    --ink: #173027; --muted: #3f554b; --line: #ccd6cf; --surface: white; --wellbeing: #456754; --gold: #86581f;
+    font-size: 9pt; print-color-adjust: exact;
+  }
+  .practice-report-print header { border-bottom: 2px solid #456754; margin-bottom: 4mm; padding-bottom: 3mm; }
+  .practice-print-brand { display: flex; align-items: center; gap: 2mm; font-weight: 650; letter-spacing: .08em; }
+  .practice-report-print h1 { font-size: 24pt; }
+  .practice-report-print h2 { font-size: 14pt; margin: 5mm 0 2mm; break-after: avoid; }
+  .practice-report-print .stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .practice-report-print .stat { padding: 2mm 3mm; }
+  .practice-report-print .stat strong { font-size: 15pt; }
+  .practice-print-chart { break-inside: avoid; }
+  .practice-print-chart .activity-plot { --plot-height: 25mm; }
+  .practice-print-chart .plot-day { min-width: 0; }
+  .practice-print-chart .plot-label { font-size: 6pt; }
+  .practice-report-print .table-wrap { overflow: visible; }
+  .practice-report-print thead { display: table-header-group; }
+  .practice-report-print tr { break-inside: avoid; }
+  .practice-report-print .data-table :is(td,th) { min-width: 0; padding: 1.2mm; font-size: 7.5pt; }
 }
+@page practice-progress { size: A4; margin: 12mm; }

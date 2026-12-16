@@ -6,9 +6,17 @@ import { Empty, Field, Lotus, NewButton, PageTop, Tabs, download, useText } from
 import { activityMetrics, detailsFor } from './personalization.mjs';
 import { dateField, field, minsField, notesField, RecordEditor, Records, Stats, titleField, useRemove } from './practice';
 export function report(docs,prefs,from,to) {
- const rows=totalDates(from,to,366).map(date=>({...summary(docs,date,prefs),date}));
+ const rows=totalDates(from,to,366).map(date=>{
+  const row=summary(docs,date,prefs);
+  return {...row,date,rest:row.day.rest,hearing:num(row.day.hearing),
+   morning:row.rounds.filter(x=>x.period==='Morning').reduce((n,x)=>n+x.count,0),
+   chanting:row.rounds.reduce((n,x)=>n+num(x.duration)*x.count,0)/60000};
+ });
+ return summarizePractice(rows);
+}
+export function summarizePractice(rows) {
  const total=fn=>rows.reduce((n,r)=>n+fn(r),0);
- return {rows,rounds:total(r=>r.count),chanting:total(r=>r.rounds.reduce((n,x)=>n+num(x.duration)*x.count,0))/60000,morning:total(r=>r.rounds.filter(x=>x.period==='Morning').reduce((n,x)=>n+x.count,0)),reading:total(r=>r.reading),seva:total(r=>r.seva),study:total(r=>r.study),hearing:total(r=>num(r.day.hearing)),goals:total(r=>Number(r.completed)),arati:total(r=>Number(r.arati)),recorded:total(r=>Number(r.recorded)),eligible:total(r=>Number(!r.day.rest||r.completed))};
+ return {rows,rounds:total(r=>r.count),chanting:total(r=>r.chanting),morning:total(r=>r.morning),reading:total(r=>r.reading),seva:total(r=>r.seva),study:total(r=>r.study),hearing:total(r=>r.hearing),goals:total(r=>Number(r.completed)),arati:total(r=>Number(r.arati)),recorded:total(r=>Number(r.recorded)),eligible:total(r=>Number(!r.rest||r.completed))};
 }
 const levels=[
  ['No record',''],['Recorded','·'],['Partial','◐'],['Goal reached','✓'],['Rest','–'],
@@ -34,7 +42,7 @@ function Heatmap({rows,prefs,inspect}) {
    return <button data-level={level} key={r.date} aria-label={label} title={label} tabIndex={r.date===active?0:-1} onFocus={()=>setFocus(r.date)} onClick={()=>inspect(r.date)}><span>{Number(r.date.slice(-2))}</span><small aria-hidden="true">{levels.find(([name])=>name===level)?.[1]}</small></button>;
   })}</div></>;
 }
-function ActivityChart({rows,metric,inspect,lang}) {
+export function ActivityChart({rows,metric,inspect,lang}) {
  const [focus,setFocus]=useState('');
  const active=rows.some(row=>row.date===focus)?focus:rows.at(-1)?.date;
  const top=Math.max(0,...rows.map(row=>num(row[metric])));
