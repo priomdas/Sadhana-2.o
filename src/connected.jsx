@@ -95,7 +95,7 @@ function RoleDirectory({userId,notify,isSuper,prefs}) {
  useEffect(()=>{
   let active=true;
   setRows(null);setError('');
-  api(userId,isSuper?'super-users':'report-members',filter).then(result=>{if(active)setRows(result);},failure=>{if(active)setError(failure.message);});
+  api(userId,'member-directory',filter).then(result=>{if(active)setRows(result);},failure=>{if(active)setError(failure.message);});
   return ()=>{active=false;};
  },[userId,isSuper,filter]);
  async function changeRole(member,role) {
@@ -110,14 +110,14 @@ function RoleDirectory({userId,notify,isSuper,prefs}) {
  }
  return <section className="panel form"><h2>{isSuper?'Users and roles':'Member progress'}</h2>
   <form className="row" onSubmit={event=>{event.preventDefault();if(!busy)setFilter({search:draft.trim(),offset:0});}}>
-   <input type="search" className="search-field" aria-label="Search by email or user ID" placeholder="Search by email or user ID" maxLength={254} value={draft} onChange={event=>setDraft(event.target.value)}/>
+   <input type="search" className="search-field" aria-label="Search by name, email, or user ID" placeholder="Search by name, email, or user ID" maxLength={254} value={draft} onChange={event=>setDraft(event.target.value)}/>
    <button className="secondary" disabled={busy}>Search</button>
   </form>
   {error&&<ErrorMessage>{error}</ErrorMessage>}
   {!rows&&!error&&<Loading label="Loading users…"/>}
   {rows?.length===0&&<Empty title="No matching users"/>}
   {!!rows?.length&&<ul className="record-list role-directory">{rows.slice(0,25).map(member=><li key={member.id}>
-   <div><strong id={'account-'+member.id}>{member.email||member.id}</strong>{isSuper&&<small>{member.roles.map(role=>role==='super_admin'?'Super Admin':assignableRoles.find(([id])=>id===role)?.[1]).join(' · ')||'Member'}</small>}</div>
+   <div><strong>{member.name||'Name not set'}</strong><small id={'account-'+member.id}>{member.email||member.id}</small>{isSuper&&<small>{member.roles.map(role=>role==='super_admin'?'Super Admin':assignableRoles.find(([id])=>id===role)?.[1]).join(' · ')||'Member'}</small>}</div>
    <div className="row" role="group" aria-labelledby={'account-'+member.id}>{isSuper&&assignableRoles.map(([role,label])=><button key={role} className="secondary" disabled={busy} onClick={()=>changeRole(member,role)}>{member.roles.includes(role)?'Remove ':'Grant '}{label}</button>)}
     <button className="secondary" onClick={()=>setProgress({id:member.id,name:member.email||member.id})}>View progress</button></div>
   </li>)}</ul>}

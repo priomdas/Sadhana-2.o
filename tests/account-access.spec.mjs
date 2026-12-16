@@ -131,7 +131,7 @@ test('administration follows granted and removed roles without signing in again'
  await page.route('**/api/connected',route=>{
   const {action}=route.request().postDataJSON();
   if(action==='admin-view')return route.fulfill({json:{users:1,groups:0,reports:[],audit:[]}});
-  if(action==='super-users')return route.fulfill({json:[]});
+  if(action==='member-directory')return route.fulfill({json:[]});
   return route.fulfill({json:{roles,groups:[],mentors:[],links:[]}});
  });
  const focusWithRoles=async nextRoles=>{

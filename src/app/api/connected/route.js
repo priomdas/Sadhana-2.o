@@ -10,7 +10,9 @@ export async function POST(request) {
  const inbox=['notifications','notification-read'].includes(body.action);
  const result=inbox
   ?await client.rpc('sadhana_inbox',{action:body.action,notification_id:body.args?.id??null})
-  :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
+  :body.action==='member-directory'
+   ?await client.rpc('sadhana_member_directory',{search:body.args?.search??'',page_offset:body.args?.offset??0})
+   :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
  if(result.error)return json({error:result.error.code==='42501'?'This action requires permission.':'The request could not be completed.'},result.error.code==='42501'?403:400);
  return json(result.data);
 }

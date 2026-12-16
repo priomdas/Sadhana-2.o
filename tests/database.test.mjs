@@ -16,14 +16,14 @@ async function setup(t) {
   create role authenticated;
   create role anon;
   create schema auth;
-  create table auth.users(id uuid primary key,email text);
+  create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb);
   create function auth.uid() returns uuid language sql stable as $$
    select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid
   $$;
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -201,6 +201,8 @@ test('detailed reports use synced practice dates, exclude private content, and r
  await assert.rejects(rpc(db,'mentor-detail',{id:link,enabled:true}),/insufficient_privilege/);
  await asUser(db,admin);
  assert.deepEqual(await rpc(db,'report-members',{search:alice}),[{id:alice,email:alice+'@example.test'}]);
+ const directory=await db.query("select public.sadhana_member_directory($1) as result",[alice]);
+ assert.deepEqual(directory.rows[0].result,[{id:alice,email:alice+'@example.test',name:null,roles:null}]);
  const weekly=await rpc(db,'admin-practice-report',{id:alice,zone:'UTC'});
  assert.equal(weekly.to,today);
  assert.equal(weekly.rows.length,7);

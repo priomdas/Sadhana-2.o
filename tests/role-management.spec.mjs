@@ -1,7 +1,7 @@
 import { expect,test } from '@playwright/test';
 import { mockSignedInWorkspace } from './workspace-fixture.mjs';
 
-const member={id:'user-2',email:'a-long-sadhana-account-name-for-small-screens@example.test',roles:['admin']};
+const member={id:'user-2',name:'Mira Das',email:'a-long-sadhana-account-name-for-small-screens@example.test',roles:['admin']};
 const makeReport=(days,end='2026-12-16',recorded=true)=>{
  const rows=Array.from({length:days},(_,index)=>{
   const date=new Date(end+'T12:00:00Z');
@@ -22,7 +22,7 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
    case 'notifications': return route.fulfill({json:{items:[],unread:0}});
    case 'view': return route.fulfill({json:{role:'admin',roles:['super_admin'],groups:[],mentors:[],links:[]}});
    case 'admin-view': return route.fulfill({json:{users:2,groups:0,reports:[],audit:[]}});
-   case 'super-users': return route.fulfill({json:[member]});
+   case 'member-directory': return route.fulfill({json:[member]});
    case 'admin-practice-report': return route.fulfill({json:makeReport(args.days,args.end)});
    default:
     changes.push({action,...args});
@@ -30,6 +30,7 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
   }
  });
  await page.goto('/#admin');
+ await expect(page.getByText('Mira Das',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Grant Mentor'}).click();
  await expect(page.getByText('Admin · Mentor',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'View progress'}).click();
@@ -80,7 +81,7 @@ test('Admin can select a historical monthly report and print the complete practi
  await page.route('**/api/connected',route=>{
   const {action,args}=route.request().postDataJSON();
   if(action==='admin-view')return route.fulfill({json:{users:2,groups:0,reports:[],audit:[]}});
-  if(action==='report-members')return route.fulfill({json:[{id:member.id,email:member.email}]});
+  if(action==='member-directory')return route.fulfill({json:[{id:member.id,email:member.email}]});
   if(action==='admin-practice-report')return route.fulfill({json:makeReport(args.days,args.end,args.end!=='2026-10-31')});
   return route.fulfill({json:{roles:['admin'],groups:[],mentors:[],links:[]}});
  });
