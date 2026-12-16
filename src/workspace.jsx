@@ -13,7 +13,7 @@ import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources } from
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Planner, Study } from './student';
 import { Preferences, Notifications, Connected } from './settings';
-import { canAccessAdministration } from './connected';
+import { canAccessAdministration, connectedApi } from './connected';
 import { Account, AccountEntry } from './account';
 
 const groups=[
@@ -143,7 +143,35 @@ function SignedInWorkspace({storage}) {
  const quietFrom=prefs.quietFrom||'22:00';
  const quietTo=prefs.quietTo||'07:00';
  const quiet=quietHours(time,quietFrom,quietTo);
- const unread=messages+(quiet||!now?0:visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length);
+ const [inbox,setInbox]=useState({items:[],unread:0});
+ const [inboxError,setInboxError]=useState('');
+ const inboxRequest=useRef(0);
+ const userId=account.user.id;
+ async function refreshInbox(action='notifications',args) {
+   const request=++inboxRequest.current;
+   try {
+     const result=await connectedApi(userId,action,args);
+     if(request===inboxRequest.current&&Array.isArray(result.items)){setInbox(result);setInboxError('');}
+   } catch(error) {
+     if(request===inboxRequest.current)setInboxError(error.message);
+   }
+ }
+ useEffect(()=>{
+   const refresh=()=>{if(!document.hidden)void refreshInbox();};
+   refresh();
+   const timer=setInterval(refresh,15000);
+   window.addEventListener('focus',refresh);
+   window.addEventListener('online',refresh);
+   document.addEventListener('visibilitychange',refresh);
+   return ()=>{
+     inboxRequest.current++;
+     clearInterval(timer);
+     window.removeEventListener('focus',refresh);
+     window.removeEventListener('online',refresh);
+     document.removeEventListener('visibilitychange',refresh);
+   };
+ },[userId,page==='notifications']);
+ const unread=inbox.unread+messages+(quiet||!now?0:visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length);
  useEffect(()=>{
    if (!ready || !now || quiet || !prefs.browserReminders || !('Notification' in window) || Notification.permission!=='granted') return;
    const due=visibleReminders(docs,today,now,prefs).find(item=>item.occurrence===today&&!item.read&&item.canNotify);
@@ -162,7 +190,6 @@ function SignedInWorkspace({storage}) {
    void alertUser().catch(()=>{});
    return ()=>{stopped=true;};
  },[now,ready,quiet,prefs.browserReminders,prefs.mode,prefs.zone,docs,today,update]);
- const userId=account.user.id;
  const [canAdmin,setCanAdmin]=useState(false);
  useEffect(()=>{
    let pending;
@@ -192,7 +219,7 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,route:page,install,setInstall,user:account?.user};
+ const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const View=views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
  const customized=prefs.profile!=='Beginner Devotee';

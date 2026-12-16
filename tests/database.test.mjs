@@ -23,7 +23,7 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -34,6 +34,28 @@ async function asUser(db,user,role='authenticated') {
 }
 const rpc=async(db,action,args={})=>(await db.query('select public.sadhana_connected($1,$2) as result',[action,JSON.stringify(args)])).rows[0].result;
 const save=async(db,key,value,revision)=>(await db.query('select public.save_sadhana_document($1,$2,$3) as result',[key,JSON.stringify(value),revision])).rows[0].result;
+
+test('connection and role notifications are persistent and scoped to their recipients',async t=>{
+ const db=await setup(t);
+ const inbox=async(action='notifications',id=null)=>(await db.query('select public.sadhana_inbox($1,$2) as result',[action,id])).rows[0].result;
+ await db.query("insert into public.sadhana_roles values ($1,'mentor','Mira')",[mentor]);
+ await asUser(db,alice);
+ await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
+ await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
+ const link=(await rpc(db,'view')).links[0].id;
+ assert.equal((await inbox()).unread,0);
+ await asUser(db,mentor);
+ const incoming=await inbox();
+ assert.deepEqual(incoming.items.map(item=>item.kind),['mentor_request','role_granted']);
+ await asUser(db,bob);
+ assert.equal((await inbox('notification-read',incoming.items[0].id)).unread,0);
+ await asUser(db,mentor);
+ assert.equal((await inbox()).unread,2);
+ assert.equal((await inbox('notification-read',incoming.items[0].id)).unread,1);
+ await rpc(db,'approve',{id:link});
+ await asUser(db,alice);
+ assert.deepEqual((await inbox()).items.map(item=>[item.kind,item.detail]),[['mentor_accepted','Mira']]);
+});
 
 test('owner-scoped reads, write conflicts and anonymous access denial',async t=>{
  const db=await setup(t);

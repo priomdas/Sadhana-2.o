@@ -44,7 +44,7 @@ export function Preferences({prefs,docs,savePrefs,open,notify,install,today,read
  {avatar&&<RecordEditor title="Profile picture" entry={{avatar:prefs.avatar||''}} close={()=>setAvatar(false)} description="Choose a JPEG, PNG, or WebP under 200 KB." fields={[field('avatar','Picture','file',{accept:'image/jpeg,image/png,image/webp',wide:true})]} save={values=>{savePrefs({avatar:values.avatar||''});setAvatar(false);notify('Profile picture saved.');}}/>}
  {mode&&<RecordEditor title="Switch lifestyle mode" description="Review the study and reading targets before applying." entry={mode} close={()=>setMode(null)} fields={[field('mode','Mode',null,{options:modes,required:true}),field('start','Start date','date',{required:true}),field('end','End date','date'),field('study','Study minutes','number',{required:true,min:1,max:1440}),field('reading','Reading minutes','number',{required:true,min:1,max:1440})]} save={v=>{if(v.end&&v.end<v.start)throw new Error('End date must follow start date.');update({['mode:'+id()]:{...v,createdAt:Date.now()}});setMode(null);notify('Lifestyle mode scheduled.');}}/>}</div>;
 }
-export function Notifications({docs,update,notify,today,now,conflicts,resolve,sync,prefs,savePrefs}) {
+export function Notifications({docs,update,notify,today,now,conflicts,resolve,sync,prefs,savePrefs,inbox:accountInbox,inboxError,refreshInbox,go}) {
  const [entry,setEntry]=useState(null);
  const [tab,setTab]=useState('Inbox');
  const items=list(docs,'reminder').sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
@@ -62,6 +62,16 @@ export function Notifications({docs,update,notify,today,now,conflicts,resolve,sy
  }
  return <div><PageTop eyebrow="Stay on track" title="Notifications" guide="notifications" action={<NewButton onClick={()=>setEntry({date:today,time:'07:00',category:'Japa',repeat:'Once'})}>Add reminder</NewButton>}/>
  <div className="page-stack"><Tabs value={tab} set={setTab} options={['Inbox','Schedule','Preferences']}/>
+ {tab==='Inbox'&&<section className="panel form"><h2>Account activity</h2>
+ {inboxError&&<p role="alert">{inboxError} <button className="secondary" onClick={()=>refreshInbox()}>Try again</button></p>}
+ <Records items={accountInbox.items} empty="No account activity yet" render={item=>{
+  const title=item.kind==='mentor_request'?'Mentor request received':item.kind==='mentor_accepted'?'Mentor request accepted':'New role assigned';
+  const detail=item.kind==='role_granted'?({admin:'Admin',mentor:'Mentor',super_admin:'Super Admin'})[item.detail]:item.detail;
+  return <div><strong>{title} {!item.read_at&&<span className="badge">Unread</span>}</strong><small>{detail} · {new Date(item.created_at).toLocaleString()}</small>
+   <div className="row">{item.kind!=='role_granted'&&<button className="clean-link" onClick={()=>go('mentor')}>Open Mentor Connect</button>}
+   {!item.read_at&&<button className="clean-link" onClick={()=>refreshInbox('notification-read',{id:item.id})}>Mark read</button>}</div>
+  </div>;
+ }}/></section>}
  <section className="panel form">{tab==='Preferences'?<><h2>Quiet hours</h2><form className="row" onSubmit={e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));savePrefs(values);notify('Notification preferences saved.');}}><Field label="From"><input type="time" name="quietFrom" defaultValue={prefs.quietFrom||'22:00'}/></Field><Field label="To"><input type="time" name="quietTo" defaultValue={prefs.quietTo||'07:00'}/></Field><button className="secondary">Save quiet hours</button></form><p className="muted">If you enable browser reminders, Sadhana can show a private alert while this workspace is open. The alert leaves reminder titles in the workspace.</p>
  <div><button className="secondary" onClick={prefs.browserReminders?()=>{savePrefs({browserReminders:false});notify('Browser reminders disabled.');}:enableBrowserReminders}>{prefs.browserReminders?'Disable browser reminders':'Enable browser reminders'}</button></div></>:<>
  <h2>{tab==='Inbox'?'Your inbox':'Scheduled reminders'}</h2><Records items={tab==='Inbox'?inbox:items} empty={tab==='Inbox'?'Your inbox is clear':'No scheduled reminders'} description={tab==='Inbox'?'Reminders appear here when they’re due.':'Add a one-off or daily reminder.'} edit={r=>setEntry({...r,repeat:r.repeat||'Once'})} remove={remove} render={r=>{

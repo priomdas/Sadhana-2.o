@@ -13,12 +13,13 @@ export function canAccessAdministration(account) {
   : account?.role==='admin';
 }
 
-async function api(userId,action,args) {
+export async function connectedApi(userId,action,args) {
  const response=await fetch('/api/connected',{method:'POST',headers:{'Content-Type':'application/json','X-Sadhana-Account':userId},body:JSON.stringify({action,args})});
  const result=await response.json();
  if(!response.ok)throw new Error(result.error||'The connection failed.');
  return result;
 }
+const api=connectedApi;
 function useConnected(user,notify) {
  const [data,setData]=useState(null);
  const [error,setError]=useState('');

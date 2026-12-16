@@ -1,6 +1,26 @@
 import { expect, test } from '@playwright/test';
 import { fixtureUser, mockSignedInWorkspace } from './workspace-fixture.mjs';
 
+test('account activity lights the bell and stays read after reload',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ const item={id:1,kind:'mentor_request',detail:'Mira',created_at:'2026-12-17T10:00:00Z',read_at:null};
+ await page.route('**/api/connected',route=>{
+  const {action,args}=route.request().postDataJSON();
+  if(action==='notification-read'&&args.id===item.id)item.read_at=item.created_at;
+  return route.fulfill({json:{items:[item],unread:item.read_at?0:1}});
+ });
+ await page.goto('/');
+ const bell=page.getByRole('button',{name:'Notifications'});
+ await expect(bell.locator('i')).toHaveCount(1);
+ await bell.click();
+ await expect(page.getByText('Mentor request received')).toBeVisible();
+ await page.getByRole('button',{name:'Mark read',exact:true}).click();
+ await expect(bell.locator('i')).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByText('Mentor request received')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Mark read',exact:true})).toHaveCount(0);
+});
+
 test('a signed-out deep link stays at sign-in even with a cached account identifier',async({page})=>{
  await page.addInitScript(user=>localStorage.setItem('sadhana.account',JSON.stringify(user)),fixtureUser);
  await page.route('**/api/auth',route=>route.fulfill({json:{configured:true,googleEnabled:false,user:null}}));

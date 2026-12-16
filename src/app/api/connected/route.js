@@ -7,7 +7,10 @@ export async function POST(request) {
  if(error||!registeredUser(data.user,request))return json({error:'Sign in to use connected features.'},401);
  const body=await request.json().catch(()=>null);
  if(typeof body?.action!=='string'||body.action.length>30||JSON.stringify(body.args||{}).length>10000)return json({error:'Invalid request.'},400);
- const result=await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
+ const inbox=['notifications','notification-read'].includes(body.action);
+ const result=inbox
+  ?await client.rpc('sadhana_inbox',{action:body.action,notification_id:body.args?.id??null})
+  :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
  if(result.error)return json({error:result.error.code==='42501'?'This action requires permission.':'The request could not be completed.'},result.error.code==='42501'?403:400);
  return json(result.data);
 }

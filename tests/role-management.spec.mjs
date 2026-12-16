@@ -19,6 +19,7 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
  await page.route('**/api/connected',async route=>{
   const {action,args}=route.request().postDataJSON();
   switch(action){
+   case 'notifications': return route.fulfill({json:{items:[],unread:0}});
    case 'view': return route.fulfill({json:{role:'admin',roles:['super_admin'],groups:[],mentors:[],links:[]}});
    case 'admin-view': return route.fulfill({json:{users:2,groups:0,reports:[],audit:[]}});
    case 'super-users': return route.fulfill({json:[member]});
