@@ -5,6 +5,13 @@ import { shift } from './model.mjs';
 import { Records, RecordEditor, Stats, titleField, field } from './practice';
 import { Empty, ErrorMessage, Loading, Modal, NewButton, PageTop, Tabs } from './ui';
 import { report } from './reports';
+
+export function canAccessAdministration(account) {
+ return Array.isArray(account?.roles)
+  ? account.roles.some(role=>role==='admin'||role==='super_admin')
+  : account?.role==='admin';
+}
+
 async function api(userId,action,args) {
  const response=await fetch('/api/connected',{method:'POST',headers:{'Content-Type':'application/json','X-Sadhana-Account':userId},body:JSON.stringify({action,args})});
  const result=await response.json();
@@ -143,10 +150,11 @@ export function Admin({user,open,notify}) {
  const [error,setError]=useState('');
  const [create,setCreate]=useState(false);
  const isSuper=state.data?.roles?.includes('super_admin');
+ const canAdmin=canAccessAdministration(state.data);
  async function refresh(){try{setStats(await api(user.id,'admin-view'));}catch(e){setError(e.message);}}
- useEffect(()=>{if(state.data?.role==='admin')void refresh();else setStats(null);},[state.data?.role]);
+ useEffect(()=>{if(canAdmin)void refresh();else setStats(null);},[canAdmin]);
  return <div><PageTop title="Administration" guide="admin" action={stats&&<NewButton onClick={()=>setCreate(true)}>Publish group</NewButton>}/><Gate {...state} user={user} open={open} description="Sign in with an administrator account to access this workspace."/>
- {state.data&&state.data.role!=='admin'&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}
+ {state.data&&!canAdmin&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}
  {(error||state.error)&&<p className="form-error" role="alert">{error||state.error}</p>}
  {stats&&<div className="page-stack"><Stats items={[[ 'Accounts',stats.users],['Published groups',stats.groups],['Open reports',stats.reports.filter(x=>!x.resolved).length]]}/>
  {isSuper&&<RoleDirectory userId={user.id} notify={notify}/>}

@@ -104,3 +104,45 @@ test('administration is available in desktop and mobile navigation for admins',a
  await administration.click();
  await expect(page.getByRole('button',{name:'Publish group'})).toBeVisible();
 });
+
+test('administration follows granted and removed roles without signing in again',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ let roles=[];
+ await page.route('**/api/connected',route=>{
+  const {action}=route.request().postDataJSON();
+  if(action==='admin-view')return route.fulfill({json:{users:1,groups:0,reports:[],audit:[]}});
+  if(action==='super-users')return route.fulfill({json:[]});
+  return route.fulfill({json:{roles,groups:[],mentors:[],links:[]}});
+ });
+ const focusWithRoles=async nextRoles=>{
+  roles=nextRoles;
+  await Promise.all([
+   page.waitForResponse(response=>response.url().endsWith('/api/connected')&&response.request().postDataJSON().action==='view'),
+   page.evaluate(()=>window.dispatchEvent(new Event('focus'))),
+  ]);
+ };
+ await page.goto('/#settings');
+ await expect(page.getByRole('heading',{name:'Settings',exact:true})).toBeVisible();
+ const desktop=page.getByRole('complementary',{name:'Desktop navigation'});
+ const adminLink=desktop.getByRole('link',{name:'Administration',exact:true});
+ await expect(adminLink).toHaveCount(0);
+ await focusWithRoles(['mentor']);
+ await expect(adminLink).toHaveCount(0);
+ await expect(desktop.getByRole('link',{name:'Mentor Connect'})).toBeVisible();
+ await focusWithRoles(['admin','mentor']);
+ await expect(adminLink).toBeVisible();
+
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'More',exact:true}).click();
+ const more=page.getByRole('navigation',{name:'All workspace pages'});
+ await expect(more.getByRole('link',{name:'Administration',exact:true})).toBeVisible();
+ await focusWithRoles(['super_admin']);
+ await more.getByRole('link',{name:'Administration',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Users and roles'})).toBeVisible();
+ await focusWithRoles(['mentor']);
+ await expect(page.getByText('Administrator access required', {exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Users and roles'})).toHaveCount(0);
+ await page.getByRole('button',{name:'More',exact:true}).click();
+ await expect(more.getByRole('link',{name:'Administration',exact:true})).toHaveCount(0);
+ await expect(more.getByRole('link',{name:'Mentor Connect'})).toBeVisible();
+});

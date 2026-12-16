@@ -13,6 +13,7 @@ import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources } from
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Planner, Study } from './student';
 import { Preferences, Notifications, Connected } from './settings';
+import { canAccessAdministration } from './connected';
 import { Account, AccountEntry } from './account';
 
 const groups=[
@@ -162,24 +163,32 @@ function SignedInWorkspace({storage}) {
    return ()=>{stopped=true;};
  },[now,ready,quiet,prefs.browserReminders,prefs.mode,prefs.zone,docs,today,update]);
  const userId=account.user.id;
- const [isAdmin,setIsAdmin]=useState(false);
+ const [canAdmin,setCanAdmin]=useState(false);
  useEffect(()=>{
-   const controller=new AbortController();
+   let pending;
    async function checkRole() {
+     pending?.abort();
+     const controller=new AbortController();
+     pending=controller;
      try {
        const response=await fetch('/api/connected',{
          method:'POST',headers:{'Content-Type':'application/json','X-Sadhana-Account':userId},
          body:JSON.stringify({action:'view'}),signal:controller.signal,
        });
-       if(response.ok){
-         const {role}=await response.json();
-         if(!controller.signal.aborted)setIsAdmin(role==='admin');
-       } else if(response.status===401||response.status===403) setIsAdmin(false);
-     } catch {}
+       const allowed=response.ok&&canAccessAdministration(await response.json());
+       if(!controller.signal.aborted)setCanAdmin(allowed);
+     } catch {
+       if(!controller.signal.aborted)setCanAdmin(false);
+     }
    }
    void checkRole();
+   window.addEventListener('focus',checkRole);
    window.addEventListener('online',checkRole);
-   return ()=>{controller.abort();window.removeEventListener('online',checkRole);};
+   return ()=>{
+     pending?.abort();
+     window.removeEventListener('focus',checkRole);
+     window.removeEventListener('online',checkRole);
+   };
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
@@ -199,7 +208,7 @@ function SignedInWorkspace({storage}) {
    <aside className="sidebar" aria-label="Desktop navigation">
     <div className="brand"><a className="wordmark" href="#home" onClick={pick('home')} aria-label={collapsed?'Sadhana home':undefined}><span className="brand-mark"><Lotus size={31}/></span><span className="wordmark-text">Sadhana<small>DAILY SPIRITUAL JOURNEY</small></span></a><button className="collapse" aria-controls="main-navigation" aria-expanded={!collapsed} aria-label={collapsed?'Expand navigation':'Collapse navigation'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen size={15}/>:<PanelLeftClose size={15}/>}</button></div>
     <nav id="main-navigation" aria-label="Main menu">{groups.filter(([label])=>student||label!=='Student').map(([label,entries])=><div className="nav-group" key={label}><h2>{tr(prefs.language,label)}</h2>{(customized?[...entries].sort((a,b)=>navOrder(a[0])-navOrder(b[0])):entries).map(([key,title,Icon])=><a key={key} className={'nav-item'+(page===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined} aria-label={tr(prefs.language,title)} title={tr(prefs.language,title)}><Icon size={17}/><span>{tr(prefs.language,title)}</span></a>)}</div>)}</nav>
-    <div className="sidebar-foot">{isAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}<a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a><Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
+    <div className="sidebar-foot">{canAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}<a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a><Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
    </aside>
    <div className="app-body"><header className="topbar">
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
@@ -209,13 +218,13 @@ function SignedInWorkspace({storage}) {
       <button className="avatar" aria-label="Open profile" onClick={()=>go('account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page}><View {...props}/></div>:<Loading/>}
+    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page}><View {...props}/></div>:<Loading/>}
    </main>
    </div>
    <nav className="mobile-nav" aria-label="Mobile navigation">{mobile.map(key=>{const {label,Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={page===key?'active':''} aria-current={page===key?'page':undefined}><Icon/>{tr(prefs.language,({daily:'Sadhana',study:'Study',journey:'Journey',planner:'Planner'})[key]||label)}</a>;})}<button onClick={()=>setModal('more')}><Ellipsis/>More</button></nav>
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>
     <nav className="more-navigation" aria-label="All workspace pages">
-     {[...groups,['Workspace',all.filter(([key])=>['settings','notifications','account'].includes(key)||(key==='admin'&&isAdmin))]].map(([label,entries])=><section key={label}><h3>{tr(prefs.language,label)}</h3><div>{entries.map(([key,title,Icon])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{tr(prefs.language,title)}</a>)}</div></section>)}
+     {[...groups,['Workspace',all.filter(([key])=>['settings','notifications','account'].includes(key)||(key==='admin'&&canAdmin))]].map(([label,entries])=><section key={label}><h3>{tr(prefs.language,label)}</h3><div>{entries.map(([key,title,Icon])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{tr(prefs.language,title)}</a>)}</div></section>)}
     </nav>
    </Modal>}
    {modal==='arati'&&<Modal title="Mangal Arati" description={dateLabel(today,prefs.language)} close={close}><form className="form" onSubmit={event=>{event.preventDefault();saveDay(today,{arati});close();notify('Arati attendance saved.');}}><Field label="Attendance"><select required value={arati} onChange={event=>setArati(event.target.value)}><option value="">Choose attendance</option>{attendance.map(item=><option key={item}>{item}</option>)}</select></Field><footer><button className="secondary" type="button" onClick={close}>Cancel</button><button className="primary">Save attendance</button></footer></form></Modal>}
