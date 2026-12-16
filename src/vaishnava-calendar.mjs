@@ -54,3 +54,9 @@ export function importVaishnavaCalendar(content,zone) {
  if(new TextEncoder().encode(JSON.stringify(unique)).length>150000)throw new Error('Export a smaller date range, such as one calendar year.');
  return unique;
 }
+export const calendarCities=[
+ {id:'dhaka',city:'Dhaka',zone:'Asia/Dhaka',fileCity:'Dhaka [Bangladesh]'},
+ {id:'mayapur',city:'Mayapur',zone:'Asia/Kolkata',fileCity:'Mayapur [India]'},
+ {id:'kolkata',city:'Kolkata',zone:'Asia/Kolkata',fileCity:'Calcutta [India]'},
+];
+export const publishedCalendarYears=[2026,2027];

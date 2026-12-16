@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
 import { dateLabel, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
 import { Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Tabs, download, useText } from './ui';
-import { importVaishnavaCalendar } from './vaishnava-calendar.mjs';
+import { calendarCities, importVaishnavaCalendar } from './vaishnava-calendar.mjs';
 import { activityMetrics, detailsFor } from './personalization.mjs';
 import { dateField, field, minsField, notesField, RecordEditor, Records, Stats, titleField, useRemove } from './practice';
 export function report(docs,prefs,from,to) {
@@ -144,6 +144,8 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  const [showImport,setShowImport]=useState(false);
  const [importError,setImportError]=useState('');
  const [importing,setImporting]=useState(false);
+ const [loadingCity,setLoadingCity]=useState('');
+ const [cityError,setCityError]=useState('');
  const source=docs['vaishnava:active'];
  const current=month||date.slice(0,7);
  const first=current+'-01';
@@ -153,10 +155,43 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  const days=totalDates(first,shift(next,-1),31);
  const entries=list(docs,'calendar');
  const visible=entries.filter(x=>filter==='All events'||x.type===filter);
- const festivals=filter==='Personal'?[]:source?.events||[];
+ const selectedCity=calendarCities.find(item=>source&&item.city.toLowerCase()===source.city.toLowerCase()&&item.zone===source.zone);
+ const calendarYears=list(docs,'vaishnava-year').filter(item=>source&&item.city.toLowerCase()===source.city.toLowerCase()&&item.zone===source.zone);
+ const yearsByDate=new Map(calendarYears.filter(item=>!item.id.includes('_')).map(item=>[item.id,item.events]));
+ for(const item of calendarYears.filter(item=>item.id.startsWith(selectedCity?.id+'_'))){
+  yearsByDate.set(item.id.slice(-4),item.events);
+ }
+ const importedEvents=[...(source?.events||[]).filter(item=>!yearsByDate.has(item.date.slice(0,4))),...[...yearsByDate.values()].flat()];
+ const festivals=filter==='Personal'?[]:importedEvents;
  const practice=summary(docs,date,prefs);
  const remove=useRemove(update,notify,'calendar');
  function move(value){setMonth(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+value,1,12)).toISOString().slice(0,7));}
+ function saveCalendar(city,zone,years) {
+  const sameCity=source?.city.toLowerCase()===city.toLowerCase()&&source?.zone===zone;
+  const location=calendarCities.find(item=>item.city.toLowerCase()===city.toLowerCase()&&item.zone===zone);
+  const changes={'vaishnava:active':{city,zone,events:sameCity?source.events:[]}};
+  for(const {year,events} of years){
+   const key=location?location.id+'_'+year:year;
+   changes['vaishnava-year:'+key]={city,zone,events};
+  }
+  update(changes);
+  const events=years.flatMap(item=>item.events);
+  const focus=events.find(item=>item.date>=today)||events.at(-1);
+  setDate(focus.date);setMonth(focus.date.slice(0,7));setFilter('All events');
+ }
+ async function loadCity(id) {
+  if(!id||loadingCity)return;
+  setLoadingCity(id);setCityError('');
+  try {
+   const response=await fetch('/api/vaishnava-calendar?city='+encodeURIComponent(id));
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Could not load the calendar.');
+   saveCalendar(result.city,result.zone,result.years);
+   if(result.partial)setCityError('One year could not be refreshed. Previously saved dates are still available.');
+   notify('Vaishnava calendar loaded.');
+  } catch(error){setCityError(error.message);}
+  finally{setLoadingCity('');}
+ }
  async function importCalendar(event) {
   event.preventDefault();
   const values=new FormData(event.currentTarget);
@@ -169,14 +204,21 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
    const zone=values.get('zone').trim();
    if(!city||!zone)throw new Error('Enter the city and time zone used in the calendar export.');
    const events=importVaishnavaCalendar(await file.text(),zone);
-   update({'vaishnava:active':{city,zone,events}});
-   const focus=events.find(item=>item.date>=today)||events.at(-1);
-   setDate(focus.date);setMonth(focus.date.slice(0,7));setFilter('All events');setShowImport(false);
+   const years=Object.entries(Object.groupBy(events,item=>item.date.slice(0,4))).map(([year,annualEvents])=>({year,events:annualEvents}));
+   saveCalendar(city,zone,years);
+   setShowImport(false);
    notify('Vaishnava calendar imported.');
   } catch(error){setImportError(error instanceof RangeError?'Enter a valid time zone, such as Asia/Dhaka.':error.message);}
   finally{setImporting(false);}
  }
  return <div><PageTop eyebrow="Plan ahead" title="Calendar" guide="calendar" action={<div className="row"><button className="secondary" onClick={()=>{setImportError('');setShowImport(true);}}>Import Vaishnava calendar</button><NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton></div>}/>
+ <section className="panel form">
+  <div className="row between"><Field label="Vaishnava calendar city"><select value={loadingCity||selectedCity?.id||''} disabled={Boolean(loadingCity)} onChange={event=>loadCity(event.target.value)}>
+   <option value="" disabled>Choose a city</option>{calendarCities.map(city=><option key={city.id} value={city.id}>{city.city}</option>)}
+  </select></Field>{selectedCity&&<button className="secondary" disabled={Boolean(loadingCity)} onClick={()=>loadCity(selectedCity.id)}>Refresh dates</button>}</div>
+  {loadingCity&&<p role="status">Loading Vaishnava dates…</p>}
+  {cityError&&<ErrorMessage>{cityError}</ErrorMessage>}
+ </section>
  <div className="calendar-layout"><section className="panel form calendar-month"><div className="row between"><h2 aria-live="polite">{dateLabel(first,prefs.language,{month:'long',year:'numeric'})}</h2><div className="row"><button className="icon-btn" aria-label="Previous month" onClick={()=>move(-1)}><ArrowLeft size={16}/></button><button className="icon-btn" aria-label="Next month" onClick={()=>move(1)}><ArrowRight size={16}/></button></div></div>
  <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'short'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
   const data=summary(docs,key,prefs);
@@ -200,7 +242,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  <Field label="Calendar city" required><input name="city" required maxLength={80} defaultValue={source?.city}/></Field>
  <Field label="Calendar time zone" required><input name="zone" required maxLength={80} placeholder="Asia/Dhaka" defaultValue={source?.zone||prefs.zone||Intl.DateTimeFormat().resolvedOptions().timeZone}/></Field>
  <Field label="iCalendar file" required><input name="calendar" type="file" accept=".ics,text/calendar" required/></Field>
- {source&&<p className="muted">Importing replaces the current Vaishnava calendar.</p>}
+ <p className="muted">For the same city, importing updates the years in the file and keeps your other years.</p>
  {importError&&<ErrorMessage>{importError}</ErrorMessage>}
  <footer><button className="secondary" type="button" onClick={()=>setShowImport(false)}>Cancel</button><button className="primary" disabled={importing}>{importing?'Importing…':'Import calendar'}</button></footer>
  </form></Modal>}

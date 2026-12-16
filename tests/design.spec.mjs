@@ -53,6 +53,33 @@ test('calendar imports a local Ekadashi and Parana, keeps progress available and
  await page.reload();
  await expect(page.getByText('Dhaka · Asia/Dhaka')).toBeVisible();
  await expect(page.getByRole('button',{name:'Open daily record'})).toBeVisible();
+ await page.getByRole('button',{name:'Import Vaishnava calendar'}).click();
+ await dialog.getByLabel('iCalendar file').setInputFiles({name:'2027.ics',mimeType:'text/calendar',buffer:Buffer.from(
+  'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270101\r\nSUMMARY:Sample 2027 Festival\r\nEND:VEVENT\r\nEND:VCALENDAR'
+ )});
+ await dialog.getByRole('button',{name:'Import calendar',exact:true}).click();
+ await expect(page.locator('.day-cell').filter({hasText:'Sample 2027 Festival'})).toBeVisible();
+ await page.getByRole('button',{name:'Previous month'}).click();
+ await expect(page.locator('.day-cell').filter({hasText:'Break fast'})).toBeVisible();
+ await page.getByRole('button',{name:'Next month'}).click();
+ await expect(page.locator('.day-cell').filter({hasText:'Sample 2027 Festival'})).toBeVisible();
+});
+
+test('selecting Dhaka loads both published years without uploading a file',async({page})=>{
+ await page.route('**/api/vaishnava-calendar?city=dhaka',route=>route.fulfill({json:{
+  city:'Dhaka',zone:'Asia/Dhaka',years:[
+   {year:2026,events:[{date:'2026-12-17',title:'Dhaka 2026 Observance',category:'Festival'}]},
+   {year:2027,events:[{date:'2027-01-01',title:'Dhaka 2027 Observance',category:'Festival'}]},
+  ],
+ }}));
+ await open(page,'calendar');
+ await page.getByLabel('Vaishnava calendar city').selectOption('dhaka');
+ await expect(page.getByText('Dhaka · Asia/Dhaka')).toBeVisible();
+ await expect(page.locator('.day-cell').filter({hasText:'Dhaka 2026 Observance'})).toBeVisible();
+ await page.getByRole('button',{name:'Next month'}).click();
+ await expect(page.locator('.day-cell').filter({hasText:'Dhaka 2027 Observance'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByLabel('Vaishnava calendar city')).toHaveValue('dhaka');
 });
 
 test('library tabs and search have specific empty states and keep books available',async({page})=>{
