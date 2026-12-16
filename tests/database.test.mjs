@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+import { starterBlocks, starterReminderChanges } from '../src/personalization.mjs';
+
+const alice='11111111-1111-4111-8111-111111111111';
+const bob='22222222-2222-4222-8222-222222222222';
+const admin='44444444-4444-4444-8444-444444444444';
+const mentor='33333333-3333-4333-8333-333333333333';
+async function setup(t) {
+ const db=new PGlite();
+ t.after(()=>db.close());
+ await db.exec(`
+  create role authenticated;
+  create role anon;
+  create schema auth;
+  create table auth.users(id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as $$
+   select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid
+  $$;
+  grant usage on schema auth to anon,authenticated;
+  grant execute on function auth.uid() to anon,authenticated;
+ `);
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql'])
+  await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+ for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users values ($1)',[id]);
+ return db;
+}
+async function asUser(db,user,role='authenticated') {
+ await db.exec('reset role; set role '+role);
+ await db.query("select set_config('request.jwt.claim.sub',$1,false)",[user||'']);
+}
+const rpc=async(db,action,args={})=>(await db.query('select public.sadhana_connected($1,$2) as result',[action,JSON.stringify(args)])).rows[0].result;
+const save=async(db,key,value,revision)=>(await db.query('select public.save_sadhana_document($1,$2,$3) as result',[key,JSON.stringify(value),revision])).rows[0].result;
+
+test('owner-scoped reads, write conflicts and anonymous access denial',async t=>{
+ const db=await setup(t);
+ await asUser(db,alice);
+ assert.deepEqual(await save(db,'journal:entry',{body:'private'},0),{conflict:false,revision:1,value:{body:'private'}});
+ assert.deepEqual(await save(db,'journal:entry',{body:'stale'},0),{conflict:true,revision:1,value:{body:'private'}});
+ assert.equal((await save(db,'journal:entry',{body:'edited'},1)).revision,2);
+ await assert.rejects(db.query("update public.sadhana_documents set value='{}'"),/permission denied/);
+ await asUser(db,bob);
+ assert.equal((await db.query('select * from public.sadhana_documents where user_id=$1',[alice])).rows.length,0);
+ assert.equal((await save(db,'journal:entry',{body:'other user'},0)).revision,1);
+ await asUser(db,null,'anon');
+ await assert.rejects(save(db,'journal:entry',{body:'anonymous'},0),/permission denied/);
+});
+test('mentor sharing requires approval, filters fields and is revoked immediately',async t=>{
+ const db=await setup(t);
+ await db.query("insert into public.sadhana_roles values ($1,'mentor','Approved mentor'),($2,'admin','Admin')",[mentor,admin]);
+ await asUser(db,alice);
+ await assert.rejects(rpc(db,'request',{id:mentor,adult:false,name:'Alice'}),/insufficient_privilege/);
+ await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
+ const link=(await rpc(db,'view')).links[0];
+ await assert.rejects(rpc(db,'share',{id:link.id,summary:{rounds:3}}),/insufficient_privilege/);
+ await asUser(db,bob);
+ await assert.rejects(rpc(db,'approve',{id:link.id}),/insufficient_privilege/);
+ assert.equal((await rpc(db,'view')).links.length,0);
+ await asUser(db,mentor);
+ await rpc(db,'approve',{id:link.id});
+ await asUser(db,alice);
+ await rpc(db,'share',{id:link.id,summary:{rounds:11,journal:4}});
+ await asUser(db,mentor);
+ assert.deepEqual((await rpc(db,'view')).links[0].summary,{rounds:11});
+ await asUser(db,admin);
+ assert.equal((await rpc(db,'view')).links.length,0);
+ assert.equal((await rpc(db,'admin-view')).users,4);
+ await asUser(db,alice);
+ await rpc(db,'revoke',{id:link.id});
+ await asUser(db,mentor);
+ assert.equal((await rpc(db,'view')).links.length,0);
+ assert.equal((await db.query('select * from public.sadhana_documents')).rows.length,0);
+});
+
+test('profile setup stores private, revisioned templates and reminders alongside previous records',async t=>{
+ const db=await setup(t);
+ const date='2026-12-16';
+ await asUser(db,alice);
+ await save(db,'prefs:main',{profile:'Beginner Devotee',goal:16},0);
+ await save(db,'day:2026-12-15',{target:16,reading:22},0);
+ const prefs={profile:'Temple Devotee',goal:24,wake:'06:00',sleep:'22:00',reading:30,practiceActivities:['japa','arati','seva']};
+ const blocks=starterBlocks(prefs.profile,prefs,prefs.practiceActivities);
+ const writes={
+  'routine-template:2026-12-16':{date,profile:prefs.profile,blocks},
+  ...starterReminderChanges({},blocks,['japa'],date),
+ };
+ for(const [key,value] of Object.entries(writes))
+  assert.equal((await save(db,key,value,0)).conflict,false);
+ assert.equal((await save(db,'prefs:main',prefs,1)).revision,2);
+ const {rows}=await db.query('select key,value from public.sadhana_documents order by key');
+ const docs=Object.fromEntries(rows.map(row=>[row.key,row.value]));
+ assert.deepEqual(docs['day:2026-12-15'],{target:16,reading:22});
+ assert.equal(docs['reminder:starter-japa'].repeat,'Daily');
+ assert.deepEqual(docs['routine-template:2026-12-16'].blocks,blocks);
+ await asUser(db,bob);
+ assert.equal((await db.query('select key from public.sadhana_documents')).rows.length,0);
+});
+

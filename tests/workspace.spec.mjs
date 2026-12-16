@@ -1,0 +1,151 @@
+import { test, expect } from '@playwright/test';
+const open = async (page, hash='home') => {
+ await page.goto('/#'+hash);
+ await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
+};
+test('dashboard logging charges real records and persists on reload',async({page})=>{
+ await open(page);
+ await expect(page.getByRole('heading',{name:'Hare Krishna, friend.'})).toBeVisible();
+ await page.getByRole('button',{name:'Add a round',exact:true}).click();
+ await expect(page.getByText('One round added.')).toBeVisible();
+ await page.getByRole('button',{name:/Mangal Arati Morning/}).click();
+ await page.getByRole('dialog',{name:'Mangal Arati'}).getByRole('combobox',{name:'Attendance'}).selectOption('Attended at home');
+ await page.getByRole('button',{name:'Save attendance'}).click();
+ await page.getByRole('link',{name:'Japa Tracker',exact:true}).click();
+ await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ await page.getByRole('link',{name:'Analytics',exact:true}).click();
+ await expect(page.getByRole('button',{name:/\d{4}-\d{2}-\d{2} · 1$/})).toBeVisible();
+});
+test('focus timer pauses, survives a reload and saves a session',async({page})=>{
+ await open(page,'focus');
+ await page.getByRole('button',{name:'Start session'}).click();
+ await page.getByRole('button',{name:'Complete round'}).click();
+ await page.getByRole('button',{name:'Pause',exact:true}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Resume',exact:true})).toBeVisible();
+ await expect(page.getByText('Paused · 1 rounds this session')).toBeVisible();
+ await page.getByRole('button',{name:'Finish & save'}).click();
+ await expect(page.getByText(/Saved .* and 1 rounds/)).toBeVisible();
+});
+test('journal saves drafts and searches committed entries',async({page})=>{
+ await open(page,'journal');
+ await page.getByRole('button',{name:'New reflection'}).click();
+ await page.getByLabel('Title',{exact:true}).fill('Morning practice');
+ await page.getByLabel('Your reflection').fill('A peaceful beginning.');
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.reload();
+ await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
+ await page.getByRole('button',{name:'New reflection'}).click();
+ await expect(page.getByLabel('Your reflection')).toHaveValue('A peaceful beginning.');
+ await page.getByRole('button',{name:'Save reflection'}).click();
+ await page.getByLabel('Search journal').fill('peaceful');
+ await expect(page.getByText('Morning practice')).toBeVisible();
+ await page.getByLabel('Search journal').fill('unmatched');
+ await expect(page.getByText('Morning practice')).toHaveCount(0);
+});
+test('student profile exposes study navigation and stores an assignment',async({page})=>{
+ await open(page,'settings');
+ await page.getByLabel('Lifestyle profile').selectOption('Student Devotee');
+ await page.getByRole('button',{name:'Save preferences'}).click();
+ await page.getByRole('link',{name:'Study Hub',exact:true}).click();
+ await page.getByRole('button',{name:'Assignments',exact:true}).click();
+ await page.getByRole('button',{name:'Add record'}).click();
+ await page.getByLabel('Title',{exact:true}).fill('Read chapter two');
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(page.getByText('Read chapter two')).toBeVisible();
+ await page.getByRole('button',{name:'Mark done'}).click();
+ await expect(page.locator('.record-list').getByText(/Done/)).toBeVisible();
+});
+test('production app accepts offline edits and reopens them',async({page,context})=>{
+ await open(page,'japa');
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true);
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Add a round',exact:true}).click();
+ await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ await context.setOffline(false);
+});
+for(const [label,width,height] of [['desktop',1440,960],['tablet',820,1100],['mobile',390,844]]) {
+ test('dashboard visual '+label,async({page})=>{
+  await page.setViewportSize({width,height});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await open(page);
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  expect(errors).toEqual([]);
+  await page.screenshot({path:'qa/'+label+'.png',fullPage:true});
+ });
+}
+test('reading sessions flow into analytics and CSV export',async({page})=>{
+ await open(page,'library');
+ await page.getByRole('button',{name:'Log reading',exact:true}).click();
+ await page.getByRole('combobox',{name:'Book',exact:true}).selectOption('gita');
+ await page.getByLabel('Minutes',{exact:true}).fill('25');
+ await page.getByRole('button',{name:'Save',exact:true}).click();
+ await expect(page.locator('.record-list').getByText(/25 min/)).toBeVisible();
+ await page.getByRole('link',{name:'Analytics',exact:true}).click();
+ await expect(page.getByText('25 min',{exact:true})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'CSV',exact:true}).click();
+ expect((await download).suggestedFilename()).toMatch(/^sadhana-.*\.csv$/);
+});
+test('theme and language settings persist across reloads',async({page})=>{
+ await open(page,'settings');
+ await page.getByRole('button',{name:'Appearance',exact:true}).click();
+ await page.getByRole('combobox',{name:'Theme',exact:true}).selectOption('Divine Night');
+ await page.getByRole('combobox',{name:'Language',exact:true}).selectOption('bn');
+ await page.getByRole('button',{name:'Save preferences'}).click();
+ await page.reload();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','divine-night');
+ await expect(page.getByRole('link',{name:'দৈনিক সাধনা',exact:true})).toBeVisible();
+});
+test('timetable OCR proposes editable rows and saves only after confirmation',async({page})=>{
+ await open(page,'study');
+ await page.getByRole('button',{name:'Class timetable',exact:true}).click();
+ await page.getByRole('button',{name:'Import timetable'}).click();
+ const image=await page.evaluate(()=>{
+  const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=210;
+  const context=canvas.getContext('2d');context.fillStyle='white';context.fillRect(0,0,1400,210);
+  context.font='50px Arial';context.fillStyle='black';context.fillText('Monday 09:00 - 10:00 Mathematics',40,110);
+  return canvas.toDataURL('image/png').split(',')[1];
+ });
+ await page.getByLabel('Timetable PDF or image').setInputFiles({name:'timetable.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+ await expect(page.getByRole('textbox',{name:'Class title',exact:true})).toHaveValue('Mathematics',{timeout:25000});
+ await page.getByRole('textbox',{name:'Class title',exact:true}).fill('Mathematics lecture');
+ await page.getByRole('button',{name:'Save verified classes'}).click();
+ await expect(page.locator('.record-list').getByText('Mathematics lecture')).toBeVisible();
+});
+test('missing cloud configuration and cross-origin auth writes return explicit errors',async({request,baseURL})=>{
+ const status=await request.get('/api/auth');
+ expect(await status.json()).toEqual({configured:false,user:null});
+ const crossOrigin=await request.post('/api/auth',{headers:{Origin:'https://example.com'},data:{action:'logout'}});
+ expect(crossOrigin.status()).toBe(403);
+ const noCloud=await request.post('/api/auth',{headers:{Origin:baseURL},data:{action:'login',email:'test@example.com',password:'not-used'}});
+ expect(noCloud.status()).toBe(503);
+});
+
+test('PDF timetable text is extracted into a verification form',async({page})=>{
+ await open(page,'study');
+ await page.getByRole('button',{name:'Class timetable',exact:true}).click();
+ await page.getByRole('button',{name:'Import timetable'}).click();
+ const stream='BT /F1 18 Tf 30 100 Td (Tuesday 13:00 - 14:30 Chemistry) Tj ET';
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 480 180] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+ let pdf='%PDF-1.4\n';
+ const starts=objects.map((object,i)=>{const pointer=pdf.length;pdf+=(i+1)+' 0 obj\n'+object+'\nendobj\n';return pointer;});
+ const offset=pdf.length;
+ pdf+='xref\n0 6\n0000000000 65535 f \n'+starts.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+offset+'\n%%EOF\n';
+ await page.getByLabel('Timetable PDF or image').setInputFiles({name:'timetable.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdf)});
+ await expect(page.getByRole('textbox',{name:'Class title',exact:true})).toHaveValue('Chemistry',{timeout:20000});
+ await expect(page.getByRole('spinbutton',{name:'Duration',exact:true})).toHaveValue('90');
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByText('Chemistry',{exact:true})).toHaveCount(0);
+});
+

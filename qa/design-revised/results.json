@@ -1,0 +1,3603 @@
+[
+  {
+    "size": "desktop",
+    "view": "home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "daily",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "japa",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "focus",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "library",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "planner",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "journey",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "journal",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "achievements",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "calendar",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "resources",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "seva",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "community",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "mentor",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "study",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "wellbeing",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "notifications",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "settings",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "admin",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "welcome",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "account",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "onboarding",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-japa",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-study",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-calendar",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"December 15, 2026 · 16 rounds\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-current=\"date\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-journal",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "assignment-form",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "night-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "night-analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "night-library",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "night-focus",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "view": "mayapur-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "daily",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "japa",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "focus",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "library",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "planner",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "journey",
+    "viewport": 820,
+    "width": 820,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "journal",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "achievements",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "calendar",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "resources",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "seva",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "community",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "mentor",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "study",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "wellbeing",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "notifications",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "settings",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "admin",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "welcome",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "account",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "onboarding",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-japa",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-study",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-calendar",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"December 15, 2026 · 16 rounds\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-current=\"date\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-journal",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "assignment-form",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "night-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "night-analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "night-library",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "night-focus",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "tablet",
+    "view": "mayapur-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "a[aria-label=\"Sadhana home\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "nodes": [
+          {
+            "target": [
+              ".collapse"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (21px by 29.6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 21px instead of at least 24px."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Chanting rounds · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "daily",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "japa",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "focus",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "library",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "planner",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "journey",
+    "viewport": 390,
+    "width": 390,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "journal",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "achievements",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "calendar",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "resources",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "seva",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "community",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "mentor",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "study",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "wellbeing",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "notifications",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "settings",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "admin",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "welcome",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "account",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "onboarding",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-japa",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-study",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-calendar",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"December 15, 2026 · 16 rounds\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-current=\"date\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-journal",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "assignment-form",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "night-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Study minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "night-analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"2026-12-10 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-11 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-12 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-13 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-14 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-15 · 0\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"2026-12-16 · 42\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "night-library",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[aria-label=\"Bhagavad-gita\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Srimad Bhagavatam\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Caitanya-caritamrta\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Devotion\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"The Nectar of Instruction\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Sri Isopanisad\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[aria-label=\"Krishna Book\"]"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "view": "night-focus",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "mayapur-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": [
+      {
+        "id": "label-content-name-mismatch",
+        "nodes": [
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(1)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(5)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              "button[title=\"Seva minutes · 0\"][data-empty=\"true\"]:nth-child(6)"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          },
+          {
+            "target": [
+              ".current"
+            ],
+            "summary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+          }
+        ]
+      }
+    ]
+  }
+]

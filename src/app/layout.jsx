@@ -1,0 +1,16 @@
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/playfair-display';
+import './styles.css';
+import './setup.css';
+import './design.css';
+export const metadata = {
+  title: 'Sadhana — Your Daily Spiritual Journey',
+  description: 'A quiet space for your daily devotional practice, study, and reflection.',
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/app-icon-192.png', apple: '/app-icon-192.png' },
+  appleWebApp: { capable: true, title: 'Sadhana', statusBarStyle: 'default' },
+};
+export const viewport = { themeColor: '#f8f7f1', viewportFit: 'cover' };
+export default function Layout({children}) {
+  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
+}

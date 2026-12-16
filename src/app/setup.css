@@ -1,0 +1,89 @@
+.setup-modal { width: min(700px, calc(100vw - 24px)); }
+.setup-modal > section { padding: 23px; }
+.setup-modal .modal-top { margin-bottom: 13px; }
+.setup-banner {
+  display: grid;
+  place-items: center;
+  height: 74px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #173d32c9, #173d3240), url('/vrindavan.webp') center 53% / cover;
+  color: #f6dc9f;
+}
+.setup-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.setup-steps li { display: flex; align-items: center; gap: 6px; font-size: .84rem; line-height: 1.15; }
+.setup-steps li span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-weight: 650;
+}
+.setup-steps [aria-current='step'] { color: var(--ink); font-weight: 750; }
+.setup-steps [aria-current='step'] span, .setup-steps [data-completed='true'] span {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: #fff9ee;
+}
+.setup-content { animation: setup-enter .18s ease-out both; }
+@keyframes setup-enter { from { transform: translateY(3px); } to { transform: none; } }
+.setup-fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+.setup-fieldset legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.setup-fieldset > .muted { margin-bottom: 8px; }
+.setup-fieldset .secondary { margin-top: 9px; }
+.setup-profile-grid, .setup-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.setup-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.setup-option:has(input:checked) { border-color: var(--accent); background: var(--active); }
+.setup-option input, .setup-checks input, .setup-check input { accent-color: var(--accent); margin: 2px 0 0; }
+.setup-option strong { display: block; font-size: .88rem; line-height: 1.35; }
+.setup-option small { display: block; color: var(--muted); font-size: .75rem; margin-top: 3px; line-height: 1.35; }
+.setup-option svg { color: var(--accent); }
+.setup-checks label, .setup-check { display: flex; gap: 8px; align-items: start; }
+.setup-checks label { padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.setup-details { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.setup-details summary { font-weight: 650; cursor: pointer; }
+.setup-details[open] .field-grid { margin-top: 9px; }
+.setup-plan { display: grid; gap: 8px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.setup-plan ul { list-style: none; padding: 0; margin: 0; }
+.setup-plan li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.setup-plan time { color: var(--muted); white-space: nowrap; }
+.setup-plan li > :last-child { display: flex; flex-wrap: wrap; justify-content: end; align-items: baseline; column-gap: 7px; min-width: 88px; }
+.setup-plan li small { color: var(--muted); font-size: .74rem; white-space: nowrap; }
+.setup-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.setup-theme { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.setup-theme .setup-theme-preview { grid-column: 1 / -1; grid-row: 1; display: grid; place-items: center; height: 42px; border-radius: 6px; background: #173d32; color: #f2d89e; }
+.setup-theme .setup-theme-preview svg { color: currentColor; }
+.setup-theme[data-preview='Mayapur'] .setup-theme-preview { background: #e3bc72; color: #57381d; }
+.setup-theme[data-preview='Divine Night'] .setup-theme-preview { background: #182335; color: #edca81; }
+.setup-modal footer { margin-top: 3px; flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .setup-modal > section { padding: 15px; }
+  .setup-banner { height: 56px; }
+  .setup-banner svg { width: 35px; height: 35px; }
+  .setup-steps li { flex-direction: column; text-align: center; font-size: .72rem; }
+  .setup-steps li span { flex: none; width: 23px; height: 23px; }
+  .setup-option { gap: 6px; padding: 7px; }
+  .setup-profile-grid .setup-option { grid-template-columns: auto minmax(0, 1fr); }
+  .setup-profile-grid .setup-option > svg { display: none; }
+  .setup-option small { font-size: .71rem; }
+  .setup-theme strong { font-size: .73rem; }
+}
