@@ -4,6 +4,10 @@ import { NextResponse } from 'next/server';
 
 export const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 export const json = (data, status=200) => NextResponse.json(data, { status, headers:{'Cache-Control':'no-store'} });
+export function registeredUser(user,request) {
+  const expected=request?.headers.get('x-sadhana-account');
+  return user?.id && !user.is_anonymous && (!expected||expected===user.id)?user:null;
+}
 export function requestOrigin(request) {
   if (process.env.SADHANA_ORIGIN) return new URL(process.env.SADHANA_ORIGIN).origin;
   const requestUrl=new URL(request.url);

@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './workspace-fixture.mjs';
 const open = async (page, hash='home') => {
  await page.goto('/#'+hash);
  await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
@@ -58,16 +59,22 @@ test('student profile exposes study navigation and stores an assignment',async({
  await page.getByRole('button',{name:'Mark done'}).click();
  await expect(page.locator('.record-list').getByText(/Done/)).toBeVisible();
 });
-test('production app accepts offline edits and reopens them',async({page,context})=>{
+test('an open session queues offline edits and requires session verification after reopening',async({page,context})=>{
  await open(page,'japa');
  await page.evaluate(()=>navigator.serviceWorker.ready);
  await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true);
  await context.setOffline(true);
  await page.getByRole('button',{name:'Add a round',exact:true}).click();
  await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ const authOffline=route=>route.abort('internetdisconnected');
+ await page.route('**/api/auth',authOffline);
  await page.reload();
- await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Account access is unavailable'})).toBeVisible();
+ await expect(page.locator('#main-content')).toHaveCount(0);
  await context.setOffline(false);
+ await page.unroute('**/api/auth',authOffline);
+ await page.getByRole('button',{name:'Try again'}).click();
+ await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
 });
 for(const [label,width,height] of [['desktop',1440,960],['tablet',820,1100],['mobile',390,844]]) {
  test('dashboard visual '+label,async({page})=>{
@@ -120,13 +127,16 @@ test('timetable OCR proposes editable rows and saves only after confirmation',as
  await page.getByRole('button',{name:'Save verified classes'}).click();
  await expect(page.locator('.record-list').getByText('Mathematics lecture')).toBeVisible();
 });
-test('missing cloud configuration and cross-origin auth writes return explicit errors',async({request,baseURL})=>{
+test('private data and cross-origin auth writes require the correct access',async({request,baseURL})=>{
  const status=await request.get('/api/auth');
- expect(await status.json()).toEqual({configured:false,user:null});
+ const {configured,user}=await status.json();
+ expect(user).toBeNull();
  const crossOrigin=await request.post('/api/auth',{headers:{Origin:'https://example.com'},data:{action:'logout'}});
  expect(crossOrigin.status()).toBe(403);
- const noCloud=await request.post('/api/auth',{headers:{Origin:baseURL},data:{action:'login',email:'test@example.com',password:'not-used'}});
- expect(noCloud.status()).toBe(503);
+ const privateWorkspace=await request.get('/api/workspace');
+ expect(privateWorkspace.status()).toBe(configured?401:503);
+ const connected=await request.post('/api/connected',{headers:{Origin:baseURL},data:{action:'view'}});
+ expect(connected.status()).toBe(configured?401:503);
 });
 
 test('PDF timetable text is extracted into a verification form',async({page})=>{

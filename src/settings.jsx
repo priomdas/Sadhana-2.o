@@ -1,65 +1,19 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
-import { Download, LockKeyhole, UserRound } from 'lucide-react';
+import { Download, UserRound } from 'lucide-react';
 import { clock, dateLabel, dayKey, formatTime, id, list, modes, num, profiles, themes } from './model.mjs';
 import { reminderRead, reminderState, visibleReminders } from './reminders.mjs';
-import { removeWorkspace } from './browser-store.mjs';
 import { dateField, field, notesField, RecordEditor, Records, titleField, useRemove } from './practice';
-import { Field, Lotus, Modal, NewButton, PageTop, SectionNote, Tabs, download, useText } from './ui';
+import { Field, NewButton, PageTop, SectionNote, Tabs, download, useText } from './ui';
 import { Community, Mentor, Admin } from './connected';
 export function Connected(props){return props.route==='mentor'?<Mentor {...props}/>:props.route==='admin'?<Admin {...props}/>:<Community {...props}/>;}
 
 const preferenceGuides={Profile:'settingsProfile',Appearance:'settingsAppearance',Goals:'settingsGoals','Lifestyle modes':'settingsModes','Data and install':'settingsData'};
 
-export function Account({mode,setModal,close,account,refresh,notify,user,pending}) {
- const [action,setAction]=useState(({reset:'reset',signup:'register',forgot:'forgot',verification:'resend'})[mode]||'login');
- const [message,setMessage]=useState(mode==='verification'?'This verification link could not be used. Request a new link or try signing in.':'');
- const [email,setEmail]=useState('');
- const [busy,setBusy]=useState(false);
- const [confirmed,setConfirmed]=useState(false);
- async function send(name,form={}) {
-  setMessage('');setBusy(true);
-  try {
-   const result=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:name,...form})});
-   const info=await result.json();
-   if(!result.ok)throw new Error(info.error||'Account action failed.');
-   if(info.url){location.assign(info.url);return;}
-   if(name==='forgot'){setMessage('If an account uses that address, a recovery link will arrive by email.');return;}
-   if(name==='resend'){setMessage('If verification is still pending, a new link will arrive by email.');return;}
-   if(name==='register'&&!info.authenticated){setAction('resend');setMessage('Check your email for a verification link.');return;}
-   if (name==='delete'&&user) await removeWorkspace(user.id);
-   await refresh();close();
-   notify(name==='logout'?'Signed out.':name==='delete'?'Account deleted.':name==='reset'?'Password updated.':'Signed in.');
-   if(name==='register'&&info.authenticated)setModal('onboarding');
-  } catch(error){setMessage(error.message);}
-  finally{setBusy(false);}
- }
- if(user&&mode!=='reset')return <Modal title="Your profile" description={user.email||'Signed-in workspace'} close={close}><div className="form">
- <button className="secondary" onClick={()=>setModal('onboarding')}>Personalize workspace</button>
- <button className="secondary" disabled={busy||pending>0} onClick={()=>send('logout')}>Sign out</button>
- {pending>0&&<p className="status">{pending} pending changes. Synchronize before signing out.</p>}
- <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Permanently delete my account and cloud records</label><button className="secondary danger" disabled={!confirmed||busy||pending>0} onClick={()=>send('delete')}>Delete account</button>{message&&<p role="status">{message}</p>}</div></Modal>;
- const titles={login:'Welcome to Sadhana',register:'Create your account',forgot:'Recover your account',reset:'Choose a new password',resend:'Verify your email'};
- const labels={login:'Sign in',register:'Create account',forgot:'Send recovery email',reset:'Update password',resend:'Resend verification link'};
- return <Modal title={titles[action]} description={account?.configured?'Access your private workspace on your devices.':'Your browser workspace is ready. Cloud accounts require Supabase configuration.'} close={close}>
- {!account?.configured&&action!=='reset'?<div className="form"><button className="primary" onClick={()=>setModal('onboarding')}><Lotus size={20}/>Personalize this workspace</button><Link className="secondary" href="/welcome">About Sadhana</Link></div>:<form className="form" onSubmit={e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));send(action,{...values,remember:action!=='login'||values.remember==='on'});}}>
- {action==='register'&&<Field label="Full name"><input name="name" autoComplete="name" required maxLength={100}/></Field>}
- {action!=='reset'&&<Field label="Email address"><input type="email" name="email" autoComplete="email" required maxLength={320} value={email} onChange={e=>setEmail(e.target.value)}/></Field>}
- {!['forgot','resend'].includes(action)&&<Field label="Password"><input key={action} type="password" name="password" autoComplete={action==='login'?'current-password':'new-password'} minLength={action==='login'?1:8} maxLength={128} required/></Field>}
- {action==='login'&&<label><input type="checkbox" name="remember" defaultChecked/> Remember me</label>}
- {message&&<p role="status">{message}</p>}
- <button className="primary" disabled={busy}><LockKeyhole size={16}/>{busy?'Please wait…':labels[action]}</button>
- {action==='login'&&account?.googleEnabled&&<button className="secondary" type="button" onClick={()=>send('google')}>Continue with Google</button>}
- {action!=='reset'&&<div className="row">{Object.entries({login:'Sign in',register:'Create account',forgot:'Forgot password?',resend:'Verify email'}).filter(([key])=>key!==action).map(([key,label])=><button className="clean-link" key={key} type="button" onClick={()=>{setAction(key);setMessage('');}}>{label}</button>)}</div>}
- </form>}
- </Modal>;
-}
-export function Preferences({prefs,docs,savePrefs,open,notify,user,install,setInstall,update,today,ready}) {
+export function Preferences({prefs,docs,savePrefs,open,notify,install,today,ready}) {
  const t=useText();
  const [pane,setPane]=useState('Profile');
  const [mode,setMode]=useState(null);
- const [reset,setReset]=useState(false);
  const [avatar,setAvatar]=useState(false);
  if(!ready)return <PageTop title="Settings" copy="Opening workspace…"/>;
  function save(event) {
@@ -76,10 +30,9 @@ export function Preferences({prefs,docs,savePrefs,open,notify,user,install,setIn
  <SectionNote guide={preferenceGuides[pane]}/>
  {pane==='Lifestyle modes'?<section className="panel form"><div className="row between"><div><h2>{prefs.mode}</h2><p className="muted">Lifestyle modes preserve your committed chanting target.</p></div><NewButton onClick={()=>setMode({mode:prefs.mode,start:today,reading:prefs.reading,study:prefs.study})}>Switch mode</NewButton></div>
  <Records items={list(docs,'mode').sort((a,b)=>b.start.localeCompare(a.start))} render={r=><div><strong>{r.mode}</strong><small>{r.start}{r.end?' – '+r.end:''} · {r.study} study min · {r.reading} reading min</small></div>}/>
- </section>:pane==='Data and install'?<section className="panel form"><h2>Workspace data</h2><p className="muted">{user?'Your signed-in data synchronizes when an internet connection is available.':'This workspace is saved in this browser. Export a copy before clearing site data.'}</p>
+ </section>:pane==='Data and install'?<section className="panel form"><h2>Workspace data</h2><p className="muted">Your signed-in data synchronizes when an internet connection is available.</p>
  <div className="row"><button className="secondary" onClick={()=>download('sadhana-workspace.json','application/json',JSON.stringify({exportedAt:new Date().toISOString(),docs},null,2))}><Download size={16}/>Export workspace</button><button className="secondary" onClick={()=>open({modal:'account'})}>Manage account</button></div>
  <h2>Install Sadhana</h2>{install?<button className="primary" onClick={async()=>{try{await install.prompt();await install.userChoice;}finally{setInstall(null);}}}>Install application</button>:<p>Open your browser menu and choose Install or Add to Home Screen where available.</p>}
- {!user&&<><label><input type="checkbox" checked={reset} onChange={e=>setReset(e.target.checked)}/> Clear all records from this browser workspace</label><button className="secondary danger" disabled={!reset} onClick={()=>{update(Object.fromEntries(Object.keys(docs).map(k=>[k,null])));setReset(false);notify('Local workspace cleared.');}}>Clear local workspace</button></>}
  </section>:<form key={pane} className="panel form" onSubmit={save}><div className="field-grid">
  {pane==='Profile'&&<><Field label="Full name"><input name="name" maxLength={100} defaultValue={prefs.name}/></Field><Field label="Spiritual name"><input name="spiritual" maxLength={100} defaultValue={prefs.spiritual}/></Field><Field label="Lifestyle profile"><select name="profile" defaultValue={prefs.profile}>{profiles.map(p=><option key={p}>{p}</option>)}</select></Field><Field label="Country"><input name="country" maxLength={70} defaultValue={prefs.country||''}/></Field><Field label="Time zone"><input name="zone" placeholder="Browser time zone" maxLength={60} defaultValue={prefs.zone}/></Field><Field label="Temple or devotional center"><input name="temple" maxLength={100} defaultValue={prefs.temple||''}/></Field><Field label="Personal devotional goals"><textarea name="personal" maxLength={2500} defaultValue={prefs.personal||''}/></Field></>}
  {pane==='Appearance'&&<><Field label="Theme"><select name="theme" defaultValue={prefs.theme}>{themes.map(t=><option key={t}>{t}</option>)}</select></Field><Field label="Appearance"><select name="appearance" defaultValue={prefs.appearance}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></Field><Field label="Language"><select name="language" defaultValue={prefs.language}><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></Field><div className="form">

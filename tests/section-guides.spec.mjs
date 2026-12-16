@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './workspace-fixture.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 test('guides are visible in the sections they explain', async ({ page }) => {

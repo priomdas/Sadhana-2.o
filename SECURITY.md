@@ -12,7 +12,7 @@ The second migration keeps connected data in relational tables and grants ordina
 
 ## Offline and browser data
 
-The service worker caches the public shell, application assets, and offline routes. It leaves private API responses out of its cache. The private local workspace lives in IndexedDB and is scoped to the browser profile. A small synchronous recovery journal protects in-flight edits if the browser is closed or reloaded before IndexedDB commits. Signed-in edits enter a queue and synchronize at record granularity. If the cloud revision diverges, the inbox offers both versions for resolution. The browser profile holding the local database can read it, so use a trusted device for sensitive entries.
+The service worker caches the public shell and application assets. The workspace opens only after the server verifies a registered Supabase session. Auth and private API responses are excluded from the service worker cache. IndexedDB and the local recovery journal scope records to the verified account in the current browser profile. Workspace and connected requests include that account ID so a session change in another tab cannot direct a queued request to a different account. An already open workspace can queue offline edits and synchronize at record granularity. Reloading requires fresh session verification. If the cloud revision diverges, the inbox offers both versions for resolution. The browser profile holding the local database can read it, so use a trusted device for sensitive entries.
 
 ## Attachments and resources
 
@@ -20,4 +20,4 @@ Small, allowed image or PDF attachments remain private workspace fields. Timetab
 
 ## Verification boundary
 
-Embedded database tests cover cross-user isolation, direct writes, optimistic concurrency, mentor approval, filtered sharing, revocation, and admin visibility. Browser tests cover the local workflow and missing configuration. A hosted launch still needs an integration test of actual email delivery, provider callbacks, session expiry, online sync, account deletion, and operational role provisioning with the deployed environment.
+Embedded database tests cover cross-user isolation, direct writes, optimistic concurrency, mentor approval, filtered sharing, revocation, and admin visibility. Browser tests cover the sign-in gate, registration pending verification, and sign-out. A hosted launch still needs an integration test of actual email delivery, Google consent and callback, session expiry, online sync, account deletion, and operational role provisioning with the deployed environment.

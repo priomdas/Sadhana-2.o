@@ -4,7 +4,7 @@ Sadhana is a devotional workspace for daily practice, study, service, and reflec
 
 ## Run locally
 
-Use Node.js 24 and npm. The browser workspace works immediately and stores its records on the current device.
+Use Node.js 24 and npm. Configure Supabase as described below, then create a verified email account or sign in with Google when its provider is enabled. The workspace opens after the server verifies the account session.
 
 ```sh
 npm ci
@@ -37,10 +37,10 @@ npm start
    {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery
    ```
 
-5. To enable Google login, configure the Google provider in Supabase Auth with your Google OAuth credentials and authorize the provider callback shown by Supabase. Set `NEXT_PUBLIC_GOOGLE_LOGIN=true` and rebuild.
+5. To enable Google login, create a Web application OAuth client in Google Cloud and add the Supabase callback shown on the Google provider screen to its authorized redirect URIs. In Supabase Auth, enable Google and save that OAuth client's Client ID and Client Secret. Allow the app origin's `/auth/callback` URL in Supabase. The sign-in screen checks the provider directly, so enabling it does not require a rebuild. A first Google sign-in creates an account if signups are enabled. [Supabase Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 6. Set `SUPABASE_SERVICE_ROLE_KEY` in the server environment if you want users to delete their cloud accounts from the profile dialog. Keep this key server-side.
 
-Local records and cloud-account records use separate workspaces. Local records are exportable from Settings. Signing in starts or opens the account's cloud workspace.
+Signed-in records are stored per account in the browser and synchronized with the cloud. An open authenticated workspace can queue offline edits. Opening or reloading requires an online session check. Records created by earlier guest versions remain in their separate browser-local workspace and are never copied to a signed-in account automatically.
 
 For additional setup details, see the [Supabase Next.js Auth guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs&queryGroups=framework&router=pages), [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates), and [Google sign-in setup](https://supabase.com/docs/guides/auth/social-login/auth-google).
 
@@ -71,7 +71,7 @@ npm run build
 npm run test:e2e
 ```
 
-Browser tests use installed Chrome on Windows when available. On other platforms, install Playwright Chromium with `npx playwright install chromium`. Screenshots are written into `qa/`. The database tests apply both migrations in embedded PostgreSQL with an Auth identity shim. Hosted verification, OAuth, and cross-device sync still require an actual Supabase project.
+Browser tests use installed Chrome on Windows when available. On other platforms, install Playwright Chromium with `npx playwright install chromium`. Screenshots are written into `qa/`. Workspace interaction tests use an isolated signed-in fixture. The database tests apply both migrations in embedded PostgreSQL with an Auth identity shim. Email delivery, Google consent and callback, and cross-device sync require a configured Supabase project for end-to-end verification.
 
 See [FEATURES.md](FEATURES.md) for the full brief coverage and known gaps. See [SECURITY.md](SECURITY.md) for data handling and deployment boundaries.
 

@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+import { fixtureUser, mockSignedInWorkspace } from './workspace-fixture.mjs';
+
+test('a signed-out deep link stays at sign-in even with a cached account identifier',async({page})=>{
+ await page.addInitScript(user=>localStorage.setItem('sadhana.account',JSON.stringify(user)),fixtureUser);
+ await page.route('**/api/auth',route=>route.fulfill({json:{configured:true,googleEnabled:false,user:null}}));
+ await page.goto('/#daily');
+ await expect(page.getByRole('heading',{name:'Sign in to Sadhana'})).toBeVisible();
+ await expect(page.locator('#main-content')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Save day'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Continue with Google'})).toBeDisabled();
+ expect(await page.evaluate(async()=> (await indexedDB.databases()).some(db=>db.name==='sadhana-v1'))).toBe(false);
+});
+
+test('email registration keeps the workspace locked while verification is pending',async({page})=>{
+ await page.route('**/api/auth',async route=>{
+  if(route.request().method()==='GET')await route.fulfill({json:{configured:true,googleEnabled:false,user:null}});
+  else {
+   expect(route.request().postDataJSON()).toMatchObject({action:'register',email:'new@example.test'});
+   await route.fulfill({json:{ok:true,authenticated:false}});
+  }
+ });
+ await page.goto('/#signup');
+ await page.getByLabel('Full name',{exact:true}).fill('Mira');
+ await page.getByLabel('Email address',{exact:true}).fill('new@example.test');
+ await page.getByLabel('Password',{exact:true}).fill('example-password');
+ await page.getByRole('button',{name:'Create account',exact:true}).click();
+ await expect(page.getByText('Check your email for a verification link.')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
+ await expect(page.locator('#main-content')).toHaveCount(0);
+});
+
+test('a successful email sign-in opens the requested practice screen',async({page})=>{
+ let authenticated=false;
+ await page.route('**/api/auth',async route=>{
+  if(route.request().method()==='GET')await route.fulfill({json:{configured:true,googleEnabled:false,user:authenticated?fixtureUser:null}});
+  else {
+   expect(route.request().postDataJSON()).toMatchObject({action:'login',email:fixtureUser.email});
+   authenticated=true;
+   await route.fulfill({json:{ok:true,authenticated:true}});
+  }
+ });
+ await page.route('**/api/workspace',route=>route.fulfill({json:{documents:[]}}));
+ await page.goto('/#daily');
+ await page.getByLabel('Email address',{exact:true}).fill(fixtureUser.email);
+ await page.getByLabel('Password',{exact:true}).fill('example-password');
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Daily Sadhana',exact:true})).toBeVisible();
+});
+
+test('Google starts through the auth endpoint when the provider is enabled',async({page})=>{
+ const consent='https://oauth.example.test/consent';
+ await page.route(consent,route=>route.fulfill({body:'OAuth consent test response'}));
+ await page.route('**/api/auth',async route=>{
+  if(route.request().method()==='GET')await route.fulfill({json:{configured:true,googleEnabled:true,user:null}});
+  else {
+   expect(route.request().postDataJSON()).toMatchObject({action:'google',remember:false});
+   await route.fulfill({json:{ok:true,url:consent}});
+  }
+ });
+ await page.goto('/');
+ await page.getByRole('checkbox',{name:'Remember me'}).uncheck();
+ await page.getByRole('button',{name:'Continue with Google'}).click();
+ await expect(page).toHaveURL(consent);
+});
+
+test('sign-out removes the workspace from the page and blocks subsequent navigation',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.goto('/#daily');
+ await expect(page.getByRole('heading',{name:'Daily Sadhana',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Open profile'}).click();
+ await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Sign in to Sadhana'})).toBeVisible();
+ await page.goto('/#settings');
+ await expect(page.locator('#main-content')).toHaveCount(0);
+});
+
+test('a changed session cannot synchronize a record on behalf of the account that opened the tab',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.goto('/#home');
+ const addRound=page.getByRole('button',{name:'Add a round',exact:true});
+ await expect(addRound).toBeEnabled();
+ let requestAccount;
+ await page.route('**/api/workspace',async route=>{
+  if(route.request().method()==='GET'){await route.fallback();return;}
+  requestAccount=route.request().headers()['x-sadhana-account'];
+  await route.fulfill({status:401,json:{error:'Sign in to synchronize.'}});
+ });
+ await addRound.click();
+ await expect(page.getByRole('heading',{name:'Sign in to Sadhana'})).toBeVisible();
+ expect(requestAccount).toBe(fixtureUser.id);
+});

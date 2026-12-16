@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { fixtureUser, mockSignedInWorkspace } from '../tests/workspace-fixture.mjs';
 
 const [label='review', base='http://127.0.0.1:3005'] = process.argv.slice(2);
 const output = 'qa/design-'+label;
@@ -24,7 +25,7 @@ async function view(page,route) {
 
 async function fixture(page,theme,profile) {
   await view(page,'home');
-  await page.evaluate(({theme,profile})=>new Promise((resolve,reject)=>{
+  await page.evaluate(({theme,profile,userId})=>new Promise((resolve,reject)=>{
     const open=indexedDB.open('sadhana-v1',1);
     open.onsuccess=()=>{
       const db=open.result;
@@ -44,12 +45,12 @@ async function fixture(page,theme,profile) {
         'journal:reflection':{date:today,title:'An unhurried morning',body:'Made a little time to read before the day began.',tags:'Reading'},
         ['wellbeing:'+today]:{water:4,wake:'06:00',bed:'22:15',mood:'Calm'},
       };
-      tx.objectStore('workspaces').put({docs,pending:{},revisions:{},conflicts:{}},'local');
+      tx.objectStore('workspaces').put({docs,pending:{},revisions:{},conflicts:{}},userId);
       tx.oncomplete=()=>{db.close();resolve();};
       tx.onerror=()=>reject(tx.error);
     };
     open.onerror=()=>reject(open.error);
-  }),{theme,profile});
+  }),{theme,profile,userId:fixtureUser.id});
   await page.reload();
   await page.locator('main[aria-busy="false"]').waitFor();
   await page.locator('html[data-theme="'+theme.toLowerCase().replaceAll(' ','-')+'"]').waitFor();
@@ -59,6 +60,7 @@ const results=[];
 try {
   for(const [size,[width,height]] of Object.entries(dimensions)) {
     const context=await browser.newContext({viewport:{width,height},timezoneId:'Asia/Dhaka',locale:'en-US',reducedMotion:'reduce',serviceWorkers:'block'});
+    await mockSignedInWorkspace(context);
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
@@ -98,7 +100,7 @@ try {
     }
     let releaseAuth;
     const authWait=new Promise(resolve=>{releaseAuth=resolve;});
-    await page.route('**/api/auth',async route=>{await authWait;await route.continue();});
+    await page.route('**/api/auth',async route=>{await authWait;await route.fallback();});
     await page.goto(base+'/?audit=loading#home',{waitUntil:'domcontentloaded'});
     await page.getByText('Opening workspace…',{exact:true}).waitFor();
     await capture('workspace-loading');

@@ -166,6 +166,15 @@ button:not(:disabled):active { transform: translateY(1px); }
 .error-message svg { margin-top: 2px; }
 .error-message span { flex: 1; }
 .loading-view { display: grid; gap: 18px; min-height: 235px; padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.access-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(365px, 41%); min-height: 100svh; padding: 14px; }
+.access-art { border-radius: 17px; background: #132e26 url('/vrindavan.webp') 65% center / cover no-repeat; }
+.access-panel { display: grid; align-content: center; justify-items: start; gap: clamp(19px, 3.5vw, 38px); width: min(100%, 470px); min-width: 0; margin: 0 auto; padding: clamp(24px, 4vw, 52px); }
+.access-panel h1 { font-size: clamp(2.05rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.045em; margin-bottom: 4px; }
+.access-panel > .form, .access-panel > .loading-view { width: 100%; }
+.access-panel .form > label:not(.field) { font-size: .86rem; }
+.access-panel .auth-shortcuts { justify-content: space-between; row-gap: 3px; }
+.access-panel .auth-hint { font-size: .8rem; line-height: 1.5; }
+.access-panel .loading-view { min-height: 0; padding: 13px 0; border: 0; background: transparent; }
 .loading-view > span { display: flex; gap: 9px; align-items: center; color: var(--accent); align-self: start; }
 .loading-lines { display: grid; gap: 10px; align-self: start; }
 .loading-lines i { display: block; width: min(55%, 420px); height: 10px; background: var(--active); border-radius: 12px; }
@@ -491,6 +500,9 @@ button:not(:disabled):active { transform: translateY(1px); }
   .sidebar .nav-item span { white-space: normal; line-height: 1.22; }
 }
 @media (max-width: 740px) {
+  .access-screen { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 10px; }
+  .access-art { min-height: clamp(116px, 26vw, 185px); border-radius: 12px; background-position: center 46%; }
+  .access-panel { padding: 20px 15px 28px; }
   body { font-size: .94rem; }
   .topbar { height: 59px; }
   .page-top { align-items: start; flex-wrap: wrap; margin-bottom: 17px; padding-bottom: 15px; }

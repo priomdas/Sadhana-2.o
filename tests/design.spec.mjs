@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './workspace-fixture.mjs';
 
 async function open(page,route) {
  await page.goto('/#'+route);

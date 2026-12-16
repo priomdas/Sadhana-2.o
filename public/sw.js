@@ -1,7 +1,13 @@
-const CACHE = 'sadhana-shell-v3';
+const CACHE = 'sadhana-shell-v4';
 const SHELL = ['/', '/welcome', '/vrindavan.webp', '/tulasi-japa.webp', '/app-icon-192.png', '/manifest.webmanifest'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(async cache => {
+    await cache.addAll(SHELL);
+    const shell = await cache.match('/');
+    const html = await shell.text();
+    const assets = new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g), match => match[1]));
+    await Promise.allSettled(Array.from(assets, path => cache.add(path)));
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('sadhana-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));

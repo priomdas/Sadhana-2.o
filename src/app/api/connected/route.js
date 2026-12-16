@@ -1,10 +1,10 @@
-import { cloud,json,sameOrigin } from '../../../cloud';
+import { cloud,json,registeredUser,sameOrigin } from '../../../cloud';
 export async function POST(request) {
  if(!sameOrigin(request))return json({error:'Invalid origin.'},403);
  const client=await cloud();
  if(!client)return json({error:'Cloud connection requires configuration.'},503);
  const {data,error}=await client.auth.getUser();
- if(error||!data.user)return json({error:'Sign in to use connected features.'},401);
+ if(error||!registeredUser(data.user,request))return json({error:'Sign in to use connected features.'},401);
  const body=await request.json().catch(()=>null);
  if(typeof body?.action!=='string'||body.action.length>30||JSON.stringify(body.args||{}).length>10000)return json({error:'Invalid request.'},400);
  const result=await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});

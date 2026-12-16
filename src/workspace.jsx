@@ -12,7 +12,8 @@ import Dashboard from './dashboard';
 import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources } from './practice';
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Planner, Study } from './student';
-import { Account, Preferences, Notifications, Connected } from './settings';
+import { Preferences, Notifications, Connected } from './settings';
+import { Account, AccountEntry } from './account';
 
 const groups=[
  ['Practice',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['planner','Routine Planner',CalendarDays]]],
@@ -23,20 +24,28 @@ const groups=[
 const all=[...groups.flatMap(group=>group[1]),['settings','Settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['admin','Administration',ShieldCheck]];
 const byKey=Object.fromEntries(all.map(([key,label,Icon])=>[key,{label,Icon}]));
 const views={daily:Daily,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
-const accountModals=['account','signup','forgot','reset','verification'];
+const accountModals=['account','reset'];
 const special=[...accountModals,'onboarding'];
 const widgetKeys=Object.keys(widgetLabels);
 
 export default function Workspace() {
  const storage=useWorkspace();
+ if(!storage.account?.user)return <AccountEntry account={storage.account} refresh={storage.refresh}/>;
+ return <SignedInWorkspace key={storage.account.user.id} storage={storage}/>;
+}
+
+function SignedInWorkspace({storage}) {
  const {docs,update,account,status,ready}=storage;
  const basePrefs={...defaultPrefs,...docs['prefs:main']};
- const [page,setPage]=useState('home');
+ const [page,setPage]=useState(()=>{
+   const hash=location.hash.slice(1);
+   return !special.includes(hash)&&Object.hasOwn(byKey,hash)?hash:'home';
+ });
  const [collapsed,setCollapsed]=useState(false);
  const [modal,setModal]=useState('');
  const [focus,setFocus]=useState('japa');
  const [toast,setToast]=useState(null);
- const [now,setNow]=useState(null);
+ const [now,setNow]=useState(Date.now);
  const [chosenDate,setDate]=useState('');
  const [install,setInstall]=useState(null);
  const [arati,setArati]=useState('');
@@ -57,19 +66,19 @@ export default function Workspace() {
    const hash=window.location.hash.slice(1);
    if(special.includes(hash)) {setModal(hash);return;}
    setModal('');
-   setPage(byKey[hash]?hash:'home');
+   setPage(Object.hasOwn(byKey,hash)?hash:'home');
    if(hash==='study' && window.location.search.includes('student'))setModal('onboarding');
  }
  function go(key) {
    if (special.includes(key)) {setModal(key);return;}
-   if (!byKey[key]) return;
+   if (!Object.hasOwn(byKey,key)) return;
    if (key!=='daily') setDate('');
    setModal('');setPage(key);
    if (location.hash!=='#'+key) history.pushState(null,'','#'+key);
    window.scrollTo(0,0);
  }
  useEffect(()=>{
-   setNow(Date.now());handleHash();
+   handleHash();
    const timeout=setInterval(()=>setNow(Date.now()),15000);
    window.addEventListener('hashchange',handleHash);window.addEventListener('popstate',handleHash);
    const before=event=>{event.preventDefault();setInstall(event);};

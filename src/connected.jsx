@@ -5,8 +5,8 @@ import { shift } from './model.mjs';
 import { Records, RecordEditor, Stats, titleField, field } from './practice';
 import { Empty, ErrorMessage, Loading, NewButton, PageTop, Tabs } from './ui';
 import { report } from './reports';
-async function api(action,args) {
- const response=await fetch('/api/connected',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,args})});
+async function api(userId,action,args) {
+ const response=await fetch('/api/connected',{method:'POST',headers:{'Content-Type':'application/json','X-Sadhana-Account':userId},body:JSON.stringify({action,args})});
  const result=await response.json();
  if(!response.ok)throw new Error(result.error||'The connection failed.');
  return result;
@@ -17,14 +17,14 @@ function useConnected(user,notify) {
  const [busy,setBusy]=useState(false);
  async function reload(){
   if(!user)return;
-  try{setError('');setData(await api('view'));}
+  try{setError('');setData(await api(user.id,'view'));}
   catch(e){setError(e.message);}
  }
  useEffect(()=>{setData(null);void reload();},[user?.id]);
  async function perform(action,args,message) {
   if(busy)return false;
   setBusy(true);setError('');
-  try{await api(action,args);await reload();notify(message);return true;}
+  try{await api(user.id,action,args);await reload();notify(message);return true;}
   catch(e){setError(e.message);return false;}
   finally{setBusy(false);}
  }
@@ -71,7 +71,7 @@ export function Admin({user,open,notify}) {
  const [stats,setStats]=useState(null);
  const [error,setError]=useState('');
  const [create,setCreate]=useState(false);
- async function refresh(){try{setStats(await api('admin-view'));}catch(e){setError(e.message);}}
+ async function refresh(){try{setStats(await api(user.id,'admin-view'));}catch(e){setError(e.message);}}
  useEffect(()=>{if(state.data?.role==='admin')void refresh();else setStats(null);},[state.data?.role]);
  return <div><PageTop title="Administration" guide="admin" action={stats&&<NewButton onClick={()=>setCreate(true)}>Publish group</NewButton>}/><Gate {...state} user={user} open={open} description="Sign in with an administrator account to access this workspace."/>
  {state.data&&state.data.role!=='admin'&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}

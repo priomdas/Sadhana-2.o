@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cloud,requestOrigin } from '../../../cloud';
+import { cloud,registeredUser,requestOrigin } from '../../../cloud';
 export async function GET(request) {
   const url=new URL(request.url);
   const client=await cloud();
@@ -10,7 +10,7 @@ export async function GET(request) {
   const setup=url.searchParams.get('next')==='setup' || type==='email';
   const result=client && (code?await client.auth.exchangeCodeForSession(code):
     token_hash && ['email','recovery'].includes(type)?await client.auth.verifyOtp({token_hash,type}):null);
-  const target=result && !result.error?(reset?'/#reset':setup?'/#onboarding':'/'):'/#verification';
+  const target=result && !result.error && registeredUser(result.data.user)?(reset?'/#reset':setup?'/#onboarding':'/'):(reset||setup?'/#verification':'/#sign-in-error');
   const response=NextResponse.redirect(new URL(target,requestOrigin(request)));
   response.headers.set('Cache-Control','no-store');
   return response;

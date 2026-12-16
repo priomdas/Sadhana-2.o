@@ -1,13 +1,14 @@
-import { cloud, json, sameOrigin } from '../../../cloud';
-async function authorized() {
+import { cloud, json, registeredUser, sameOrigin } from '../../../cloud';
+async function authorized(request) {
   const client=await cloud();
   if (!client) return {error:json({error:'Cloud storage is unavailable.'},503)};
   const {data,error}=await client.auth.getUser();
-  if (error || !data.user) return {error:json({error:'Sign in to synchronize.'},401)};
-  return {client,user:data.user};
+  const user=registeredUser(data.user,request);
+  if (error || !user) return {error:json({error:'Sign in to synchronize.'},401)};
+  return {client,user};
 }
-export async function GET() {
-  const {client,user,error}=await authorized();
+export async function GET(request) {
+  const {client,user,error}=await authorized(request);
   if (error) return error;
   const documents=[];
   let after='';
@@ -22,7 +23,7 @@ export async function GET() {
 }
 export async function POST(request) {
   if (!sameOrigin(request)) return json({error:'Invalid origin.'},403);
-  const {client,error}=await authorized();
+  const {client,error}=await authorized(request);
   if (error) return error;
   const raw=await request.text();
   if (raw.length>400000) return json({error:'Entry is too large.'},413);
