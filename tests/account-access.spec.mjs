@@ -90,3 +90,17 @@ test('a changed session cannot synchronize a record on behalf of the account tha
  await expect(page.getByRole('heading',{name:'Sign in to Sadhana'})).toBeVisible();
  expect(requestAccount).toBe(fixtureUser.id);
 });
+test('administration is available in desktop and mobile navigation for admins',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.route('**/api/connected',route=>route.fulfill({json:route.request().postDataJSON().action==='admin-view'
+  ?{users:1,groups:0,reports:[],audit:[]}
+  :{role:'admin',groups:[],mentors:[],links:[]}}));
+ await page.goto('/');
+ const administration=page.getByRole('link',{name:'Administration',exact:true});
+ await administration.click();
+ await expect(page.getByRole('button',{name:'Publish group'})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:'More',exact:true}).click();
+ await administration.click();
+ await expect(page.getByRole('button',{name:'Publish group'})).toBeVisible();
+});
