@@ -8,6 +8,7 @@ const alice='11111111-1111-4111-8111-111111111111';
 const bob='22222222-2222-4222-8222-222222222222';
 const admin='44444444-4444-4444-8444-444444444444';
 const mentor='33333333-3333-4333-8333-333333333333';
+const superAdmin='55555555-5555-4555-8555-555555555555';
 async function setup(t) {
  const db=new PGlite();
  t.after(()=>db.close());
@@ -15,16 +16,16 @@ async function setup(t) {
   create role authenticated;
   create role anon;
   create schema auth;
-  create table auth.users(id uuid primary key);
+  create table auth.users(id uuid primary key,email text);
   create function auth.uid() returns uuid language sql stable as $$
    select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid
   $$;
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
- for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users values ($1)',[id]);
+ for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
 }
 async function asUser(db,user,role='authenticated') {
@@ -96,5 +97,60 @@ test('profile setup stores private, revisioned templates and reminders alongside
  assert.deepEqual(docs['routine-template:2026-12-16'].blocks,blocks);
  await asUser(db,bob);
  assert.equal((await db.query('select key from public.sadhana_documents')).rows.length,0);
+});
+
+test('Super Admin manages multiple roles and progress stays within its permission boundaries',async t=>{
+ const db=await setup(t);
+ await db.query('insert into auth.users(id,email) values ($1,$2)',[superAdmin,'operator@example.test']);
+ await db.query("insert into public.sadhana_roles values ($1,'super_admin','Operator')",[superAdmin]);
+ const {today,week,month,earlier}=(await db.query(`select current_date::text as today,
+  (current_date-6)::text as week, (current_date-29)::text as month, (current_date-8)::text as earlier`)).rows[0];
+ await asUser(db,superAdmin);
+ await rpc(db,'grant-role',{id:mentor,role:'mentor',name:'Mentor'});
+ await rpc(db,'grant-role',{id:mentor,role:'admin'});
+ const members=await rpc(db,'super-users',{search:mentor});
+ assert.deepEqual(members[0].roles,['admin','mentor']);
+ await assert.rejects(rpc(db,'grant-role',{id:bob,role:'super_admin'}),/invalid_parameter_value/);
+ await assert.rejects(rpc(db,'remove-role',{id:superAdmin,role:'super_admin'}),/invalid_parameter_value/);
+
+ await asUser(db,alice);
+ await save(db,'round:one',{date:today,count:4},0);
+ await save(db,'round:earlier',{date:earlier,count:2},0);
+ await save(db,'day:'+today,{arati:'Attended at home'},0);
+ await save(db,'session:study',{date:today,kind:'study',minutes:22.5},0);
+ await save(db,'journal:private',{body:'Private reflection'},0);
+ await rpc(db,'request',{id:mentor,adult:true,name:'Alice',autoProgress:true});
+ const link=(await rpc(db,'view')).links[0].id;
+ await asUser(db,mentor);
+ await assert.rejects(rpc(db,'mentor-progress',{id:link}),/insufficient_privilege/);
+ await assert.rejects(rpc(db,'grant-role',{id:bob,role:'admin'}),/insufficient_privilege/);
+ await assert.rejects(rpc(db,'super-users'),/insufficient_privilege/);
+ await assert.rejects(rpc(db,'super-progress',{id:alice}),/insufficient_privilege/);
+ await assert.rejects(db.query('select sadhana_private.progress($1,7)',[alice]),/permission denied/);
+ await rpc(db,'approve',{id:link});
+ assert.equal((await rpc(db,'admin-view')).users,5);
+ const progress=await rpc(db,'mentor-progress',{id:link});
+ assert.deepEqual(progress,{from:week,to:today,rounds:4,arati:1,study:22.5});
+
+ await asUser(db,bob);
+ await assert.rejects(rpc(db,'mentor-progress',{id:link}),/insufficient_privilege/);
+ await asUser(db,alice);
+ await rpc(db,'mentor-sharing',{id:link,enabled:false});
+ await asUser(db,mentor);
+ await assert.rejects(rpc(db,'mentor-progress',{id:link}),/insufficient_privilege/);
+ await asUser(db,alice);
+ await rpc(db,'mentor-sharing',{id:link,enabled:true});
+
+ await asUser(db,superAdmin);
+ const report=await rpc(db,'super-progress',{id:alice,days:30});
+ assert.deepEqual(report,{...progress,from:month,rounds:6});
+ await rpc(db,'remove-role',{id:mentor,role:'mentor'});
+ assert.deepEqual((await rpc(db,'super-users',{search:mentor}))[0].roles,['admin']);
+ await asUser(db,alice);
+ await assert.rejects(rpc(db,'share',{id:link,summary:{rounds:4}}),/insufficient_privilege/);
+ await asUser(db,superAdmin);
+ await rpc(db,'grant-role',{id:mentor,role:'mentor'});
+ await asUser(db,mentor);
+ await assert.rejects(rpc(db,'mentor-progress',{id:link}),/insufficient_privilege/);
 });
 

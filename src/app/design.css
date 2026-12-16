@@ -157,6 +157,7 @@ button:not(:disabled):active { transform: translateY(1px); }
 .record-list li { padding: 11px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .record-list li:last-child { border-bottom: 0; }
 .record-list li small { line-height: 1.45; margin-top: 3px; }
+.practice-progress .modal-top p { overflow-wrap: anywhere; }
 .empty { padding: clamp(26px, 5vw, 54px) 14px; }
 .empty > .activity-icon { width: 50px; height: 50px; border-radius: 50%; outline: 1px solid var(--line); outline-offset: 4px; }
 .empty h3 { font: 550 1.45rem/1.17 var(--serif); }
@@ -512,6 +513,8 @@ button:not(:disabled):active { transform: translateY(1px); }
   .primary, .secondary, .icon-btn, .avatar { min-height: 44px; }
   .tabs button { min-height: 42px; }
   .record-list .icon-btn { min-width: 43px; }
+  .role-directory li { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .role-directory li > div { max-width: 100%; }
   .dash-grid { grid-template-columns: minmax(0,1fr); }
   .dashboard .hero > div { padding: 21px; }
   .dashboard .hero { min-height: 223px; }

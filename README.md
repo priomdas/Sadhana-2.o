@@ -44,16 +44,18 @@ Signed-in records are stored per account in the browser and synchronized with th
 
 For additional setup details, see the [Supabase Next.js Auth guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs&queryGroups=framework&router=pages), [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates), and [Google sign-in setup](https://supabase.com/docs/guides/auth/social-login/auth-google).
 
-### First administrator and approved mentors
+### First Super Admin and role management
 
-After verifying the account owner and completing your operator’s approval process, add the role through the Supabase SQL Editor. Use the real verified user UUID and a display label. The private workspace retains its owner-only record policies for both roles.
+Apply all migrations before deploying this version. After verifying the account owner, assign the first Super Admin through the Supabase SQL Editor. Use the real verified user UUID and a display label. Existing Admin and Mentor assignments are retained.
 
 ```sql
 insert into public.sadhana_roles (user_id, role, display_name)
-values ('00000000-0000-0000-0000-000000000000', 'admin', 'Display name');
+values ('00000000-0000-0000-0000-000000000000', 'super_admin', 'Display name');
 ```
 
-Use `mentor` for an approved mentor account. Open `/#admin` as an administrator to publish and moderate groups. Mentor connections apply to adults and use selected weekly totals and preset encouragement.
+Open `/#admin` and use **Users and roles** as the Super Admin. Search by email or user ID to grant or remove Admin and Mentor independently. The Super Admin can view per-user Japa, Mangal Arati and study totals for the last 7 or 30 days. Role changes and Super Admin progress reads are recorded in the audit log. Admins retain community publishing and moderation access.
+
+An adult requesting a mentor can enable automatic sharing of the same three totals for the last 7 days. The mentor must accept before seeing those totals. Existing connections can enable sharing in Mentor Connect. The devotee can stop automatic sharing or remove the connection. Optional manual snapshots remain separate. Date windows use the hosted database date, and individual workspace documents stay owner-scoped.
 
 ## Deploy
 
