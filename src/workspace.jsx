@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
-import { attendance, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
+import { attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
 import { Field, Language, Loading, Lotus, Modal, SectionGuidesVisible } from './ui';
 import { detailsFor, widgetLabels } from './personalization.mjs';
 import { quietHours, visibleReminders } from './reminders.mjs';
@@ -128,7 +128,7 @@ function SignedInWorkspace({storage}) {
    const reached=data.count<data.target && data.count+count>=data.target;
    const dayKeyName='day:'+targetDate;
    const awardKey='award:japa-'+targetDate;
-   const changes={[key]:{date:targetDate,count,at,time:recordTime,period:recordTime<'12:00'?'Morning':recordTime<'17:00'?'Afternoon':'Evening',duration},[dayKeyName]:{target:prefs.goal,...data.day}};
+   const changes={[key]:{date:targetDate,count,at,time:recordTime,period:chantingPeriod(recordTime),duration},[dayKeyName]:{target:prefs.goal,...data.day}};
    if(mala) changes[mala.key]=mala.value;
    if(reached) changes[awardKey]={name:'Japa Milestone',date:targetDate};
    update(changes);

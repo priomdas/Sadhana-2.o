@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, Download, Droplets, Minus, Pause, Play, Plus, Save, Timer, Trash2, Undo2 } from 'lucide-react';
-import { activities, attendance, books, clamp, dateLabel, doc, formatTime, id, interval, list, num, range, summary, verse } from './model.mjs';
+import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, summary, verse } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
 
 export function Records({items,render,edit,remove,empty='Nothing recorded yet',description}) {
@@ -52,6 +52,7 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,ready}) 
  const [custom,setCustom]=useState(false);
  const [organize,setOrganize]=useState(false);
  const chart=summary(docs,date,prefs);
+ const trackedChanting=dailyChantingFields(chart.rounds);
  const schema=[...activities,...prefs.custom];
  const order=[...new Set([...prefs.order,...schema.map(item=>item[0])])];
  const state=draft||baseline;
@@ -61,8 +62,9 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,ready}) 
  <div className="page-stack"><Stats items={[[ 'Chanting',chart.count+' / '+chart.target,'rounds'],['Reading',chart.reading+' min'],['Seva',chart.seva+' min'],['Status',baseline.rest?'Rest day':baseline.draft?'Draft':chart.recorded?'Recorded':'No record']]}/>
  <form className="panel form" onSubmit={event=>{event.preventDefault();save(false);}}><div className="row between"><h2>Activity record</h2><div className="row"><button className="secondary" type="button" onClick={()=>setCustom(true)}><Plus size={15}/>Custom activity</button><button className="secondary" type="button" onClick={()=>setOrganize(true)}>Organize</button></div></div>
  <SectionNote guide="daily"/>
+ {Object.keys(trackedChanting).length>0&&<p className="muted">Chanting totals and the latest round time come from your Japa entries. Edit a round in Japa Tracker to correct them.</p>}
  <div className="chart-fields">{order.map(key=>schema.find(item=>item[0]===key)).filter(item=>item&&!prefs.hidden.includes(item[0])).map(([key,label,type])=><div className="chart-field" key={key}>{type==='japa'?<><strong>{label}</strong><button className="secondary" type="button" onClick={()=>go('japa')}>{chart.count} rounds <ArrowRight size={15}/></button></>:<Field label={label}>
- {['check','attendance'].includes(type)?<select value={state[key]??''} onChange={e=>change(key,e.target.value)}><option value="">Unrecorded</option>{(type==='attendance'?attendance:['Complete','Missed','Not scheduled','Not applicable']).map(value=><option key={value}>{value}</option>)}</select>:<input type={type==='minutes'?'number':type} min={0} max={type==='minutes'?1440:type==='number'?100000:undefined} maxLength={2500} placeholder={type==='minutes'?'Minutes':undefined} value={state[key]??''} onChange={e=>change(key,e.target.value)}/>}</Field>}{prefs.customGoals[key]&&<small>Goal: {prefs.customGoals[key]}</small>}</div>)}</div>
+ {['check','attendance'].includes(type)?<select value={state[key]??''} onChange={e=>change(key,e.target.value)}><option value="">Unrecorded</option>{(type==='attendance'?attendance:['Complete','Missed','Not scheduled','Not applicable']).map(value=><option key={value}>{value}</option>)}</select>:<input type={type==='minutes'?'number':type} min={0} max={type==='minutes'?1440:type==='number'?100000:undefined} maxLength={2500} placeholder={type==='minutes'?'Minutes':undefined} value={trackedChanting[key]??state[key]??''} readOnly={Object.hasOwn(trackedChanting,key)} onChange={e=>change(key,e.target.value)}/>}</Field>}{prefs.customGoals[key]&&<small>Goal: {prefs.customGoals[key]}</small>}</div>)}</div>
  <div className="field-grid"><Field label="Daily notes"><textarea maxLength={2500} value={state.notes||''} onChange={e=>change('notes',e.target.value)}/></Field><div className="form"><Field label="Historical chanting target"><input type="number" min="1" max="108" value={state.target||prefs.goal} onChange={e=>change('target',num(e.target.value))}/></Field><label><input type="checkbox" checked={!!state.rest} onChange={e=>change('rest',e.target.checked)}/> Rest or non-scheduled day</label></div></div>
  <footer><button className="secondary" type="button" onClick={()=>window.print()}>Print chart</button><button className="secondary" type="button" disabled={!ready} onClick={()=>save(true)}>Save draft</button><button className="primary" disabled={!ready}>Save day</button></footer>
  </form></div>
@@ -150,7 +152,7 @@ export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,sav
  <section className="panel form"><h2>Daily goal</h2><form className="japa-goal-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);savePrefs({goal:num(fd.get('goal')),deadline:fd.get('deadline')});notify('Japa preferences saved.');}}><Field label="Target rounds"><input type="number" name="goal" min={1} max={108} defaultValue={prefs.goal} required/></Field><Field label="Morning deadline"><input type="time" name="deadline" defaultValue={prefs.deadline} required/></Field><button className="secondary">Save goal</button></form></section>
  </div></div>
  <section className="panel form"><h2>Chanting history</h2><Records items={history.slice(0,100)} empty="No chanting rounds recorded" description="Rounds you log in the tracker or in Japa Focus will appear here." render={r=><div><strong>{r.count} {r.count===1?'round':'rounds'}</strong><small>{dateLabel(r.date,prefs.language)} · {formatTime(r.time)} · {r.period||'Manually logged'}</small></div>} edit={setDialog} remove={rm}/></section></div>
- {dialog&&<RecordEditor title={dialog.id?'Correct entry':'Add chanting rounds'} entry={dialog} fields={[dateField,field('count','Rounds','number',{required:true,min:1,max:108}),field('time','Completion time','time')]} close={()=>setDialog(null)} save={v=>{if(!dialog.id&&!v.time)addRound(num(v.count),v.date);else{const time=v.time||'12:00';update({['round:'+(dialog.id||id())]:{date:v.date,count:num(v.count),time,at:dialog.at||Date.now(),period:time<'12:00'?'Morning':time<'17:00'?'Afternoon':'Evening',duration:dialog.duration||0},['day:'+v.date]:{target:prefs.goal,...doc(docs,'day',v.date)}});notify('Chanting entry saved.');}setDialog(null);}}/>}</div>;
+ {dialog&&<RecordEditor title={dialog.id?'Correct entry':'Add chanting rounds'} entry={dialog} fields={[dateField,field('count','Rounds','number',{required:true,min:1,max:108}),field('time','Completion time','time')]} close={()=>setDialog(null)} save={v=>{if(!dialog.id&&!v.time)addRound(num(v.count),v.date);else{const time=v.time||'12:00';update({['round:'+(dialog.id||id())]:{date:v.date,count:num(v.count),time,at:dialog.at||Date.now(),period:chantingPeriod(time),duration:dialog.duration||0},['day:'+v.date]:{target:prefs.goal,...doc(docs,'day',v.date)}});notify('Chanting entry saved.');}setDialog(null);}}/>}</div>;
 }
 
 function getBooks(docs) {

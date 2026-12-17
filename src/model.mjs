@@ -62,6 +62,22 @@ export function formatTime(t, lang='en') {
 }
 export const list = (docs, prefix) => Object.entries(docs).filter(([key,value])=>key.startsWith(prefix+':') && value).map(([key,value])=>({...value,id:key.slice(prefix.length+1)}));
 export const doc = (docs, type, key, fallback={}) => docs[type+':'+key] || fallback;
+export const chantingPeriod = time => time<'12:00'?'Morning':time<'17:00'?'Afternoon':'Evening';
+export function dailyChantingFields(rounds) {
+  const totals={morning:0,afternoon:0,evening:0};
+  let hasPeriod=false;
+  let before=0;
+  let latest='';
+  for(const round of rounds){
+    const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(round.time)?round.time:'';
+    const period=String(time?chantingPeriod(time):round.period??'').toLowerCase();
+    const count=num(round.count);
+    if(Object.hasOwn(totals,period)){totals[period]+=count;hasPeriod=true;}
+    if(time&&time<'07:00')before+=count;
+    if(time>latest)latest=time;
+  }
+  return {...(hasPeriod?totals:{}),...(latest?{before,japaTime:latest}:{})};
+}
 export function summary(docs, date, prefs) {
   const day = doc(docs,'day',date);
   const rounds = list(docs,'round').filter(value=>value.date===date).sort((a,b)=>a.at-b.at);
