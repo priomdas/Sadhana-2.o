@@ -72,8 +72,13 @@ test('108 mantra taps log one round and the counter can undo and resume',async({
 
 test('Daily Sadhana derives chanting fields from saved Japa rounds and corrections',async({page})=>{
  await open(page,'daily');
+ const advanced=page.getByText('Advanced fields and notes',{exact:true});
+ await advanced.click();
  const evening=page.getByLabel('Evening chanting',{exact:true});
  await evening.fill('9');
+ await page.reload();
+ await advanced.click();
+ await expect(evening).toHaveValue('9');
  await page.getByRole('button',{name:'Save day',exact:true}).click();
  await page.getByRole('link',{name:'Japa Tracker',exact:true}).click();
  for(const [count,time] of [[2,'06:59'],[3,'07:00'],[4,'12:00'],[1,'17:00']]){
@@ -84,6 +89,7 @@ test('Daily Sadhana derives chanting fields from saved Japa rounds and correctio
   await editor.getByRole('button',{name:'Save',exact:true}).click();
  }
  await page.getByRole('link',{name:'Daily Sadhana',exact:true}).click();
+ await advanced.click();
  await expect(page.getByLabel('Morning chanting',{exact:true})).toHaveValue('5');
  await expect(page.getByLabel('Chanting before 7 AM',{exact:true})).toHaveValue('2');
  await expect(page.getByLabel('Afternoon chanting',{exact:true})).toHaveValue('4');
@@ -97,10 +103,12 @@ test('Daily Sadhana derives chanting fields from saved Japa rounds and correctio
  await correction.getByLabel('Completion time').fill('13:30');
  await correction.getByRole('button',{name:'Save',exact:true}).click();
  await page.getByRole('link',{name:'Daily Sadhana',exact:true}).click();
+ await advanced.click();
  await expect(page.getByLabel('Afternoon chanting',{exact:true})).toHaveValue('5');
  await expect(evening).toHaveValue('0');
  await expect(page.getByLabel('Chanting completion time',{exact:true})).toHaveValue('13:30');
  await page.reload();
+ await advanced.click();
  await expect(page.getByLabel('Afternoon chanting',{exact:true})).toHaveValue('5');
 });
 test('journal saves drafts and searches committed entries',async({page})=>{
@@ -120,9 +128,9 @@ test('journal saves drafts and searches committed entries',async({page})=>{
  await expect(page.getByText('Morning practice')).toHaveCount(0);
 });
 test('student profile exposes study navigation and stores an assignment',async({page})=>{
- await open(page,'settings');
+ await open(page,'account');
  await page.getByLabel('Lifestyle profile').selectOption('Student Devotee');
- await page.getByRole('button',{name:'Save preferences'}).click();
+ await page.getByRole('button',{name:'Save profile'}).click();
  await page.getByRole('link',{name:'Study Hub',exact:true}).click();
  await page.getByRole('button',{name:'Assignments',exact:true}).click();
  await page.getByRole('button',{name:'Add record'}).click();

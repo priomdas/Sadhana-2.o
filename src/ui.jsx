@@ -42,8 +42,7 @@ export function SectionNote({guide}) {
  const label=translate(language,'How to use');
  const text={en,bn,hi}[language]??en;
  return <div className="section-note no-print" role="note" aria-label={label}>
-   <Info size={16} aria-hidden="true"/>
-   <p><strong>{label}</strong> {text}</p>
+   <details><summary><Info size={16} aria-hidden="true"/><strong>{label}</strong><ChevronRight size={14} aria-hidden="true"/></summary><p>{text}</p></details>
  </div>;
 }
 export function PageTop({eyebrow,title,copy,action,guide}) {

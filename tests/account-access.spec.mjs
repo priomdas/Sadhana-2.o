@@ -95,6 +95,39 @@ test('sign-out removes the workspace from the page and blocks subsequent navigat
  await expect(page.locator('#main-content')).toHaveCount(0);
 });
 
+test('profile saves a photo and private details, while Settings holds account deletion',async({page,context})=>{
+ await mockSignedInWorkspace(context,{'prefs:main':{name:'Mira',temple:'Dhaka Temple',zone:'Asia/Dhaka'}});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/#settings');
+ await expect(page.getByRole('heading',{name:'Settings'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Account',exact:true}).click();
+ await page.getByRole('button',{name:'Delete account',exact:true}).click();
+ const deletion=page.getByRole('dialog',{name:'Delete account'});
+ await expect(deletion.getByRole('button',{name:'Delete account',exact:true})).toBeDisabled();
+ await deletion.getByRole('checkbox').check();
+ await expect(deletion.getByRole('button',{name:'Delete account',exact:true})).toBeEnabled();
+ await deletion.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.getByRole('button',{name:'Open profile',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Profile',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Delete account',exact:true})).toHaveCount(0);
+ await expect(page.getByLabel('Temple or devotional center')).toHaveValue('Dhaka Temple');
+ await page.getByLabel('Full name').fill('Mira Das');
+ await page.getByLabel('Educational institution').fill('Dhaka College');
+ await page.getByLabel('Program or class').fill('Literature');
+ await page.getByLabel('Phone number').fill('01000000000');
+ await page.getByLabel('Blood group').selectOption('B-');
+ await page.locator('.profile-page input[type=file]').setInputFiles('public/app-icon-192.png');
+ await expect(page.getByRole('img',{name:'Profile picture'})).toBeVisible();
+ await page.getByRole('button',{name:'Save profile',exact:true}).click();
+ await expect(page.getByText('Profile saved.')).toBeVisible();
+ await page.reload();
+ await expect(page.getByLabel('Educational institution')).toHaveValue('Dhaka College');
+ await expect(page.getByLabel('Blood group')).toHaveValue('B-');
+ await expect(page.getByRole('img',{name:'Profile picture'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Open profile'}).locator('img')).toBeVisible();
+});
+
 test('a changed session cannot synchronize a record on behalf of the account that opened the tab',async({page,context})=>{
  await mockSignedInWorkspace(context);
  await page.goto('/#home');

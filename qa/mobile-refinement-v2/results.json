@@ -1,0 +1,1346 @@
+[
+  {
+    "size": "desktop",
+    "view": "home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "daily",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "japa",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "focus",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "library",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "planner",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "journey",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "journal",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "achievements",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "calendar",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "resources",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "seva",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "community",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "mentor",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "study",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "wellbeing",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "notifications",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "settings",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "admin",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "welcome",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "account",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "onboarding",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "validation-error",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "workspace-loading",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-japa",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-study",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-calendar",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "recorded-journal",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "focus-reading",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Reading Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "focus-pomodoro",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "annual-story",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "assignment-form",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "night-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "night-analytics",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "night-library",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "night-focus",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "desktop",
+    "view": "mayapur-home",
+    "viewport": 1440,
+    "width": 1440,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "daily",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "japa",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "focus",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "library",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "planner",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "journey",
+    "viewport": 820,
+    "width": 820,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "journal",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "achievements",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "calendar",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "resources",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "seva",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "community",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "mentor",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "study",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "wellbeing",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "notifications",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "settings",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "admin",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "welcome",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "account",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "onboarding",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "validation-error",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "workspace-loading",
+    "viewport": 820,
+    "width": 820,
+    "heading": "",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-japa",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-study",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-calendar",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "recorded-journal",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "focus-reading",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Reading Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "focus-pomodoro",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "annual-story",
+    "viewport": 820,
+    "width": 820,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "assignment-form",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "night-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "night-analytics",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "night-library",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "night-focus",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "tablet",
+    "view": "mayapur-home",
+    "viewport": 820,
+    "width": 820,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "daily",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Daily Sadhana",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "japa",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "focus",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "library",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "planner",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Routine Planner",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "journey",
+    "viewport": 390,
+    "width": 390,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "journal",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "achievements",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Achievements",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "calendar",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "resources",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Resources",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "seva",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Seva",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "community",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Community",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "mentor",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Mentor Connect",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "study",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "wellbeing",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Care for your day",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "notifications",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Notifications",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "settings",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Settings",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "admin",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Administration",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "welcome",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Your DailySpiritual Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "account",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "onboarding",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "validation-error",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "mobile-menu",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "quick-reading",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, friend.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "focus-active",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "workspace-loading",
+    "viewport": 390,
+    "width": 390,
+    "heading": "",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-japa",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Tracker",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-study",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-calendar",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Calendar",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "recorded-journal",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Spiritual Journal",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "focus-reading",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Reading Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "focus-pomodoro",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "annual-story",
+    "viewport": 390,
+    "width": 390,
+    "heading": "My Bhakti Journey",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "assignment-form",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Study Hub",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "night-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "night-analytics",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Analytics",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "night-library",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Grantha Adhyayan",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "night-focus",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Japa Focus",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "mayapur-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "bn-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "hi-home",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Hare Krishna, Mira.",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "mobile",
+    "view": "sign-in",
+    "viewport": 390,
+    "width": 390,
+    "heading": "Sign in to Sadhana",
+    "errors": [],
+    "accessibility": []
+  },
+  {
+    "size": "width-320",
+    "view": "home",
+    "viewport": 320,
+    "width": 320,
+    "errors": []
+  },
+  {
+    "size": "width-320",
+    "view": "daily",
+    "viewport": 320,
+    "width": 320,
+    "errors": []
+  },
+  {
+    "size": "width-320",
+    "view": "japa",
+    "viewport": 320,
+    "width": 320,
+    "errors": []
+  },
+  {
+    "size": "width-320",
+    "view": "study",
+    "viewport": 320,
+    "width": 320,
+    "errors": []
+  },
+  {
+    "size": "width-320",
+    "view": "focus",
+    "viewport": 320,
+    "width": 320,
+    "errors": []
+  },
+  {
+    "size": "width-360",
+    "view": "home",
+    "viewport": 360,
+    "width": 360,
+    "errors": []
+  },
+  {
+    "size": "width-360",
+    "view": "daily",
+    "viewport": 360,
+    "width": 360,
+    "errors": []
+  },
+  {
+    "size": "width-360",
+    "view": "japa",
+    "viewport": 360,
+    "width": 360,
+    "errors": []
+  },
+  {
+    "size": "width-360",
+    "view": "study",
+    "viewport": 360,
+    "width": 360,
+    "errors": []
+  },
+  {
+    "size": "width-360",
+    "view": "focus",
+    "viewport": 360,
+    "width": 360,
+    "errors": []
+  },
+  {
+    "size": "width-375",
+    "view": "home",
+    "viewport": 375,
+    "width": 375,
+    "errors": []
+  },
+  {
+    "size": "width-375",
+    "view": "daily",
+    "viewport": 375,
+    "width": 375,
+    "errors": []
+  },
+  {
+    "size": "width-375",
+    "view": "japa",
+    "viewport": 375,
+    "width": 375,
+    "errors": []
+  },
+  {
+    "size": "width-375",
+    "view": "study",
+    "viewport": 375,
+    "width": 375,
+    "errors": []
+  },
+  {
+    "size": "width-375",
+    "view": "focus",
+    "viewport": 375,
+    "width": 375,
+    "errors": []
+  },
+  {
+    "size": "width-390",
+    "view": "home",
+    "viewport": 390,
+    "width": 390,
+    "errors": []
+  },
+  {
+    "size": "width-390",
+    "view": "daily",
+    "viewport": 390,
+    "width": 390,
+    "errors": []
+  },
+  {
+    "size": "width-390",
+    "view": "japa",
+    "viewport": 390,
+    "width": 390,
+    "errors": []
+  },
+  {
+    "size": "width-390",
+    "view": "study",
+    "viewport": 390,
+    "width": 390,
+    "errors": []
+  },
+  {
+    "size": "width-390",
+    "view": "focus",
+    "viewport": 390,
+    "width": 390,
+    "errors": []
+  },
+  {
+    "size": "width-412",
+    "view": "home",
+    "viewport": 412,
+    "width": 412,
+    "errors": []
+  },
+  {
+    "size": "width-412",
+    "view": "daily",
+    "viewport": 412,
+    "width": 412,
+    "errors": []
+  },
+  {
+    "size": "width-412",
+    "view": "japa",
+    "viewport": 412,
+    "width": 412,
+    "errors": []
+  },
+  {
+    "size": "width-412",
+    "view": "study",
+    "viewport": 412,
+    "width": 412,
+    "errors": []
+  },
+  {
+    "size": "width-412",
+    "view": "focus",
+    "viewport": 412,
+    "width": 412,
+    "errors": []
+  },
+  {
+    "size": "width-430",
+    "view": "home",
+    "viewport": 430,
+    "width": 430,
+    "errors": []
+  },
+  {
+    "size": "width-430",
+    "view": "daily",
+    "viewport": 430,
+    "width": 430,
+    "errors": []
+  },
+  {
+    "size": "width-430",
+    "view": "japa",
+    "viewport": 430,
+    "width": 430,
+    "errors": []
+  },
+  {
+    "size": "width-430",
+    "view": "study",
+    "viewport": 430,
+    "width": 430,
+    "errors": []
+  },
+  {
+    "size": "width-430",
+    "view": "focus",
+    "viewport": 430,
+    "width": 430,
+    "errors": []
+  }
+]

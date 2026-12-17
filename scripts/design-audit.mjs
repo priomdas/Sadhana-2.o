@@ -5,7 +5,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fixtureUser, mockSignedInWorkspace } from '../tests/workspace-fixture.mjs';
 
 const [label='review', base='http://127.0.0.1:3005'] = process.argv.slice(2);
-const output = 'qa/design-'+label;
+const mobileRefinement=label==='mobile-refinement-v2';
+const output = mobileRefinement?'qa/'+label:'qa/design-'+label;
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const browser = await chromium.launch(process.platform==='win32'&&existsSync(chrome)?{executablePath:chrome}:{});
 const dimensions = {desktop:[1440,960],tablet:[820,1050],mobile:[390,844]};
@@ -23,9 +24,9 @@ async function view(page,route) {
   await page.evaluate(()=>document.fonts.ready);
 }
 
-async function fixture(page,theme,profile) {
+async function fixture(page,theme,profile,language='en') {
   await view(page,'home');
-  await page.evaluate(({theme,profile,userId})=>new Promise((resolve,reject)=>{
+  await page.evaluate(({theme,profile,language,userId})=>new Promise((resolve,reject)=>{
     const open=indexedDB.open('sadhana-v1',1);
     open.onsuccess=()=>{
       const db=open.result;
@@ -34,7 +35,7 @@ async function fixture(page,theme,profile) {
       const today=current.toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
       const past=new Date(current.getTime()-86400000).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
       const docs={
-        'prefs:main':{name:'Mira',theme,profile,zone:'Asia/Dhaka',onboarded:true},
+        'prefs:main':{name:'Mira',theme,profile,language,zone:'Asia/Dhaka',onboarded:true},
         ['day:'+today]:{target:16,arati:'Attended at home'},
         'round:today':{date:today,at:Date.now(),time:'07:15',count:8,period:'Morning'},
         'round:yesterday':{date:past,at:Date.now()-86400000,time:'07:25',count:16,period:'Morning'},
@@ -42,6 +43,8 @@ async function fixture(page,theme,profile) {
         'session:study':{date:today,kind:'study',minutes:42,title:'Literature review'},
         'calendar:reading':{date:today,title:'Reading circle',type:'Personal',time:'19:00'},
         'assignments:essay':{date:today,title:'Outline the literature review',status:'In progress',priority:'Normal'},
+        'timetable:literature':{weekday:String(new Date(today+'T12:00:00Z').getUTCDay()),time:'18:30',duration:60,title:'Literature seminar'},
+        'exams:literature':{date:new Date(current.getTime()+3*86400000).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'}),title:'Literature review'},
         'journal:reflection':{date:today,title:'An unhurried morning',body:'Made a little time to read before the day began.',tags:'Reading'},
         ['wellbeing:'+today]:{water:4,wake:'06:00',bed:'22:15',mood:'Calm'},
       };
@@ -50,7 +53,7 @@ async function fixture(page,theme,profile) {
       tx.onerror=()=>reject(tx.error);
     };
     open.onerror=()=>reject(open.error);
-  }),{theme,profile,userId:fixtureUser.id});
+  }),{theme,profile,language,userId:fixtureUser.id});
   await page.reload();
   await page.locator('main[aria-busy="false"]').waitFor();
   await page.locator('html[data-theme="'+theme.toLowerCase().replaceAll(' ','-')+'"]').waitFor();
@@ -82,7 +85,7 @@ try {
     }
     for(const route of [...workspaceViews,'/welcome','account','onboarding']) {
       await view(page,route);
-      if(route==='account'||route==='onboarding')await page.locator('dialog[open]').waitFor();
+      if(route==='onboarding')await page.locator('dialog[open]').waitFor();
       await capture(route.replace('/',''));
     }
     await view(page,'calendar');
@@ -97,6 +100,16 @@ try {
       await view(page,'home');
       await page.getByRole('button',{name:'More',exact:true}).click();
       await capture('mobile-menu');
+      if(mobileRefinement){
+        await page.keyboard.press('Escape');
+        await page.getByRole('button',{name:'Log reading',exact:true}).click();
+        await capture('quick-reading');
+        await page.keyboard.press('Escape');
+        await view(page,'focus');
+        await page.getByRole('button',{name:'Start session',exact:true}).click();
+        await capture('focus-active');
+        await page.getByRole('button',{name:'Finish & save',exact:true}).click();
+      }
     }
     let releaseAuth;
     const authWait=new Promise(resolve=>{releaseAuth=resolve;});
@@ -132,7 +145,36 @@ try {
     }
     await fixture(page,'Mayapur','Temple Devotee');
     await capture('mayapur-home');
+    if(mobileRefinement&&size==='mobile'){
+      for(const [language,theme] of [['bn','Mayapur'],['hi','Divine Night']]){
+        await fixture(page,theme,'Student Devotee',language);
+        await capture(language+'-home');
+      }
+      await page.route('**/api/auth',route=>route.fulfill({json:{configured:true,googleEnabled:true,user:null}}));
+      await page.goto(base+'/?audit=signed-out#japa');
+      await page.getByRole('heading',{name:'Sign in to Sadhana'}).waitFor();
+      await capture('sign-in');
+    }
     await context.close();
+  }
+  if(mobileRefinement){
+    for(const width of [320,360,375,390,412,430]){
+      const context=await browser.newContext({viewport:{width,height:844},timezoneId:'Asia/Dhaka',locale:'en-US',hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block'});
+      await mockSignedInWorkspace(context);
+      const page=await context.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      const size='width-'+width;
+      await mkdir(output+'/'+size,{recursive:true});
+      await fixture(page,width===320?'Mayapur':'Vrindavan','Student Devotee');
+      for(const route of ['home','daily','japa','study','focus']){
+        await view(page,route);
+        const bounds=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,width:document.documentElement.scrollWidth}));
+        results.push({size,view:route,...bounds,errors:errors.splice(0)});
+        await page.screenshot({path:output+'/'+size+'/'+route+'.jpg',type:'jpeg',quality:85,animations:'disabled'});
+      }
+      await context.close();
+    }
   }
 } finally {
   await browser.close();

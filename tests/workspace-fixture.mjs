@@ -2,8 +2,8 @@ import { test as base } from '@playwright/test';
 
 export const fixtureUser={id:'df2b407b-7bd6-431e-a179-641fca44cb5b',email:'devotee@example.test'};
 
-export async function mockSignedInWorkspace(context) {
- const documents=new Map();
+export async function mockSignedInWorkspace(context,initial={}) {
+ const documents=new Map(Object.entries(initial).map(([key,value])=>[key,{key,value,revision:1}]));
  let user=fixtureUser;
  await context.route('**/api/auth',async route=>{
   if(route.request().method()==='GET'){

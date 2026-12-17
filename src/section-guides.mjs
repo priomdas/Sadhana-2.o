@@ -210,6 +210,11 @@ export const sectionGuides = {
   'ব্রাউজারের ডেটা মুছার আগে ওয়ার্কস্পেসের কপি ডাউনলোড করুন। ডিভাইসে সাধনা ইনস্টল করার উপায়ও এখানে পাবেন।',
   'ब्राउज़र का डेटा मिटाने से पहले कार्यक्षेत्र की कॉपी निर्यात करें। यहाँ डिवाइस पर साधना स्थापित करने का तरीका भी है।',
  ],
+ settingsAccount: [
+  'Delete your account here if you want to permanently remove it and its cloud records.',
+  'অ্যাকাউন্ট ও ক্লাউডের রেকর্ড স্থায়ীভাবে মুছতে এখানে অ্যাকাউন্ট ডিলিট করুন।',
+  'खाते और उसके क्लाउड रिकॉर्ड को स्थायी रूप से हटाने के लिए यहाँ खाता हटाएँ।',
+ ],
  notifications: [
   'Add an optional reminder for a practice or task. Use the inbox to mark reminders read or snooze them.',
   'চাইলে সাধনা বা কাজের জন্য রিমাইন্ডার যোগ করুন। ইনবক্স থেকে রিমাইন্ডার পড়া হিসেবে চিহ্নিত করুন বা কিছুক্ষণের জন্য পিছিয়ে দিন।',

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Download, Droplets, Minus, Pause, Play, Plus, Save, Timer, Trash2, Undo2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
 import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, summary, verse } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
 
@@ -28,7 +28,7 @@ export function RecordEditor({title,fields,entry={},close,save,description}) {
   catch{setError('Could not read the attachment.');}
   finally{setBusy(false);}
  }
- return <Modal title={title} description={description} close={close}><form className="form" aria-busy={busy} onSubmit={async event=>{
+ return <Modal title={title} description={description} close={close} className="record-modal"><form className="form" aria-busy={busy} onSubmit={async event=>{
   event.preventDefault();
   if(busy)return;
   setBusy(true);setError('');
@@ -46,28 +46,44 @@ export function Stats({items}) {
  return <div className="stats">{items.map(([label,value,detail])=><div className="panel stat" key={label}><small>{label}</small><strong>{value}</strong>{detail&&<span>{detail}</span>}</div>)}</div>;
 }
 export function Daily(props){return <DailyForm key={props.date+':'+props.ready} {...props}/>;}
-function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,ready}) {
+function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,ready,status}) {
  const baseline=doc(docs,'day',date);
- const [draft,setDraft]=useState(null);
  const [custom,setCustom]=useState(false);
  const [organize,setOrganize]=useState(false);
  const chart=summary(docs,date,prefs);
  const trackedChanting=dailyChantingFields(chart.rounds);
  const schema=[...activities,...prefs.custom];
  const order=[...new Set([...prefs.order,...schema.map(item=>item[0])])];
- const state=draft||baseline;
- const change=(key,value)=>setDraft({...state,[key]:value});
- function save(draftMode){saveDay(date,{...state,draft:draftMode});setDraft(null);notify(draftMode?'Draft saved.':'Daily Sadhana saved.');}
+ const state=baseline;
+ const change=(key,value)=>saveDay(date,{[key]:value,draft:true});
+ function save(draftMode){saveDay(date,{draft:draftMode});notify(draftMode?'Draft saved.':'Daily Sadhana saved.');}
+ const t=useText();
+ const quickRows=[
+  ['arati','Mangal Arati',Sun,baseline.arati||'Not recorded',chart.arati],
+  ['japa','Japa chanting',Lotus,chart.count+' / '+chart.target+' '+t('rounds'),chart.completed],
+  ['reading','Grantha Adhyayan',BookOpen,chart.reading+' / '+prefs.reading+' min',chart.reading>=prefs.reading],
+  ['hearing','Spiritual lecture hearing',Headphones,baseline.hearing?baseline.hearing+' min':'Not recorded',num(baseline.hearing)>0],
+  ['seva','Devotional service',HandHeart,chart.seva?chart.seva+' min':'Not recorded',chart.seva>0],
+  ['sandhya','Evening Arati',Moon,baseline.sandhya||'Not recorded',baseline.sandhya==='Complete'],
+ ].filter(([key])=>!prefs.hidden.includes(key));
  return <div><PageTop eyebrow="Daily practice" title="Daily Sadhana" copy="Record your devotional activities and revisit any day." action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
- <div className="page-stack"><Stats items={[[ 'Chanting',chart.count+' / '+chart.target,'rounds'],['Reading',chart.reading+' min'],['Seva',chart.seva+' min'],['Status',baseline.rest?'Rest day':baseline.draft?'Draft':chart.recorded?'Recorded':'No record']]}/>
- <form className="panel form" onSubmit={event=>{event.preventDefault();save(false);}}><div className="row between"><h2>Activity record</h2><div className="row"><button className="secondary" type="button" onClick={()=>setCustom(true)}><Plus size={15}/>Custom activity</button><button className="secondary" type="button" onClick={()=>setOrganize(true)}>Organize</button></div></div>
+ <div className="page-stack"><section className="panel daily-checklist"><div className="row between"><h2>{t('Activity checklist')}</h2><span className="badge">{t(baseline.rest?'Rest day':baseline.draft?'Draft':chart.recorded?'Recorded':'No record')}</span></div>
  <SectionNote guide="daily"/>
+ <ul className="practice-list">{quickRows.map(([key,label,Icon,value,done])=><li key={key}><button type="button" onClick={()=>key==='japa'?go('japa',{date}):open({modal:'quick-practice',activity:key,date})}>
+  <span className="activity-icon" data-done={done}><Icon size={20}/></span><span><strong>{t(label)}</strong><small>{t(value)}</small></span>
+  {done?<Check size={17} className="practice-done" aria-label={t('Recorded')}/>:<ChevronRight size={17} aria-hidden="true"/>}
+ </button></li>)}</ul>
+ <p className="status daily-status" role="status">{t(status)}</p></section>
+ <details className="panel daily-details"><summary>{t('Advanced fields and notes')}</summary>
+ <form className="form" onSubmit={event=>{event.preventDefault();save(false);}}>
+ <p className="status">{t('Edits are saved as a draft. Use Save day to finish.')}</p>
+ <details className="daily-manage"><summary>{t('Manage activities')}</summary><div className="row"><button className="secondary" type="button" onClick={()=>setCustom(true)}><Plus size={15}/>Custom activity</button><button className="secondary" type="button" onClick={()=>setOrganize(true)}>Organize</button></div></details>
  {Object.keys(trackedChanting).length>0&&<p className="muted">Chanting totals and the latest round time come from your Japa entries. Edit a round in Japa Tracker to correct them.</p>}
  <div className="chart-fields">{order.map(key=>schema.find(item=>item[0]===key)).filter(item=>item&&!prefs.hidden.includes(item[0])).map(([key,label,type])=><div className="chart-field" key={key}>{type==='japa'?<><strong>{label}</strong><button className="secondary" type="button" onClick={()=>go('japa')}>{chart.count} rounds <ArrowRight size={15}/></button></>:<Field label={label}>
  {['check','attendance'].includes(type)?<select value={state[key]??''} onChange={e=>change(key,e.target.value)}><option value="">Unrecorded</option>{(type==='attendance'?attendance:['Complete','Missed','Not scheduled','Not applicable']).map(value=><option key={value}>{value}</option>)}</select>:<input type={type==='minutes'?'number':type} min={0} max={type==='minutes'?1440:type==='number'?100000:undefined} maxLength={2500} placeholder={type==='minutes'?'Minutes':undefined} value={trackedChanting[key]??state[key]??''} readOnly={Object.hasOwn(trackedChanting,key)} onChange={e=>change(key,e.target.value)}/>}</Field>}{prefs.customGoals[key]&&<small>Goal: {prefs.customGoals[key]}</small>}</div>)}</div>
  <div className="field-grid"><Field label="Daily notes"><textarea maxLength={2500} value={state.notes||''} onChange={e=>change('notes',e.target.value)}/></Field><div className="form"><Field label="Historical chanting target"><input type="number" min="1" max="108" value={state.target||prefs.goal} onChange={e=>change('target',num(e.target.value))}/></Field><label><input type="checkbox" checked={!!state.rest} onChange={e=>change('rest',e.target.checked)}/> Rest or non-scheduled day</label></div></div>
  <footer><button className="secondary" type="button" onClick={()=>window.print()}>Print chart</button><button className="secondary" type="button" disabled={!ready} onClick={()=>save(true)}>Save draft</button><button className="primary" disabled={!ready}>Save day</button></footer>
- </form></div>
+ </form></details></div>
  {custom&&<RecordEditor title="Add a custom activity" entry={{type:'check'}} fields={[{...titleField,label:'Activity name'},field('type','Field type',null,{options:[['check','Completion'],['time','Time'],['minutes','Minutes'],['number','Number'],['text','Text']],required:true}),field('goal','Goal label')]} close={()=>setCustom(false)} save={v=>{const key='custom-'+id();savePrefs({custom:[...prefs.custom,[key,v.title.trim(),v.type]],customGoals:{...prefs.customGoals,[key]:v.goal}});setCustom(false);notify('Custom activity added.');}}/>}
  {organize&&<Modal title="Organize activities" close={()=>setOrganize(false)}><div className="form">{order.filter(key=>key!=='japa'&&schema.some(item=>item[0]===key)).map(key=><div className="row between" key={key}><label><input type="checkbox" checked={!prefs.hidden.includes(key)} onChange={e=>savePrefs({hidden:e.target.checked?prefs.hidden.filter(x=>x!==key):[...prefs.hidden,key]})}/> {schema.find(item=>item[0]===key)[1]}</label>{order.indexOf(key)>0&&<button className="secondary" onClick={()=>{const next=[...order];const i=next.indexOf(key);[next[i-1],next[i]]=[next[i],next[i-1]];savePrefs({order:next});}}>Move up</button>}</div>)}</div></Modal>}</div>;
 }
@@ -91,7 +107,7 @@ const countingBeads=range(malaSize).map(index=>{
  return {left:50+45*Math.sin(angle)+'%',top:50-45*Math.cos(angle)+'%'};
 });
 
-function JapaCounter({docs,date,conflicts,ready,addRound,update,go}) {
+function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
  const key='japa-counter:'+date;
  const {beads=0,rounds=0}=docs[key]||{};
  const roundKey='round:mala-'+date+'-'+rounds;
@@ -105,7 +121,9 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go}) {
    update({[key]:{beads:beads+1,rounds}});
    return;
   }
-  addRound(1,date,0,{key,value:{beads:0,rounds:rounds+1},roundKey:nextRoundKey});
+  if(addRound(1,date,0,{key,value:{beads:0,rounds:rounds+1},roundKey:nextRoundKey})&&motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   navigator.vibrate?.(18);
+  }
  }
 
  function undoBead() {
@@ -121,9 +139,9 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go}) {
     <span key={index} style={position} data-filled={index<beads} data-next={index===beads}/>)}</div>
    <button className="japa-count-button" type="button" aria-label="Count one mantra" aria-describedby="japa-counter-help japa-counter-value" disabled={blocked} onClick={countBead}
     onKeyDown={event=>{if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();}}>
-    <span id="japa-counter-value"><strong>{beads}</strong><small> / {malaSize}</small></span>
-    <span className="japa-counter-action">Tap to count</span>
+    <span className="japa-counter-action">Count one mantra</span>
    </button>
+   <span className="japa-counter-value" id="japa-counter-value" aria-hidden="true"><strong>{beads}</strong><small> / {malaSize}</small></span>
   </div>
   <button className="secondary japa-counter-undo" type="button" disabled={blocked||(!beads&&!canUndoRound)} onClick={undoBead}><Undo2 size={16}/> Undo last tap</button>
   {ready&&blocked&&<p role="status">Review this counter’s <button className="clean-link" onClick={()=>go('notifications')}>sync conflict</button> to continue.</p>}
@@ -140,7 +158,7 @@ export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,sav
  const morning=data.rounds.filter(row=>row.time&&row.time<prefs.deadline).reduce((n,row)=>n+row.count,0);
  return <div><PageTop eyebrow="Chanting practice" title="Japa Tracker" guide="japa" action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
  <div className="page-stack"><div className="japa-layout">
- <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go}/>
+ <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go} motion={prefs.motion}/>
  <div className="page-stack"><section className={'panel japa-main'+(data.completed&&prefs.motion?' celebrate':'')}>
  <span className="eyebrow"><Lotus size={23}/> Daily chanting</span>
  <Mala count={data.count} target={data.target} percent={percent}/>
@@ -159,7 +177,40 @@ function getBooks(docs) {
  const custom=list(docs,'book');
  return [...books.map(book=>({...book,...custom.find(item=>item.id===book.id)})),...custom.filter(item=>!books.some(book=>book.id===item.id))];
 }
-export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready}) {
+export function QuickPractice({activity,date,docs,prefs,saveDay,update,close,notify,ready}) {
+ const [minutes,setMinutes]=useState('');
+ const [book,setBook]=useState('');
+ const [title,setTitle]=useState('');
+ const [error,setError]=useState('');
+ const saving=useRef(false);
+ const t=useText();
+ const labels={reading:'Log reading',seva:'Add seva',hearing:'Log lecture hearing',sandhya:'Evening Arati'};
+ const shelves=activity==='reading'?getBooks(docs):[];
+ function save(amount) {
+  if(saving.current||!ready)return;
+  if(activity!=='sandhya'&&(!Number.isInteger(amount)||amount<1||amount>1440)){
+   setError('Enter a duration between 1 and 1440 minutes.');
+   return;
+  }
+  saving.current=true;
+  if(activity==='reading')update({['session:'+id()]:{kind:'reading',date,minutes:amount,ref:book,title:shelves.find(item=>item.id===book)?.title||'',at:Date.now()}});
+  if(activity==='seva')update({['seva:'+id()]:{date,minutes:amount,title:title.trim()||'Seva',status:'Completed',scheduled:false}});
+  if(activity==='hearing')saveDay(date,{hearing:amount});
+  if(activity==='sandhya')saveDay(date,{sandhya:amount});
+  close();notify(t('Activity saved.'));
+ }
+ return <Modal title={labels[activity]} description={dateLabel(date,prefs.language)} close={close} className="mobile-sheet" focusHeading>
+  {activity==='sandhya'?<div className="quick-presets">{['Complete','Missed','Not scheduled','Not applicable'].map(value=><button key={value} className="secondary" onClick={()=>save(value)}>{t(value)}</button>)}</div>:
+  <form className="form" onSubmit={event=>{event.preventDefault();save(Number(minutes));}}>
+   {activity==='reading'&&<Field label="Book" optional><select value={book} onChange={event=>setBook(event.target.value)}><option value="">{t('Choose a book')}</option>{shelves.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></Field>}
+   {activity==='seva'&&<Field label="Activity name" optional><input value={title} onChange={event=>setTitle(event.target.value)} maxLength={140}/></Field>}
+   <fieldset className="quick-duration"><legend>{t(activity==='hearing'?'Total hearing today':'Save a duration')}</legend><div className="quick-presets">{[5,10,15,20,30,45,60].map(value=><button type="button" key={value} className="secondary" onClick={()=>save(value)}>{value} min</button>)}</div></fieldset>
+   <Field label="Custom duration (minutes)"><input type="number" inputMode="numeric" value={minutes} min={1} max={1440} onChange={event=>setMinutes(event.target.value)}/></Field>
+   {error&&<ErrorMessage>{t(error)}</ErrorMessage>}<footer><button className="primary" disabled={!ready}>{t('Save activity')}</button></footer>
+  </form>}
+ </Modal>;
+}
+export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go}) {
  const timer=docs['timer:active'];
  const [now,setNow]=useState(0);
  const [selection,setSelection]=useState('');
@@ -190,7 +241,8 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready}) 
   update({['session:'+timer.id]:entry,'timer:active':null});
   setFocus(timer.kind==='break'?'study':timer.kind);setEnded(entry);setDetails(false);notify('Focus session saved.');
  };
- return <section className="focus-page">
+ return <section className="focus-page" data-running={Boolean(timer)}>
+ {timer&&<div className="focus-exit"><button className="secondary" onClick={()=>go('home')}>Back to Home</button></div>}
  <div className="focus-switch"><Tabs value={kind} set={key=>{if(!timer){setFocus(key);setSelection('');setEnded(null);}}} options={['japa','reading','study'].map(key=>[key,labels[key]])} label="Focus activity" disabled={Boolean(timer)}/></div>
  <div className="focus-layout">
  <div className="focus-image">{kind==='japa'&&<blockquote>Hare Krishna Hare Krishna,<br/> Krishna Krishna Hare Hare<br/> Hare Rama Hare Rama,<br/> Rama Rama Hare Hare</blockquote>}<Lotus size={38} aria-hidden="true"/></div>

@@ -1,24 +1,23 @@
 'use client';
 import { useState } from 'react';
 import { Download, UserRound } from 'lucide-react';
-import { clock, dateLabel, dayKey, formatTime, id, list, modes, num, profiles, themes } from './model.mjs';
+import { clock, dateLabel, formatTime, id, list, modes, num, themes } from './model.mjs';
 import { reminderRead, reminderState, visibleReminders } from './reminders.mjs';
 import { dateField, field, notesField, RecordEditor, Records, titleField, useRemove } from './practice';
 import { Field, NewButton, PageTop, SectionNote, Tabs, download, useText } from './ui';
 import { Community, Mentor, Admin } from './connected';
+import { AccountSettings } from './account';
 export function Connected(props){return props.route==='mentor'?<Mentor {...props}/>:props.route==='admin'?<Admin {...props}/>:<Community {...props}/>;}
 
-const preferenceGuides={Profile:'settingsProfile',Appearance:'settingsAppearance',Goals:'settingsGoals','Lifestyle modes':'settingsModes','Data and install':'settingsData'};
+const preferenceGuides={Appearance:'settingsAppearance',Goals:'settingsGoals','Lifestyle modes':'settingsModes','Data and install':'settingsData',Account:'settingsAccount'};
 
-export function Preferences({prefs,docs,savePrefs,open,notify,install,today,ready}) {
+export function Preferences({prefs,docs,savePrefs,open,notify,install,setInstall,today,ready,route,go,user,pending,endSession}) {
  const t=useText();
- const [pane,setPane]=useState('Profile');
+ const [pane,setPane]=useState(route==='privacy'?'Data and install':route==='account-settings'?'Account':'Appearance');
  const [mode,setMode]=useState(null);
- const [avatar,setAvatar]=useState(false);
  if(!ready)return <PageTop title="Settings" copy="Opening workspace…"/>;
  function save(event) {
   event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));
-  if(data.zone)try{dayKey(Date.now(),data.zone);}catch{notify('Use a valid time zone such as Asia/Dhaka.');return;}
   const values={...data};
   for(const key of ['goal','reading','study','water','exercise','attendance'])if(key in values)values[key]=num(values[key]);
   if(pane==='Appearance')Object.assign(values,{motion:data.motion==='on',sound:data.sound==='on',showSectionGuides:data.showSectionGuides==='on'});
@@ -28,20 +27,18 @@ export function Preferences({prefs,docs,savePrefs,open,notify,install,today,read
  return <div><PageTop eyebrow="Your workspace" title="Settings" action={<button className="secondary" onClick={()=>open({modal:'onboarding'})}><UserRound size={16}/>{t('Guided setup')}</button>}/>
  <Tabs value={pane} set={setPane} options={Object.keys(preferenceGuides)}/>
  <SectionNote guide={preferenceGuides[pane]}/>
- {pane==='Lifestyle modes'?<section className="panel form"><div className="row between"><div><h2>{prefs.mode}</h2><p className="muted">Lifestyle modes preserve your committed chanting target.</p></div><NewButton onClick={()=>setMode({mode:prefs.mode,start:today,reading:prefs.reading,study:prefs.study})}>Switch mode</NewButton></div>
+ {pane==='Account'?<AccountSettings user={user} pending={pending} endSession={endSession}/>:pane==='Lifestyle modes'?<section className="panel form"><div className="row between"><div><h2>{prefs.mode}</h2><p className="muted">Lifestyle modes preserve your committed chanting target.</p></div><NewButton onClick={()=>setMode({mode:prefs.mode,start:today,reading:prefs.reading,study:prefs.study})}>Switch mode</NewButton></div>
  <Records items={list(docs,'mode').sort((a,b)=>b.start.localeCompare(a.start))} render={r=><div><strong>{r.mode}</strong><small>{r.start}{r.end?' – '+r.end:''} · {r.study} study min · {r.reading} reading min</small></div>}/>
  </section>:pane==='Data and install'?<section className="panel form"><h2>Workspace data</h2><p className="muted">Your signed-in data synchronizes when an internet connection is available.</p>
  <p className="muted">Administrators can review and print your synced practice reports. You control mentor sharing in Mentor Connect. Journal entries and personal notes stay private.</p>
- <div className="row"><button className="secondary" onClick={()=>download('sadhana-workspace.json','application/json',JSON.stringify({exportedAt:new Date().toISOString(),docs},null,2))}><Download size={16}/>Export workspace</button><button className="secondary" onClick={()=>open({modal:'account'})}>Manage account</button></div>
+ <div className="row"><button className="secondary" onClick={()=>download('sadhana-workspace.json','application/json',JSON.stringify({exportedAt:new Date().toISOString(),docs},null,2))}><Download size={16}/>Export workspace</button><button className="secondary" onClick={()=>go('account-settings')}>Manage account</button></div>
  <h2>Install Sadhana</h2>{install?<button className="primary" onClick={async()=>{try{await install.prompt();await install.userChoice;}finally{setInstall(null);}}}>Install application</button>:<p>Open your browser menu and choose Install or Add to Home Screen where available.</p>}
  </section>:<form key={pane} className="panel form" onSubmit={save}><div className="field-grid">
- {pane==='Profile'&&<><Field label="Full name"><input name="name" maxLength={100} defaultValue={prefs.name}/></Field><Field label="Spiritual name"><input name="spiritual" maxLength={100} defaultValue={prefs.spiritual}/></Field><Field label="Lifestyle profile"><select name="profile" defaultValue={prefs.profile}>{profiles.map(p=><option key={p}>{p}</option>)}</select></Field><Field label="Country"><input name="country" maxLength={70} defaultValue={prefs.country||''}/></Field><Field label="Time zone"><input name="zone" placeholder="Browser time zone" maxLength={60} defaultValue={prefs.zone}/></Field><Field label="Temple or devotional center"><input name="temple" maxLength={100} defaultValue={prefs.temple||''}/></Field><Field label="Personal devotional goals"><textarea name="personal" maxLength={2500} defaultValue={prefs.personal||''}/></Field></>}
  {pane==='Appearance'&&<><Field label="Theme"><select name="theme" defaultValue={prefs.theme}>{themes.map(t=><option key={t}>{t}</option>)}</select></Field><Field label="Appearance"><select name="appearance" defaultValue={prefs.appearance}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></Field><Field label="Language"><select name="language" defaultValue={prefs.language}><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select></Field><div className="form">
  <label><input type="checkbox" name="showSectionGuides" defaultChecked={prefs.showSectionGuides}/> {t('Show usage notes')}</label>
  <label><input type="checkbox" name="motion" defaultChecked={prefs.motion}/> Celebration animations</label><label><input type="checkbox" name="sound" defaultChecked={prefs.sound}/> Japa completion sound</label></div></>}
  {pane==='Goals'&&<>{[['goal','Chanting rounds',108],['reading','Reading minutes',1440],['study','Study minutes',1440],['water','Glasses of water',50],['exercise','Exercise minutes',1440],['attendance','Minimum attendance percent',99]].map(([key,label,max])=><Field key={key} label={label}><input type="number" min={1} max={max} name={key} defaultValue={prefs[key]} required/></Field>)}{[['wake','Wake-up time'],['sleep','Preferred bedtime'],['deadline','Morning Japa deadline']].map(([key,label])=><Field key={key} label={label}><input type="time" name={key} defaultValue={prefs[key]} required/></Field>)}<label><input type="checkbox" name="useStarter" defaultChecked={prefs.useStarter!==false}/> Include starter routine blocks</label></>}
- </div><footer>{pane==='Profile'&&<button className="secondary" type="button" onClick={()=>setAvatar(true)}>Profile picture</button>}<button className="primary">Save preferences</button></footer></form>}
- {avatar&&<RecordEditor title="Profile picture" entry={{avatar:prefs.avatar||''}} close={()=>setAvatar(false)} description="Choose a JPEG, PNG, or WebP under 200 KB." fields={[field('avatar','Picture','file',{accept:'image/jpeg,image/png,image/webp',wide:true})]} save={values=>{savePrefs({avatar:values.avatar||''});setAvatar(false);notify('Profile picture saved.');}}/>}
+ </div><footer><button className="primary">Save preferences</button></footer></form>}
  {mode&&<RecordEditor title="Switch lifestyle mode" description="Review the study and reading targets before applying." entry={mode} close={()=>setMode(null)} fields={[field('mode','Mode',null,{options:modes,required:true}),field('start','Start date','date',{required:true}),field('end','End date','date'),field('study','Study minutes','number',{required:true,min:1,max:1440}),field('reading','Reading minutes','number',{required:true,min:1,max:1440})]} save={v=>{if(v.end&&v.end<v.start)throw new Error('End date must follow start date.');update({['mode:'+id()]:{...v,createdAt:Date.now()}});setMode(null);notify('Lifestyle mode scheduled.');}}/>}</div>;
 }
 export function Notifications({docs,update,notify,today,now,conflicts,resolve,sync,prefs,savePrefs,inbox:accountInbox,inboxError,refreshInbox,go}) {

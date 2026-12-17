@@ -6,8 +6,13 @@ test('guides are visible in the sections they explain', async ({ page }) => {
  await page.setViewportSize({ width: 390, height: 844 });
  await page.goto('/#tour');
  const main = page.locator('main');
- await expect(main.getByRole('note').getByText(/Use the shortcuts below/)).toBeVisible();
- await expect(main.getByRole('note').getByText(/Select any day on the chart/)).toBeVisible();
+ const shortcutGuide=main.getByRole('note').filter({hasText:'Use the shortcuts below'});
+ await expect(shortcutGuide.getByText(/Use the shortcuts below/)).toBeHidden();
+ await shortcutGuide.locator('summary').click();
+ await expect(shortcutGuide.getByText(/Use the shortcuts below/)).toBeVisible();
+ const chartGuide=main.getByRole('note').filter({hasText:'Select any day on the chart'});
+ await chartGuide.locator('summary').click();
+ await expect(chartGuide.getByText(/Select any day on the chart/)).toBeVisible();
  await expect(page.getByRole('dialog')).toHaveCount(0);
  await expect(page.getByRole('button', { name: 'App tour' })).toHaveCount(0);
  expect((await new AxeBuilder({ page }).include('.section-note').analyze()).violations).toEqual([]);
@@ -15,6 +20,7 @@ test('guides are visible in the sections they explain', async ({ page }) => {
  await page.goto('/#daily');
  const daily = main.getByRole('note', { name: 'How to use', exact: true });
  await expect(daily).toContainText('Leave unused activities and notes blank.');
+ await main.getByText('Advanced fields and notes',{exact:true}).click();
  await expect(main.getByRole('button', { name: 'Save day' })).toBeEnabled();
 });
 
@@ -34,6 +40,7 @@ test('the guide follows the active planner, focus, and study sections', async ({
  await expect(note).toContainText('Start by adding a subject.');
  await page.getByRole('button', { name: 'Class timetable', exact: true }).click();
  await expect(note).toContainText('import a timetable image or PDF');
+ await page.getByRole('button', { name: 'Back to Study Hub', exact: true }).click();
  await page.getByRole('button', { name: 'Assignments', exact: true }).click();
  await expect(note).toContainText('Add deadlines');
 });

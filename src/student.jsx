@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, Check, Clock3, GraduationCap, Plus, Timer } from 'lucide-react';
-import { attendanceStats, availableWindows, dateLabel, formatTime, id, list, minutesAt, num, shift, timeAt, weightedGpa } from './model.mjs';
-import { scheduledEvents } from './personalization.mjs';
-import { DateNav, Empty, Field, NewButton, PageTop, SectionNote, Tabs, download } from './ui';
+import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardList, Clock3, FileText, GraduationCap, NotebookPen, Plus, Timer, Trophy } from 'lucide-react';
+import { attendanceStats, availableWindows, clock, dateLabel, formatTime, id, list, minutesAt, num, shift, timeAt, weightedGpa } from './model.mjs';
+import { nextScheduledClass, scheduledEvents } from './personalization.mjs';
+import { DateNav, Empty, Field, NewButton, PageTop, SectionNote, Tabs, download, useText } from './ui';
 import { dateField, field, minsField, notesField, RecordEditor, Records, Stats, titleField, useRemove } from './practice';
 import TimetableImport from './timetable-import';
 
@@ -83,8 +83,9 @@ function academicFields(kind,subjects,prefs) {
  default:return [titleField];
  }
 }
-export function Study({docs,prefs,today,update,notify,go,open,savePrefs}) {
- const [tab,setTab]=useState('Overview');
+export function Study({docs,prefs,today,now,update,notify,go,open,savePrefs,studySection='Overview'}) {
+ const [tab,setTab]=useState(studySection);
+ const t=useText();
  const [view,setView]=useState('List');
  const [entry,setEntry]=useState(null);
  const [filter,setFilter]=useState('');
@@ -96,6 +97,9 @@ export function Study({docs,prefs,today,update,notify,go,open,savePrefs}) {
  const assignments=list(docs,'assignments').sort(dateOrder);
  const exams=list(docs,'exams').sort(dateOrder);
  const nextExam=exams.find(e=>e.date>=today);
+ const nextClass=nextScheduledClass(docs,today,clock(now,prefs.zone));
+ const due=assignments.filter(item=>item.status!=='Done');
+ const duration=sessions.filter(item=>item.date===today).reduce((total,item)=>total+num(item.minutes),0);
  const logs=list(docs,'attendance');
  const a=attendanceStats(logs,prefs.attendance);
  const grades=list(docs,'grades');
@@ -106,6 +110,7 @@ export function Study({docs,prefs,today,update,notify,go,open,savePrefs}) {
  const defaultEntry={date:today,status:tab==='attendance'?'Present':tab==='notes'?'Active':'To do',duration:50,minutes:25,priority:'Normal',credits:3,weekday:'1',color:'#6656ae'};
  const rows=(tab==='sessions'?sessions:tab==='assignments'?assignments:tab==='exams'?exams:list(docs,tab)).filter(r=>[r.title,r.tags,r.body,r.status,subjects.find(s=>s.id===r.subject)?.title].join(' ').toLowerCase().includes(filter.toLowerCase()));
  const focus=()=>{go('focus');open({focus:'study'});};
+ function navigate(section){setTab(section);setFilter('');setView('List');}
  function save(v) {
   if(tab==='timetable'&&eventsConflict(list(docs,'timetable').filter(e=>e.weekday===v.weekday),{...v,id:entry.id}))throw new Error('This class overlaps an existing class.');
   const attendanceKey=tab==='attendance'?v.subject+'-'+v.date:null;
@@ -128,19 +133,25 @@ export function Study({docs,prefs,today,update,notify,go,open,savePrefs}) {
   {topics.length>0&&<details><summary>{done.filter(x=>topics.includes(x)).length} / {topics.length} topics checked</summary>{topics.map((topic,i)=><label className="topic-check" key={i}><input type="checkbox" checked={done.includes(topic)} onChange={e=>update({[prefix+':'+item.id]:{...item,done:e.target.checked?[...done,topic]:done.filter(t=>t!==topic)}})}/> {topic}</label>)}</details>}
   {tab==='assignments'&&item.status!=='Done'&&<button className="clean-link" onClick={()=>setStatus(item,'Done')}><Check size={14}/>Mark done</button>}</div>;
  }
- return <div><PageTop eyebrow="Student Devotee Edition" title="Study Hub" copy="Balance Your Education. Nurture Your Devotion." action={<button className="primary" onClick={focus}><Timer size={16}/>Start study focus</button>}/>
- <div className="study-tabs"><Tabs value={tab} set={value=>{setTab(value);setFilter('');setView('List');}} options={['Overview',...academic]} label="Study Hub views"/></div>
- <SectionNote guide={tab==='Overview'?'studyOverview':tab}/>
+ return <div className="study-hub"><PageTop title="Study Hub" action={<button className="primary" onClick={focus}><Timer size={16}/>{t('Start study focus')}</button>}/>
+ {tab!=='Overview'&&<button className="secondary study-back" onClick={()=>navigate('Overview')}>{t('Back to Study Hub')}</button>}
  <div className={'page-stack '+(tab==='Overview'?'study-overview':'study-records')}>{tab==='Overview'?<>
- <Stats items={[[ 'Today’s study',sessions.filter(s=>s.date===today).reduce((n,s)=>n+num(s.minutes),0)+' min','Goal '+prefs.study+' min'],['Pending assignments',assignments.filter(x=>x.status!=='Done').length],['Attendance',a.percent===null?'—':a.percent+'%'],['CGPA',gpa===null?'—':gpa.toFixed(2)]]}/>
- <div className="split"><section className="panel form"><h2>{prefs.mode==='Exam Emergency'?'Exam Emergency':'Next examination'}</h2>{nextExam?<><strong>{nextExam.title}</strong><p className="study-due">{dateLabel(nextExam.date,prefs.language)} · {Math.round((Date.parse(nextExam.date)-Date.parse(today))/86400000)} days away</p><button className="secondary" onClick={()=>setTab('exams')}>Review syllabus</button></>:<Empty title="No upcoming exams" description="Add an exam to track its date and syllabus." button={<button className="secondary" onClick={()=>setTab('exams')}>Open examinations</button>}/>}</section><section className="panel form"><h2>Upcoming work</h2><Records items={assignments.filter(x=>x.status!=='Done').slice(0,4)} empty="You’re caught up" description="Open Assignments to see past work or add a task." render={item=><div><strong>{item.title}</strong><small>{item.date<today?'Overdue · ':''}{dateLabel(item.date,prefs.language)}</small></div>}/><button className="secondary" onClick={()=>setTab('assignments')}>Open assignments</button></section></div>
+ <section className="panel study-today"><div><h2>{t('Today’s study')}</h2><p><strong>{duration}</strong> / {prefs.study} min</p><progress value={Math.min(duration,prefs.study)} max={Math.max(1,prefs.study)} aria-label={t('Today’s study')}/></div>
+  <ul className="study-agenda">
+   <li><button onClick={()=>navigate('timetable')}><CalendarDays size={18}/><span><strong>{t('Next class')}</strong><small>{nextClass?[nextClass.title,dateLabel(shift(today,nextClass.daysAway),prefs.language,{weekday:'short'}),formatTime(nextClass.time,prefs.language)].join(' · '):t('None scheduled')}</small></span><ArrowRight size={16}/></button></li>
+   <li><button onClick={()=>navigate('exams')}><GraduationCap size={18}/><span><strong>{t(prefs.mode==='Exam Emergency'?'Exam Emergency':'Next examination')}</strong><small>{nextExam?nextExam.title+' · '+dateLabel(nextExam.date,prefs.language):t('No upcoming exams')}</small></span><ArrowRight size={16}/></button>{!nextExam&&<button className="clean-link study-add-exam" onClick={()=>{navigate('exams');setEntry(defaultEntry);}}>{t('Add exam')}</button>}</li>
+   <li><button onClick={()=>navigate('assignments')}><ClipboardList size={18}/><span><strong>{due.length} {t('pending assignments')}</strong><small>{due[0]?.title||t('You’re caught up')}</small></span><ArrowRight size={16}/></button></li>
+  </ul>
+ </section>
+ <section className="study-directory" aria-label={t('Study Hub views')}><h2>{t('Academic tools')}</h2><div>{academic.map(([key,label],index)=>{const Icon=[BookOpen,CalendarDays,Check,ClipboardList,GraduationCap,Timer,NotebookPen,Trophy,FileText][index];return <button key={key} onClick={()=>navigate(key)}><Icon size={19}/><span>{t(label)}</span></button>;})}</div></section>
+ <Stats items={[[ 'Attendance',a.percent===null?'—':a.percent+'%'],['CGPA',gpa===null?'—':gpa.toFixed(2)]]}/>
  </>:<section className="panel form"><div className="row between"><h2>{tabLabels[tab]}</h2><div className="row">{tab==='timetable'&&<button className="secondary" onClick={()=>setImporting(true)}>Import timetable</button>}<NewButton onClick={()=>setEntry(defaultEntry)}>Add record</NewButton></div></div>
  <div className="row between"><input type="search" className="search-field" aria-label="Filter records" placeholder="Filter records" value={filter} onChange={e=>setFilter(e.target.value)}/>{['assignments','timetable'].includes(tab)&&<Tabs value={view} set={setView} options={tab==='assignments'?['List','Kanban','Calendar']:['List','Week']}/>}</div>
  {tab==='attendance'&&<><Stats items={[[ 'Present',a.present+' / '+a.total],['Attendance',a.percent===null?'—':a.percent+'%'],['Classes needed for '+prefs.attendance+'%',a.recovery]]}/><div className="row">{subjects.map(s=>{const m=attendanceStats(logs.filter(x=>x.subject===s.id),prefs.attendance);return <span className="badge" key={s.id}>{s.title} · {m.percent===null?'—':m.percent+'%'}</span>;})}</div></>}
  {tab==='grades'&&<><Stats items={[[ 'CGPA',gpa===null?'—':gpa.toFixed(2)],...Array.from(new Set(grades.map(r=>r.semester))).map(semester=>[semester,weightedGpa(grades.filter(r=>r.semester===semester))?.toFixed(2)||'—'])]}/><form className="row" onSubmit={e=>{e.preventDefault();const values=new FormData(e.currentTarget);savePrefs({gpaScale:num(values.get('scale')),gpaTarget:num(values.get('target'))});notify('Grading preferences saved.');}}><Field label="Grade-point scale"><input name="scale" type="number" min={1} max={100} step=".01" defaultValue={prefs.gpaScale||4}/></Field><Field label="Target GPA"><input name="target" type="number" min={0} max={100} step=".01" defaultValue={prefs.gpaTarget||0}/></Field><button className="secondary">Save grading preferences</button></form></>}
  {view==='Kanban'?<div className="split three">{taskStates.map(status=><div className="panel form" key={status} onDragOver={e=>e.preventDefault()} onDrop={()=>{const item=rows.find(r=>r.id===drag);if(item)setStatus(item,status);setDrag('');}}><h3>{status}</h3>{rows.filter(r=>r.status===status).map(item=><div draggable className="panel form" onDragStart={()=>setDrag(item.id)} key={item.id}>{record(item)}<button className="secondary" onClick={()=>edit(item)}>Edit task</button></div>)}</div>)}</div>:
  view==='Week'||view==='Calendar'?<div className="split">{(view==='Week'?days:Array.from(new Set(rows.map(r=>r.date))).sort()).map((label,index)=><section className="panel form" key={label}><h3>{label}</h3><Records items={rows.filter(r=>view==='Week'?num(r.weekday)===index:r.date===label)} render={record} edit={edit} remove={remove}/></section>)}</div>:
- <Records items={rows} render={record} edit={edit} remove={remove}/>}</section>}</div>
+ <Records items={rows} render={record} edit={edit} remove={remove}/>}</section>}<SectionNote guide={tab==='Overview'?'studyOverview':tab}/></div>
  {entry&&<RecordEditor title={entry.id?'Edit record':'Add '+tabLabels[tab].toLowerCase()+' record'} entry={entry} fields={academicFields(tab,subjects,prefs)} close={()=>setEntry(null)} save={save}/>}
  {importing&&<TimetableImport subjects={subjects} close={()=>setImporting(false)} save={values=>{
   const current=list(docs,'timetable');

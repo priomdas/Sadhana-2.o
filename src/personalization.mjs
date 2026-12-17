@@ -56,7 +56,7 @@ export const practices = {
 };
 
 export const widgetLabels = {
-  activities: 'Today’s Sadhana', weekly: 'Weekly rhythm', timeline: 'Today’s routine', verse: 'Verse of the day',
+  activities: 'Today’s Sadhana', timeline: 'Today’s routine', weekly: 'Weekly rhythm', verse: 'Verse of the day',
 };
 
 export const activityMetrics = {
@@ -113,6 +113,16 @@ export function scheduledEvents(docs, date) {
   const starter = prefs?.useStarter === false ? [] :
     template ? template.blocks.filter(block => !fixed.some(event => overlaps(block, event))) : initialRoutine;
   return [...starter, ...fixed].sort((a, b) => a.time.localeCompare(b.time));
+}
+
+export function nextScheduledClass(docs,today,time) {
+  const weekday = new Date(today+'T12:00:00Z').getUTCDay();
+  const classes=list(docs,'timetable');
+  for(let offset=0;offset<=7;offset++){
+    const next=classes.filter(entry=>Number(entry.weekday)===(weekday+offset)%7&&(offset>0||entry.time>=time))
+      .sort((a,b)=>a.time.localeCompare(b.time))[0];
+    if(next)return {...next,daysAway:offset};
+  }
 }
 
 export function starterReminderChanges(docs, blocks, selected, date) {

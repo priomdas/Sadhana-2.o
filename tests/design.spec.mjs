@@ -1,10 +1,69 @@
 import { expect } from '@playwright/test';
-import { test } from './workspace-fixture.mjs';
+import { mockSignedInWorkspace, test } from './workspace-fixture.mjs';
 
 async function open(page,route) {
  await page.goto('/#'+route);
  await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
 }
+
+test('mobile Home logs Japa, Arati, reading and Seva and shows the result in Daily Sadhana',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await open(page,'home');
+ expect(await page.getByRole('heading',{name:'Daily progress'}).evaluate(node=>node.getBoundingClientRect().bottom<window.innerHeight)).toBe(true);
+ await page.getByRole('button',{name:'Add a round',exact:true}).click();
+ await page.getByRole('button',{name:'Mark Arati',exact:true}).click();
+ await page.getByRole('dialog',{name:'Mangal Arati'}).getByRole('button',{name:'At home',exact:true}).click();
+ await page.getByRole('button',{name:'Log reading',exact:true}).click();
+ await page.getByRole('dialog',{name:'Log reading'}).getByRole('button',{name:'20 min',exact:true}).click();
+ await page.getByRole('button',{name:'Add seva',exact:true}).click();
+ await page.getByRole('dialog',{name:'Add seva'}).getByRole('button',{name:'15 min',exact:true}).click();
+ await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Sadhana',exact:true}).click();
+ const list=page.locator('.practice-list');
+ await expect(list.getByRole('button',{name:/Japa chanting/})).toContainText('1 / 16');
+ await expect(list.getByRole('button',{name:/Mangal Arati/})).toContainText('Attended at home');
+ await expect(list.getByRole('button',{name:/Grantha Adhyayan/})).toContainText('20 / 20 min');
+ await expect(list.getByRole('button',{name:/Devotional service/})).toContainText('15 min');
+ await page.reload();
+ await expect(list.getByRole('button',{name:/Devotional service/})).toContainText('15 min');
+});
+
+test('student Home links to academic work and Study Focus offers a safe return',async({page,context})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.clock.setFixedTime(new Date('2026-12-17T02:00:00Z'));
+ await mockSignedInWorkspace(context,{
+  'prefs:main':{name:'Mira',profile:'Student Devotee',onboarded:true},
+  'timetable:literature':{title:'Literature seminar',weekday:'4',time:'10:00',duration:50},
+  'assignments:essay':{title:'Essay outline',date:'2026-12-18',status:'To do'},
+  'exams:literature':{title:'Literature exam',date:'2026-12-20'},
+ });
+ await open(page,'home');
+ const overview=page.locator('.student-overview');
+ await expect(overview).toContainText('Literature seminar');
+ await expect(overview).toContainText('Literature exam');
+ await page.getByRole('button',{name:'Academic tasks',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Assignments',exact:true})).toBeVisible();
+ await expect(page.getByText('Essay outline')).toBeVisible();
+ await page.getByRole('button',{name:'Back to Study Hub'}).click();
+ await expect(page.getByRole('button',{name:'Class timetable',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Start study focus'}).click();
+ await page.getByRole('button',{name:'Start session',exact:true}).click();
+ await expect(page.getByRole('navigation',{name:'Mobile navigation'})).toBeHidden();
+ await page.getByRole('button',{name:'Back to Home'}).click();
+ await expect(page.getByRole('navigation',{name:'Mobile navigation'})).toBeVisible();
+ await page.getByRole('button',{name:'Study focus',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+});
+
+test('mobile Home preserves saved dashboard widget order and visibility',async({page,context})=>{
+ await page.setViewportSize({width:390,height:844});
+ await mockSignedInWorkspace(context,{'prefs:main':{widgets:['verse','timeline','activities']}});
+ await open(page,'home');
+ const widgets=page.locator('.dashboard-later > section');
+ await expect(widgets).toHaveCount(3);
+ await expect(widgets.nth(0)).toContainText('Verse of the day');
+ await expect(widgets.nth(1)).toContainText('Upcoming routine');
+ await expect(widgets.nth(2)).toContainText('Today’s Sadhana');
+});
 
 test('the report chart supports arrow navigation and opens the selected daily record',async({page})=>{
  await open(page,'analytics');

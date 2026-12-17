@@ -97,28 +97,56 @@ export function AccountEntry({account,refresh}) {
  </main>;
 }
 
-export function Account({mode,setModal,close,account,endSession,notify,user,pending}) {
+function useAccountExit(user,endSession) {
+ const t=useText();
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
- const [confirmed,setConfirmed]=useState(false);
-
  async function end(action) {
+  if(busy)return;
   setError('');setBusy(true);
   try {
    await requestAccount(action,{},user.id);
    if(action==='delete')await removeWorkspace(user.id).catch(()=>{});
-   close();endSession();
-  } catch(failure){setError(failure.message);}
+   endSession();
+  } catch(failure){setError(t(failure.message));}
   finally{setBusy(false);}
  }
+ return {error,busy,end};
+}
 
- if(mode==='reset')return <Modal title={titles.reset} close={close}><AuthForm mode="reset" account={account} onReset={()=>{close();notify('Password updated.');}}/></Modal>;
- return <Modal title="Your profile" description={user.email||'Signed-in workspace'} close={close}><div className="form">
-  <button className="secondary" onClick={()=>setModal('onboarding')}>Personalize workspace</button>
-  <button className="secondary" disabled={busy||pending>0} onClick={()=>end('logout')}>Sign out</button>
-  {pending>0&&<p className="status">{pending} pending changes. Synchronize before signing out.</p>}
-  <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Permanently delete my account and cloud records</label>
-  <button className="secondary danger" disabled={!confirmed||busy||pending>0} onClick={()=>end('delete')}>Delete account</button>
+export function PasswordReset({close,account,notify}) {
+ return <Modal title={titles.reset} close={close}><AuthForm mode="reset" account={account} onReset={()=>{close();notify('Password updated.');}}/></Modal>;
+}
+
+export function SignOut({user,pending,endSession}) {
+ const t=useText();
+ const {error,busy,end}=useAccountExit(user,endSession);
+ return <div className="form">
+  <button className="secondary" type="button" disabled={busy||pending>0} onClick={()=>end('logout')}>{t('Sign out')}</button>
+  {pending>0&&<p className="status" role="status">{t('Synchronize before signing out.')}</p>}
   {error&&<ErrorMessage>{error}</ErrorMessage>}
- </div></Modal>;
+ </div>;
+}
+
+export function AccountSettings({user,pending,endSession}) {
+ const t=useText();
+ const {error,busy,end}=useAccountExit(user,endSession);
+ const [confirming,setConfirming]=useState(false);
+ const [confirmed,setConfirmed]=useState(false);
+ const close=()=>{if(!busy){setConfirming(false);setConfirmed(false);}};
+ return <section className="panel form"><h2>{t('Account')}</h2>
+  <p className="muted">{user.email}</p>
+  <div className="account-danger">
+   <h3>{t('Delete account')}</h3><p>{t('Permanently remove your account and its cloud records.')}</p>
+   <button type="button" className="secondary danger" onClick={()=>setConfirming(true)}>{t('Delete account')}</button>
+  </div>
+  {confirming&&<Modal title="Delete account" close={close} className="mobile-sheet" focusHeading>
+   <div className="form"><label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> {t('Permanently delete my account and cloud records')}</label>
+   {pending>0&&<p role="status">{t('Synchronize before deleting your account.')}</p>}
+   {error&&<ErrorMessage>{error}</ErrorMessage>}
+   <footer className="row"><button className="secondary" disabled={busy} onClick={close}>{t('Cancel')}</button>
+   <button className="secondary danger" disabled={!confirmed||busy||pending>0} onClick={()=>end('delete')}>{t('Delete account')}</button></footer>
+   </div>
+  </Modal>}
+ </section>;
 }

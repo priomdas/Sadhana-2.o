@@ -3,18 +3,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
 import { attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
+import { translate } from './localization.mjs';
 import { Field, Language, Loading, Lotus, Modal, SectionGuidesVisible } from './ui';
 import { detailsFor, widgetLabels } from './personalization.mjs';
 import { quietHours, visibleReminders } from './reminders.mjs';
 import Onboarding from './onboarding';
 import useWorkspace from './use-workspace';
 import Dashboard from './dashboard';
-import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources } from './practice';
+import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources, QuickPractice } from './practice';
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Planner, Study } from './student';
 import { Preferences, Notifications, Connected } from './settings';
 import { canAccessAdministration, connectedApi } from './connected';
-import { Account, AccountEntry } from './account';
+import { AccountEntry, PasswordReset } from './account';
+import Profile from './profile';
 
 const groups=[
  ['Practice',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['planner','Routine Planner',CalendarDays]]],
@@ -22,11 +24,16 @@ const groups=[
  ['Explore',[['calendar','Calendar',CalendarDays],['resources','Resources',BookOpen],['seva','Seva',HandHeart],['community','Community',Users],['mentor','Mentor Connect',Heart]]],
  ['Student',[['study','Study Hub',GraduationCap],['focus','Focus Mode',Timer],['wellbeing','Wellbeing',Heart]]],
 ];
-const all=[...groups.flatMap(group=>group[1]),['settings','Settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['admin','Administration',ShieldCheck]];
+const all=[...groups.flatMap(group=>group[1]),['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
+const mobileGroups=[
+ ['Daily Practice',['japa','library','seva','planner','focus']],
+ ['Progress',['analytics','journal','achievements','journey']],
+ ['Explore',['resources','calendar','community','mentor']],
+ ['Personal',['study','wellbeing','account','settings','notifications','privacy','admin']],
+];
 const byKey=Object.fromEntries(all.map(([key,label,Icon])=>[key,{label,Icon}]));
-const views={daily:Daily,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
-const accountModals=['account','reset'];
-const special=[...accountModals,'onboarding'];
+const views={daily:Daily,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
+const special=['reset','onboarding'];
 const widgetKeys=Object.keys(widgetLabels);
 
 export default function Workspace() {
@@ -50,6 +57,9 @@ function SignedInWorkspace({storage}) {
  const [chosenDate,setDate]=useState('');
  const [install,setInstall]=useState(null);
  const [arati,setArati]=useState('');
+ const [activityDate,setActivityDate]=useState('');
+ const [quickActivity,setQuickActivity]=useState('');
+ const [studySection,setStudySection]=useState('Overview');
  const [widgetDraft,setWidgetDraft]=useState([]);
  const [drag,setDrag]=useState(null);
  const toastTimeout=useRef(null);
@@ -70,10 +80,12 @@ function SignedInWorkspace({storage}) {
    setPage(Object.hasOwn(byKey,hash)?hash:'home');
    if(hash==='study' && window.location.search.includes('student'))setModal('onboarding');
  }
- function go(key) {
+ function go(key,options={}) {
    if (special.includes(key)) {setModal(key);return;}
    if (!Object.hasOwn(byKey,key)) return;
-   if (key!=='daily') setDate('');
+   if(key==='study')setStudySection(options.section||'Overview');
+   if(options.date)setDate(options.date);
+   else if (key!=='daily') setDate('');
    setModal('');setPage(key);
    if (location.hash!=='#'+key) history.pushState(null,'','#'+key);
    window.scrollTo(0,0);
@@ -102,8 +114,18 @@ function SignedInWorkspace({storage}) {
    return ()=>media.removeEventListener('change',change);
  },[prefs.theme,prefs.appearance,prefs.motion,prefs.language]);
  function open(options) {
+   if(options.modal==='account'){go('account');return;}
    if(options.focus) setFocus(options.focus);
-   if(options.modal==='arati')setArati(doc(docs,'day',today).arati||'');
+   if(options.modal==='arati'||options.modal==='quick-practice'){
+     const target=options.date||today;
+     setActivityDate(target);
+     setQuickActivity(options.activity||'');
+     if(options.modal==='arati'||options.activity==='arati'){
+       setArati(doc(docs,'day',target).arati||'');
+       setModal('arati');
+       return;
+     }
+   }
    if(options.modal==='widgets')setWidgetDraft([...prefs.widgets]);
    if(options.modal)setModal(options.modal);
  }
@@ -224,18 +246,20 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
+ const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const View=views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
  const customized=prefs.profile!=='Beginner Devotee';
  const navOrder=key=>key==='home'?-1:priorities.includes(key)?priorities.indexOf(key):priorities.length;
- const mobile=student?['home','daily','study','journey']:['home','daily','journey',customized?priorities.find(key=>key!=='daily'):'resources'];
+ const mobile=student?['home','daily','study','journey']:['home','daily','journey','resources'];
+ const immersive=page==='focus'&&Boolean(docs['timer:active']);
+ const mobileActive=mobile.includes(page)?page:({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey'})[page]||'more';
  const pick=(key)=>event=>{
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    event.preventDefault();go(key);
    if(event.detail===0)requestAnimationFrame(()=>document.getElementById('main-content')?.focus({preventScroll:true}));
  };
- return <Language.Provider value={prefs.language}><SectionGuidesVisible.Provider value={prefs.showSectionGuides}><div className={'app-shell'+(collapsed?' compact':'')}>
+ return <Language.Provider value={prefs.language}><SectionGuidesVisible.Provider value={prefs.showSectionGuides}><div className={'app-shell'+(collapsed?' compact':'')} data-immersive={immersive}>
    <a href="#main-content" className="skip" onClick={event=>{event.preventDefault();document.getElementById('main-content').focus();}}>Skip to content</a>
    <aside className="sidebar" aria-label="Desktop navigation">
     <div className="brand"><a className="wordmark" href="#home" onClick={pick('home')} aria-label={collapsed?'Sadhana home':undefined}><span className="brand-mark"><Lotus size={31}/></span><span className="wordmark-text">Sadhana<small>DAILY SPIRITUAL JOURNEY</small></span></a><button className="collapse" aria-controls="main-navigation" aria-expanded={!collapsed} aria-label={collapsed?'Expand navigation':'Collapse navigation'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen size={15}/>:<PanelLeftClose size={15}/>}</button></div>
@@ -250,19 +274,21 @@ function SignedInWorkspace({storage}) {
       <button className="avatar" aria-label="Open profile" onClick={()=>go('account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page}><View {...props}/></div>:<Loading/>}
+    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}><View {...props}/></div>:<Loading/>}
    </main>
    </div>
-   <nav className="mobile-nav" aria-label="Mobile navigation">{mobile.map(key=>{const {label,Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={page===key?'active':''} aria-current={page===key?'page':undefined}><Icon/>{tr(prefs.language,({daily:'Sadhana',study:'Study',journey:'Journey',planner:'Planner'})[key]||label)}</a>;})}<button onClick={()=>setModal('more')}><Ellipsis/>More</button></nav>
+   <nav className="mobile-nav" aria-label="Mobile navigation">{mobile.map(key=>{const {label,Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={page===key?'page':undefined}><Icon/>{translate(prefs.language,({daily:'Sadhana',study:'Study',journey:'Journey'})[key]||label)}</a>;})}<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button></nav>
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>
     <nav className="more-navigation" aria-label="All workspace pages">
-     {[...groups,['Workspace',all.filter(([key])=>['settings','notifications','account'].includes(key)||(key==='admin'&&canAdmin))]].map(([label,entries])=><section key={label}><h3>{tr(prefs.language,label)}</h3><div>{entries.map(([key,title,Icon])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{tr(prefs.language,title)}</a>)}</div></section>)}
+     {mobileGroups.map(([label,entries])=><section key={label}><h3>{translate(prefs.language,label)}</h3><div>{entries.filter(key=>key!=='admin'||canAdmin).map(key=>{const {label:title,Icon}=byKey[key];return <a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{translate(prefs.language,title)}</a>;})}</div></section>)}
+     <Link href="/welcome" className="text-link">About Sadhana</Link>
     </nav>
    </Modal>}
-   {modal==='arati'&&<Modal title="Mangal Arati" description={dateLabel(today,prefs.language)} close={close}><form className="form" onSubmit={event=>{event.preventDefault();saveDay(today,{arati});close();notify('Arati attendance saved.');}}><Field label="Attendance"><select required value={arati} onChange={event=>setArati(event.target.value)}><option value="">Choose attendance</option>{attendance.map(item=><option key={item}>{item}</option>)}</select></Field><footer><button className="secondary" type="button" onClick={close}>Cancel</button><button className="primary">Save attendance</button></footer></form></Modal>}
+   {modal==='arati'&&<Modal className="mobile-sheet" title="Mangal Arati" description={dateLabel(activityDate,prefs.language)} close={close}><form className="form" onSubmit={event=>{event.preventDefault();saveDay(activityDate,{arati});close();notify('Arati attendance saved.');}}><div className="quick-presets"><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Attended at home'});close();notify('Arati attendance saved.');}}>At home</button><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Attended at temple'});close();notify('Arati attendance saved.');}}>At temple</button><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Missed'});close();notify('Arati attendance saved.');}}>Missed</button></div><Field label="Attendance"><select required value={arati} onChange={event=>setArati(event.target.value)}><option value="">Choose attendance</option>{attendance.map(item=><option key={item}>{item}</option>)}</select></Field><footer><button className="secondary" type="button" onClick={close}>Cancel</button><button className="primary">Save attendance</button></footer></form></Modal>}
+   {modal==='quick-practice'&&<QuickPractice {...props} activity={quickActivity} date={activityDate}/>}
    {modal==='widgets'&&<Modal title="Customize dashboard" description="Show, hide, or reorder your widgets." close={close}><div className="form">{[...widgetDraft,...widgetKeys.filter(key=>!widgetDraft.includes(key))].map(key=><div className="row between" key={key} draggable onDragStart={()=>setDrag(key)} onDragOver={event=>event.preventDefault()} onDrop={()=>{const next=widgetDraft.filter(item=>item!==drag);const index=next.indexOf(key);if(drag&&drag!==key&&index>=0){next.splice(index,0,drag);setWidgetDraft(next);}}}><label><input type="checkbox" checked={widgetDraft.includes(key)} onChange={e=>setWidgetDraft(e.target.checked?[...widgetDraft,key]:widgetDraft.filter(item=>item!==key))}/> {widgetLabels[key]}</label>{widgetDraft.indexOf(key)>0&&<button type="button" className="secondary" onClick={()=>{const next=[...widgetDraft];const i=next.indexOf(key);[next[i-1],next[i]]=[next[i],next[i-1]];setWidgetDraft(next);}}>Move up</button>}</div>)}<div className="row between"><button className="secondary" onClick={()=>setWidgetDraft(widgetKeys)}>Restore all</button><button className="primary" onClick={()=>{savePrefs({widgets:widgetDraft});close();notify('Dashboard updated.');}}>Save layout</button></div></div></Modal>}
    {modal==='onboarding'&&ready&&<Onboarding {...props} prefs={{...basePrefs,name}}/>}
-   {accountModals.includes(modal)&&<Account key={modal} {...props} mode={modal} setModal={setModal}/>}
+   {modal==='reset'&&<PasswordReset {...props}/>}
    {toast&&<div className="toast" role="status"><Check size={17}/>{toast.text}{toast.undo&&<button onClick={toast.undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>setToast(null)}><X size={14}/></button></div>}
  </div></SectionGuidesVisible.Provider></Language.Provider>;
 }
