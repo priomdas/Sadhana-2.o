@@ -36,9 +36,9 @@ export const sectionGuides = {
   'तारीख चुनकर अपनी साधना दर्ज करें। बाकी गतिविधियाँ और नोट खाली छोड़ सकते हैं। बाद में पूरा करने के लिए मसौदा सहेजें।',
  ],
  japa: [
-  'Use Add a round after each completed round. Add multiple logs earlier rounds, and Chanting history lets you correct a saved entry.',
-  'এক রাউন্ড শেষ হলে রাউন্ড যোগ করুন। আগের কয়েকটি রাউন্ড একসঙ্গে লিখতে একাধিক যোগ করুন। জপের ইতিহাস থেকে সেভ করা এন্ট্রি সংশোধন করতে পারবেন।',
-  'माला पूरी होने पर एक माला जोड़ें। कई मालाएँ एक साथ दर्ज कर सकते हैं। जप के इतिहास में सहेजी गई प्रविष्टि सुधारें।',
+  'Tap the counter after each mantra. Every 108 taps logs one round on the selected day. Use Add a round or Add multiple to log rounds completed separately.',
+  'প্রতি মন্ত্র শেষে কাউন্টারে চাপুন। ১০৮ বার চাপলে নির্বাচিত দিনে এক রাউন্ড সেভ হবে। আলাদাভাবে শেষ করা রাউন্ড একবারে বা একাধিক যোগ করতে পারবেন।',
+  'हर मंत्र के बाद काउंटर दबाएँ। 108 बार दबाने पर चुने हुए दिन में एक माला जुड़ती है। अलग से पूरी की गई मालाएँ एक-एक करके या साथ में जोड़ें।',
  ],
  focusJapa: [
   'Start the timer and select Complete round after each round. Each completed round is saved as you go.',

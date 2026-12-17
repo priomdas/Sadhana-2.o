@@ -30,6 +30,45 @@ test('focus timer pauses, survives a reload and saves a session',async({page})=>
  await page.getByRole('button',{name:'Finish & save'}).click();
  await expect(page.getByText(/Saved .* and 1 rounds/)).toBeVisible();
 });
+
+test('108 mantra taps log one round and the counter can undo and resume',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await open(page,'japa');
+ const count=page.getByRole('button',{name:'Count one mantra'});
+ const undo=page.getByRole('button',{name:'Undo last tap'});
+ const value=page.locator('#japa-counter-value');
+ const rounds=number=>page.getByRole('img',{name:number+' of 16 rounds completed'});
+ await expect(undo).toBeDisabled();
+ await count.evaluate(async button=>{
+  for(let index=0;index<107;index++){
+   button.click();
+   await new Promise(requestAnimationFrame);
+  }
+ });
+ await expect(value).toHaveText('107 / 108');
+ await expect(rounds(0)).toBeVisible();
+ await page.reload();
+ await expect(value).toHaveText('107 / 108');
+ await undo.click();
+ await expect(value).toHaveText('106 / 108');
+ await count.click();
+ await count.click();
+ await expect(value).toHaveText('0 / 108');
+ await expect(rounds(1)).toBeVisible();
+ await undo.click();
+ await expect(rounds(0)).toBeVisible();
+ await expect(value).toHaveText('107 / 108');
+ await count.click();
+ await expect(rounds(1)).toBeVisible();
+ await count.click();
+ await expect(value).toHaveText('1 / 108');
+ await expect(rounds(1)).toBeVisible();
+ await page.reload();
+ await expect(value).toHaveText('1 / 108');
+ await expect(rounds(1)).toBeVisible();
+ await page.goto('/#analytics');
+ await expect(page.getByRole('button',{name:/\d{4}-\d{2}-\d{2} · 1$/})).toBeVisible();
+});
 test('journal saves drafts and searches committed entries',async({page})=>{
  await open(page,'journal');
  await page.getByRole('button',{name:'New reflection'}).click();

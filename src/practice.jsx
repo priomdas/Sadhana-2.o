@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Download, Droplets, Minus, Pause, Play, Plus, Save, Timer, Trash2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Download, Droplets, Minus, Pause, Play, Plus, Save, Timer, Trash2, Undo2 } from 'lucide-react';
 import { activities, attendance, books, clamp, dateLabel, doc, formatTime, id, interval, list, num, range, summary, verse } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
 
@@ -83,7 +83,52 @@ function Mala({count,target,percent}) {
   {!circular&&<div className="mala-trail" aria-hidden="true">{beads}</div>}
  </div>;
 }
-export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,savePrefs,ready}) {
+const malaSize=108;
+const countingBeads=range(malaSize).map(index=>{
+ const angle=index*2*Math.PI/malaSize;
+ return {left:50+45*Math.sin(angle)+'%',top:50-45*Math.cos(angle)+'%'};
+});
+
+function JapaCounter({docs,date,conflicts,ready,addRound,update,go}) {
+ const key='japa-counter:'+date;
+ const {beads=0,rounds=0}=docs[key]||{};
+ const roundKey='round:mala-'+date+'-'+rounds;
+ const nextRoundKey='round:mala-'+date+'-'+(rounds+1);
+ const canUndoRound=rounds>0&&docs[roundKey]?.date===date&&docs[roundKey]?.count===1;
+ const blocked=!ready||Boolean(conflicts[key]||conflicts[roundKey]||conflicts[nextRoundKey]);
+
+ function countBead() {
+  if(blocked)return;
+  if(beads+1<malaSize){
+   update({[key]:{beads:beads+1,rounds}});
+   return;
+  }
+  addRound(1,date,0,{key,value:{beads:0,rounds:rounds+1},roundKey:nextRoundKey});
+ }
+
+ function undoBead() {
+  if(blocked)return;
+  if(beads>0)update({[key]:{beads:beads-1,rounds}});
+  else if(canUndoRound)update({[key]:{beads:malaSize-1,rounds:rounds-1},[roundKey]:null});
+ }
+
+ return <section className="panel japa-counter" aria-labelledby="japa-counter-title">
+  <div><h2 id="japa-counter-title"><Lotus size={23} aria-hidden="true"/> Japa counter</h2><p id="japa-counter-help">Tap once after each mantra. 108 mantras add one round.</p></div>
+  <div className="japa-counter-mala">
+   <div className="japa-counter-beads" aria-hidden="true">{countingBeads.map((position,index)=>
+    <span key={index} style={position} data-filled={index<beads} data-next={index===beads}/>)}</div>
+   <button className="japa-count-button" type="button" aria-label="Count one mantra" aria-describedby="japa-counter-help japa-counter-value" disabled={blocked} onClick={countBead}
+    onKeyDown={event=>{if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();}}>
+    <span id="japa-counter-value"><strong>{beads}</strong><small> / {malaSize}</small></span>
+    <span className="japa-counter-action">Tap to count</span>
+   </button>
+  </div>
+  <button className="secondary japa-counter-undo" type="button" disabled={blocked||(!beads&&!canUndoRound)} onClick={undoBead}><Undo2 size={16}/> Undo last tap</button>
+  {ready&&blocked&&<p role="status">Review this counter’s <button className="clean-link" onClick={()=>go('notifications')}>sync conflict</button> to continue.</p>}
+ </section>;
+}
+
+export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,savePrefs,ready,conflicts}) {
  const [dialog,setDialog]=useState(null);
  const data=summary(docs,date,prefs);
  const history=list(docs,'round').sort((a,b)=>b.at-a.at);
@@ -92,13 +137,14 @@ export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,sav
  const last=data.rounds.at(-1);
  const morning=data.rounds.filter(row=>row.time&&row.time<prefs.deadline).reduce((n,row)=>n+row.count,0);
  return <div><PageTop eyebrow="Chanting practice" title="Japa Tracker" guide="japa" action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
- <div className="page-stack"><div className="japa-layout"><section className={'panel japa-main'+(data.completed&&prefs.motion?' celebrate':'')}>
+ <div className="page-stack"><div className="japa-layout">
+ <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go}/>
+ <div className="page-stack"><section className={'panel japa-main'+(data.completed&&prefs.motion?' celebrate':'')}>
  <span className="eyebrow"><Lotus size={23}/> Daily chanting</span>
  <Mala count={data.count} target={data.target} percent={percent}/>
  <p className="muted" role="status">{percent}% of daily target · {Math.max(0,data.target-data.count)} remaining</p>{data.completed&&<p>Hare Krishna! Your chanting goal for this day is complete.</p>}
  <div className="japa-actions"><button className="icon-btn" aria-label="Remove one round" title="Remove one round" disabled={!last} onClick={()=>last.count>1?update({['round:'+last.id]:{...last,count:last.count-1}}):rm(last)}><Minus size={17}/></button><button className="primary" disabled={!ready} onClick={()=>addRound(1,date)}><Plus size={17}/>Add a round</button><button className="secondary" onClick={()=>setDialog({date,count:1})}>Add multiple</button></div>
  </section>
- <div className="page-stack">
  <section className="japa-invitation"><h2>Japa Focus</h2><button className="hero-button" onClick={()=>{go('focus');open({focus:'japa'});}}><Timer size={16}/>Open focus timer</button></section>
  <Stats items={[[ 'Before '+formatTime(prefs.deadline),morning+' rounds'],['Chanting time',Math.round(data.rounds.reduce((n,r)=>n+num(r.duration)*r.count,0)/60000)+' min'],['First round',formatTime(data.rounds[0]?.time)||'—'],['Latest round',formatTime(last?.time)||'—']]}/>
  <section className="panel form"><h2>Daily goal</h2><form className="japa-goal-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);savePrefs({goal:num(fd.get('goal')),deadline:fd.get('deadline')});notify('Japa preferences saved.');}}><Field label="Target rounds"><input type="number" name="goal" min={1} max={108} defaultValue={prefs.goal} required/></Field><Field label="Morning deadline"><input type="time" name="deadline" defaultValue={prefs.deadline} required/></Field><button className="secondary">Save goal</button></form></section>

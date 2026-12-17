@@ -115,16 +115,21 @@ function SignedInWorkspace({storage}) {
    const original=doc(docs,'day',targetDate);
    update({['day:'+targetDate]:{target:prefs.goal,...original,...values}});
  }
- function addRound(count=1,targetDate=today,duration=0) {
+ function addRound(count=1,targetDate=today,duration=0,mala) {
    if (!ready || !Number.isInteger(count) || count<1 || count>108) return;
    const at=Date.now();
    const recordTime=clock(at,zone);
-   const key='round:'+id();
+   const key=mala?.roundKey||'round:'+id();
+   if(mala&&docs[key]){
+     update({[mala.key]:mala.value});
+     return key;
+   }
    const data=summary(docs,targetDate,prefs);
    const reached=data.count<data.target && data.count+count>=data.target;
    const dayKeyName='day:'+targetDate;
    const awardKey='award:japa-'+targetDate;
    const changes={[key]:{date:targetDate,count,at,time:recordTime,period:recordTime<'12:00'?'Morning':recordTime<'17:00'?'Afternoon':'Evening',duration},[dayKeyName]:{target:prefs.goal,...data.day}};
+   if(mala) changes[mala.key]=mala.value;
    if(reached) changes[awardKey]={name:'Japa Milestone',date:targetDate};
    update(changes);
    if(reached&&prefs.sound) {
@@ -135,7 +140,7 @@ function SignedInWorkspace({storage}) {
        oscillator.start();oscillator.stop(audio.currentTime+.35);oscillator.onended=()=>audio.close();
      } catch {}
    }
-   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':count+' rounds added.',()=>{update({[key]:null});setToast(null);});
+   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':count+' rounds added.',mala?undefined:()=>{update({[key]:null});setToast(null);});
    return key;
  }
  const messages=Object.keys(storage.conflicts).length;
