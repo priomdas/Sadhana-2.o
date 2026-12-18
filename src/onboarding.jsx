@@ -19,13 +19,14 @@ function toggle(values, key) {
  return values.includes(key) ? values.filter(value=>value!==key) : [...values,key];
 }
 
-export default function Onboarding({prefs, docs, ready, today, savePrefs, notify, close, go}) {
+export default function Onboarding({prefs, docs, ready, today, savePrefs, notify, close, go, experience}) {
  const [step,setStep]=useState(0);
  const [draft,setDraft]=useState(()=>({...prefs,practiceActivities:prefs.practiceActivities ?? detailsFor(prefs.profile).practice}));
  const [customPractice,setCustomPractice]=useState(Boolean(prefs.practiceActivities));
  const [applyRoutine,setApplyRoutine]=useState(false);
  const [reminders,setReminders]=useState([]);
  const [mentor,setMentor]=useState(false);
+ const [studyEnabled,setStudyEnabled]=useState(Boolean(experience?.modules.study));
  const [error,setError]=useState('');
  const indicator=useRef(null);
  const t=(text,values)=>translate(draft.language,text,values);
@@ -50,6 +51,7 @@ export default function Onboarding({prefs, docs, ready, today, savePrefs, notify
   const values=Object.fromEntries(fields.filter(key=>draft[key]!==undefined)
    .map(key=>[key,typeof draft[key]==='string'?draft[key].trim():draft[key]]));
   values.onboarded=true;
+  if(experience)values.modules={...experience.modules,study:studyEnabled};
   const effectiveDay=draft.zone?.trim()?dayKey(Date.now(),draft.zone.trim()):today;
   const changes=starterReminderChanges(docs,plan,validReminderKeys,effectiveDay);
   if(applyRoutine&&plan.length) {
@@ -131,6 +133,7 @@ export default function Onboarding({prefs, docs, ready, today, savePrefs, notify
     <p className="muted">{t('Saved events and classes take priority when times overlap.')}</p>
    </>}
    {step===3&&<>
+    {draft.profile==='Student Devotee'&&<label className="setup-check"><input type="checkbox" checked={studyEnabled} onChange={event=>setStudyEnabled(event.target.checked)}/>{t('Study Management')}</label>}
     <fieldset className="setup-fieldset"><legend>{t('Theme')}</legend>
      <div className="setup-themes">{themes.map(theme=><label key={theme} className="setup-option setup-theme" data-preview={theme}>
       <input type="radio" name="theme" checked={draft.theme===theme} onChange={()=>change('theme',theme)}/>

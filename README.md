@@ -1,6 +1,6 @@
 # Sadhana
 
-Sadhana is a devotional workspace for daily practice, study, service, and reflection. The Student Devotee profile adds academics and wellbeing to the same workspace.
+Sadhana is a devotional workspace for daily practice, study, service, and reflection. New workspaces begin with the daily chart in Simple Mode. Manage interface mode and optional features in **My Account**. Study Management works in either mode, with any lifestyle profile.
 
 ## Run locally
 
@@ -11,9 +11,13 @@ npm ci
 npm run dev
 ```
 
-Open [the workspace](http://localhost:3000) or [the public welcome page](http://localhost:3000/welcome). Start **Guided setup** in Settings or select **Personalize this workspace** in the profile menu. Choose a lifestyle, dashboard practices, and optional daily inbox reminders. The routine preview uses your chosen hours and starts on the date you apply it. Existing personal events and classes take priority over suggested blocks. To activate the Student Edition, select **Student Devotee** during setup or in Settings.
+Open [the workspace](http://localhost:3000) or [the public welcome page](http://localhost:3000/welcome). Choose **Guided setup** from My Account or Settings. The short setup covers language, lifestyle, and essential goals, with Study Management offered as a choice for students. The detailed setup also has routine templates, reminders, and dashboard customization. Routine templates start on the date you apply them. Existing personal events and enabled classes take priority over suggested blocks.
 
 Open the bell to review recent mentor updates, role changes, and due reminders. **View all notifications** opens the full inbox. Use **Reminders** to schedule an alert and **Settings** to configure quiet hours or allow browser alerts while Sadhana is open. Quiet hours pause browser alerts. Due reminders remain in the inbox. Read and snooze state reset for the next daily occurrence.
+
+In **Analysis**, select a day, week, month, or custom range. Use **Sadhana history** to open and edit a past day. Open **My Account → Spiritual goals** to prefill a daily bedtime or wake-up reminder.
+
+See the [3.0 review, data rules, and rollback notes](qa/sadhana-3-simplified/REPORT.md) before applying the upgrade to a deployment.
 
 The service worker runs in production builds. Use the following to test installation and offline behavior on localhost.
 

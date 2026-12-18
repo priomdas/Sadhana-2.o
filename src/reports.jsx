@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
-import { dateLabel, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
+import { dateLabel, formatTime, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
 import { Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Tabs, download, useText } from './ui';
 import { calendarCities, importVaishnavaCalendar } from './vaishnava-calendar.mjs';
 import { activityMetrics, detailsFor } from './personalization.mjs';
@@ -74,7 +74,9 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  const [from,setFrom]=useState('');
  const [to,setTo]=useState('');
  const [selectedMetric,setMetric]=useState('');
- const metric=selectedMetric||detailsFor(prefs.profile).metric;
+ const hasStudy=prefs.enabledModules?.study!==false;
+ const requested=selectedMetric||detailsFor(prefs.profile).metric;
+ const metric=!hasStudy&&requested==='study'?'count':requested;
  const t=useText();
  const lengths={Daily:1,Weekly:7,Monthly:30,Quarterly:90,Yearly:365};
  const start=period==='Custom'?(from||shift(today,-6)):shift(today,1-lengths[period]);
@@ -92,7 +94,7 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>
  <Stats items={[[ 'Chanting rounds',r.rounds,(r.rows.length?(r.rounds/r.rows.length).toFixed(1):'0')+' per calendar day'],['Goal completion',rate+'%',r.goals+' of '+r.eligible+' scheduled days'],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/>
- <section className="panel form"><div className="row between"><h2>Daily activity</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
+ <section className="panel form"><div className="row between"><h2>Daily activity</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
  <section className="panel form"><h2>Activity calendar</h2>{r.rows.length?<Heatmap rows={r.rows} prefs={prefs} inspect={look}/>:<Empty title="Choose a date range"/>}</section>
  <section className="panel form"><h2>Insights</h2><p>{r.recorded?'You reached your chanting goal on '+r.goals+' of the '+r.eligible+' scheduled days.':'Log your first practice to see insights here.'}</p>{r.recorded>0&&<p>{r.rounds} chanting rounds in this period and {previous.rounds} in the preceding period of the same length.</p>}</section>
  </div></div>;
@@ -124,7 +126,7 @@ export function Journey({docs,prefs,today,go}) {
  const milestones=list(docs,'award').filter(a=>a.date.startsWith(String(year))).sort((a,b)=>b.date.localeCompare(a.date));
  return <div><PageTop eyebrow="Your devotional timeline" title="My Bhakti Journey" guide="journey" action={<Field label="Report year"><select value={year} onChange={e=>{setYear(num(e.target.value));setSlide(0);}}>{range(10).map(i=><option key={i}>{thisYear-i}</option>)}</select></Field>}/>
  <div className="page-stack">{story?<section className={'panel story'+(prefs.motion?' celebrate':'')} key={current}><Lotus size={49}/><div className="eyebrow">{academic?'My Life, My Bhakti':'My Year of Bhakti'} · {year}</div><h2>{slideItems[current][0]}</h2><strong>{slideItems[current][1]}</strong><p>{current+1} of {slideItems.length}</p><div className="row"><button className="secondary" aria-label="Previous story" onClick={()=>setSlide((current+slideItems.length-1)%slideItems.length)}><ArrowLeft size={16}/></button><button className="secondary" onClick={()=>imageCard(...slideItems[current],year)}>Save image</button><button className="secondary" aria-label="Next story" onClick={()=>setSlide((current+1)%slideItems.length)}><ArrowRight size={16}/></button></div></section>:<section className="panel story"><Lotus size={50}/><h2>My Year of Bhakti</h2><p>{r.recorded} recorded days in {year}</p><button className="hero-button" onClick={()=>{setSlide(0);setStory(true);}}>Start annual story <ArrowRight size={16}/></button></section>}
- <div className="row no-print">{prefs.profile==='Student Devotee'&&<label><input type="checkbox" checked={academic} onChange={e=>{setAcademic(e.target.checked);setSlide(0);}}/> Include academic activity</label>}{story&&<label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> Auto-play</label>}<button className="secondary" onClick={()=>window.print()}><Printer size={15}/>Print / PDF</button></div>
+ <div className="row no-print">{prefs.enabledModules?.study&&<label><input type="checkbox" checked={academic} onChange={e=>{setAcademic(e.target.checked);setSlide(0);}}/> Include academic activity</label>}{story&&<label><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> Auto-play</label>}<button className="secondary" onClick={()=>window.print()}><Printer size={15}/>Print / PDF</button></div>
  <Stats items={slideItems}/><section className="panel form"><h2>Milestones</h2><Records items={milestones} render={item=><div><strong>{item.name}</strong><small>{dateLabel(item.date,prefs.language)}</small></div>} empty="Milestones appear as you reach them"/></section></div></div>;
 }
 export function Achievements({docs,prefs,today}) {
@@ -137,7 +139,9 @@ export function Achievements({docs,prefs,today}) {
   <div className="achievement-progress"><progress value={value} max={goal} aria-label={title+' progress'}/><small>{value===goal?'Earned':value+' of '+goal}</small></div>
  </section>)}</div></div>;
 }
-export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
+export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experience}) {
+ const t=useText();
+ const simple=experience?.mode==='simple';
  const [month,setMonth]=useState('');
  const [entry,setEntry]=useState(null);
  const [filter,setFilter]=useState('All events');
@@ -162,6 +166,10 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
   yearsByDate.set(item.id.slice(-4),item.events);
  }
  const importedEvents=[...(source?.events||[]).filter(item=>!yearsByDate.has(item.date.slice(0,4))),...[...yearsByDate.values()].flat()];
+ const upcoming=simple?importedEvents.filter(item=>item.date>=today).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')):[];
+ const nextFast=upcoming.find(item=>/ekadashi/i.test(item.category||item.title));
+ const fastBreak=nextFast&&upcoming.find(item=>/parana/i.test(item.category||item.title)&&item.date>=nextFast.date&&item.date<=shift(nextFast.date,2));
+ const soon=[...new Set([...upcoming.filter(item=>item.date===today).slice(0,3),nextFast,fastBreak,...upcoming])].filter(Boolean).slice(0,5);
  const festivals=filter==='Personal'?[]:importedEvents;
  const practice=summary(docs,date,prefs);
  const remove=useRemove(update,notify,'calendar');
@@ -211,7 +219,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
   } catch(error){setImportError(error instanceof RangeError?'Enter a valid time zone, such as Asia/Dhaka.':error.message);}
   finally{setImporting(false);}
  }
- return <div><PageTop eyebrow="Plan ahead" title="Calendar" guide="calendar" action={<div className="row"><button className="secondary" onClick={()=>{setImportError('');setShowImport(true);}}>Import Vaishnava calendar</button><NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton></div>}/>
+ return <div className={simple?'v3-essential v3-calendar':undefined}><PageTop eyebrow={simple?undefined:'Plan ahead'} title="Calendar" guide="calendar" action={<div className="row"><button className="secondary" onClick={()=>{setImportError('');setShowImport(true);}}>{t('Import Vaishnava calendar')}</button><NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton></div>}/>
  <section className="panel form">
   <div className="row between"><Field label="Vaishnava calendar city"><select value={loadingCity||selectedCity?.id||''} disabled={Boolean(loadingCity)} onChange={event=>loadCity(event.target.value)}>
    <option value="" disabled>Choose a city</option>{calendarCities.map(city=><option key={city.id} value={city.id}>{city.city}</option>)}
@@ -219,6 +227,15 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
   {loadingCity&&<p role="status">Loading Vaishnava dates…</p>}
   {cityError&&<ErrorMessage>{cityError}</ErrorMessage>}
  </section>
+ {simple&&<section className="v3-panel v3-observances"><div className="v3-section-head"><h2>{t('Upcoming observances')}</h2><small>{source?.city}</small></div>
+  {soon.length>0?<ul className="record-list">{soon.map((item,index)=><li key={item.date+':'+index}><div><strong>{item.title}</strong><small>
+   {[
+    item===nextFast?t('Next Ekadashi'):item.date===today?t('Today’s observances'):'',
+    dateLabel(item.date,prefs.language,{month:'short',day:'numeric'}),
+    item.time&&[formatTime(item.time,prefs.language),formatTime(item.end,prefs.language)].filter(Boolean).join('–'),
+   ].filter(Boolean).join(' · ')}
+  </small></div><button className="secondary" onClick={()=>{setDate(item.date);setMonth(item.date.slice(0,7));setFilter('All events');}}>{t('Open')}</button></li>)}</ul>:<p className="muted">{t(source?'No observances in the saved schedule for this selection.':'Choose a city to load its Vaishnava calendar.')}</p>}
+ </section>}
  <div className="calendar-layout"><section className="panel form calendar-month"><div className="row between"><h2 aria-live="polite">{dateLabel(first,prefs.language,{month:'long',year:'numeric'})}</h2><div className="row"><button className="icon-btn" aria-label="Previous month" onClick={()=>move(-1)}><ArrowLeft size={16}/></button><button className="icon-btn" aria-label="Next month" onClick={()=>move(1)}><ArrowRight size={16}/></button></div></div>
  <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'short'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
   const data=summary(docs,key,prefs);
@@ -235,7 +252,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go}) {
  {source&&<ul className="record-list">{festivals.filter(item=>item.date===date).map((item,index)=><li key={index}><div><strong>{item.title}</strong><small>{[item.category,item.time&&[item.time,item.end].filter(Boolean).join('–'),item.notes].filter(Boolean).join(' · ')}</small></div></li>)}</ul>}
  </section>}
  <Records items={visible.filter(x=>x.date===date)} empty="No personal entries for this selection" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>
- <h3>My practice</h3>{practice.recorded?<p>{practice.count} / {practice.target} Japa rounds · {practice.day.arati||'Arati unlogged'} · {practice.study} min study</p>:<p className="muted">No practice recorded for this day.</p>}
+ <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{prefs.enabledModules?.study?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
  <button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button></section></div>
  {showImport&&<Modal title="Import Vaishnava calendar" close={()=>setShowImport(false)}><form className="form" onSubmit={importCalendar}>
  <p>Export an iCalendar file for your location from <a href="https://github.com/gopaladasa/GCAL-for-Windows" target="_blank" rel="noreferrer">GCal</a>, or download a <a href="https://www.vaisnavacalendar.info/calendar-file-downloads/ics-ical-calendar-files" target="_blank" rel="noreferrer">city calendar file</a>. Enter the city and time zone used for the file.</p>

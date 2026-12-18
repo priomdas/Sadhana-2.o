@@ -1,7 +1,7 @@
 export const profiles = ['Student Devotee', 'Temple Devotee', 'Working Professional', 'Household Devotee', 'Beginner Devotee', 'Custom Profile'];
 export const themes = ['Vrindavan', 'Mayapur', 'Divine Night'];
 export const modes = ['Regular College', 'Exam Preparation', 'Exam Day', 'Exam Emergency', 'Vacation', 'Weekend', 'Festival', 'Recovery', 'Hostel', 'Custom'];
-export const attendance = ['Attended at temple','Attended at home','Attended online','Partially attended','Missed','Not scheduled','Not applicable'];
+export const attendance = ['Attended at temple','Attended at home','Attended online','Partially attended','Missed','Not scheduled','Not applicable','Attended'];
 export const activities = [
  ['wake','Wake-up time','time'], ['arati','Mangal Arati','attendance'], ['tulasi','Tulasi Arati','check'],
  ['guru','Guru Puja','check'], ['japa','Japa chanting','japa'], ['japaTime','Chanting completion time','time'], ['morning','Morning chanting','number'], ['before','Chanting before 7 AM','number'], ['afternoon','Afternoon chanting','number'], ['evening','Evening chanting','number'],
@@ -55,6 +55,12 @@ export const timeAt = (m) => String(Math.floor(m/60)).padStart(2,'0')+':'+String
 export function formatTime(t, lang='en') {
   if (!t) return '';
   if (lang==='en') return (num(t.slice(0,2))%12 || 12)+':'+t.slice(3,5)+(num(t.slice(0,2))<12?' AM':' PM');
+  if(lang==='bn'&&/^\d{2}:\d{2}$/.test(t)){
+    const hour=num(t.slice(0,2));
+    const minute=num(t.slice(3,5));
+    const period=hour<4?'রাত':hour<6?'ভোর':hour<12?'সকাল':hour<16?'দুপুর':hour<18?'বিকেল':hour<20?'সন্ধ্যা':'রাত';
+    return period+' '+new Intl.NumberFormat('bn-BD').format(hour%12||12)+':'+new Intl.NumberFormat('bn-BD',{minimumIntegerDigits:2}).format(minute);
+  }
   const time=new Date('2026-01-01T'+t+':00Z');
   return Number.isNaN(time.getTime())?t:new Intl.DateTimeFormat(locales[lang]||locales.en,{
     hour:'numeric',minute:'2-digit',timeZone:'UTC',
@@ -67,28 +73,41 @@ export function dailyChantingFields(rounds) {
   const totals={morning:0,afternoon:0,evening:0};
   let hasPeriod=false;
   let before=0;
+  let hasBefore=false;
   let latest='';
   for(const round of rounds){
     const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(round.time)?round.time:'';
     const period=String(time?chantingPeriod(time):round.period??'').toLowerCase();
     const count=num(round.count);
     if(Object.hasOwn(totals,period)){totals[period]+=count;hasPeriod=true;}
-    if(time&&time<'07:00')before+=count;
+    if(time||round.before7)hasBefore=true;
+    if(time?time<'07:00':round.before7)before+=count;
     if(time>latest)latest=time;
   }
-  return {...(hasPeriod?totals:{}),...(latest?{before,japaTime:latest}:{})};
+  return {...(hasPeriod?totals:{}),...(hasBefore?{before}:{}),...(latest?{japaTime:latest}:{})};
 }
-export function summary(docs, date, prefs) {
+export function indexPractice(docs) {
+  const byDate=records=>{
+    const index=new Map();
+    for(const record of records){
+      if(!index.has(record.date))index.set(record.date,[]);
+      index.get(record.date).push(record);
+    }
+    return index;
+  };
+  return {rounds:byDate(list(docs,'round')),sessions:byDate(list(docs,'session')),services:byDate(list(docs,'seva').filter(record=>!record.scheduled))};
+}
+export function summary(docs, date, prefs, index) {
   const day = doc(docs,'day',date);
-  const rounds = list(docs,'round').filter(value=>value.date===date).sort((a,b)=>a.at-b.at);
-  const sessions = list(docs,'session').filter(value=>value.date===date);
-  const services = list(docs,'seva').filter(value=>value.date===date&&!value.scheduled);
+  const rounds = (index?index.rounds.get(date)||[]:list(docs,'round').filter(value=>value.date===date)).toSorted((a,b)=>a.at-b.at);
+  const sessions = index?index.sessions.get(date)||[]:list(docs,'session').filter(value=>value.date===date);
+  const services = index?index.services.get(date)||[]:list(docs,'seva').filter(value=>value.date===date&&!value.scheduled);
   const count = rounds.reduce((total,r)=>total+num(r.count),0);
   const reading = num(day.reading)+sessions.filter(s=>s.kind==='reading').reduce((n,s)=>n+num(s.minutes),0);
   const study = sessions.filter(s=>s.kind==='study').reduce((n,s)=>n+num(s.minutes),0);
   const seva = num(day.seva)+services.reduce((n,s)=>n+num(s.minutes),0);
   const target = day.target || prefs.goal;
-  return { day, rounds, count, reading, study, seva, target, sessions, arati:attendance.slice(0,4).includes(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
+  return { day, rounds, count, reading, study, seva, target, sessions, arati:day.arati==='Attended'||attendance.slice(0,4).includes(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
 }
 export function streak(docs, today, prefs) {
   let date=summary(docs,today,prefs).completed?today:shift(today,-1);

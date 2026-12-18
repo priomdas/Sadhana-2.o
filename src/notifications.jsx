@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bell, Check, ChevronRight, Clock3, CalendarDays, ShieldCheck, Users } from 'lucide-react';
 import { dateLabel, dayKey, clock, formatTime, id, list } from './model.mjs';
 import { reminderRead, visibleReminders } from './reminders.mjs';
@@ -122,9 +122,12 @@ function NotificationSettings({prefs,savePrefs,notify}) {
  </div>;
 }
 
-export function Notifications({docs,update,notify,today,conflicts,resolve,sync,prefs,savePrefs,notificationSection:tab,setNotificationSection,...props}) {
+export function Notifications({docs,update,notify,today,conflicts,resolve,sync,prefs,savePrefs,notificationSection:tab,setNotificationSection,reminderDraft,setReminderDraft,...props}) {
  const t=useText();
  const [entry,setEntry]=useState(null);
+ useEffect(()=>{
+  if(reminderDraft){setEntry(reminderDraft);setReminderDraft(null);}
+ },[reminderDraft,setReminderDraft]);
  const reminders=list(docs,'reminder').sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
  const conflictKeys=Object.keys(conflicts);
  const remove=useRemove(update,notify,'reminder');
@@ -143,7 +146,7 @@ export function Notifications({docs,update,notify,today,conflicts,resolve,sync,p
    {conflictKeys.length?conflictKeys.map(key=><div className="row between" key={key}><code>{key}</code><div className="row"><button className="secondary" onClick={()=>resolve(key,'remote')}>{t('Use cloud version')}</button><button className="primary" onClick={()=>resolve(key,'local')}>{t('Keep this device')}</button></div></div>):<p>{t('No sync conflicts.')}</p>}
    <button className="secondary" onClick={sync}>{t('Retry sync')}</button>
   </section>}
-  {entry&&<RecordEditor title="Schedule a reminder" close={()=>setEntry(null)} entry={entry} fields={[titleField,{...dateField,label:'Start date'},field('time','Local time','time',{required:true}),field('repeat','Repeat',null,{options:['Once','Daily'],required:true}),field('category','Category',null,{options:['Morning routine','Arati','Japa','Reading','Hearing','Seva','Class','Assignment','Exam','Study','Sleep','Festival','Mentor','Weekly report','Achievement','Other'],required:true}),notesField]} save={values=>{
+  {entry&&<RecordEditor title="Schedule a reminder" close={()=>setEntry(null)} entry={entry} fields={[titleField,{...dateField,label:'Start date'},field('time','Local time','time',{required:true}),field('repeat','Repeat',null,{options:['Once','Daily'],required:true}),field('category','Category',null,{options:['Morning routine','Arati','Japa','Reading','Hearing','Seva','Class','Assignment','Exam','Study','Sleep','Wake-up','Festival','Mentor','Weekly report','Achievement','Other'],required:true}),notesField]} save={values=>{
    const changed=values.date!==entry.date||values.time!==entry.time||values.repeat!==entry.repeat;
    const state=changed?{read:false,readOn:null,sent:null,sentOn:null,snooze:null,snoozeOn:null}:{};
    update({['reminder:'+(entry.id||id())]:{...values,...state}});setEntry(null);notify(t('Reminder saved.'));

@@ -26,7 +26,8 @@ export function Planner({docs,prefs,date,setDate,go,update,notify}) {
  const [entry,setEntry]=useState(null);
  const [drag,setDrag]=useState('');
  const [plan,setPlan]=useState(null);
- const events=scheduledEvents(docs,date);
+ const plannedEvents=day=>scheduledEvents(docs,day,prefs.enabledModules?.study!==false);
+ const events=plannedEvents(date);
  const remove=useRemove(update,notify,'event');
  const plans=list(docs,'japa-plan').filter(row=>row.date===date);
  const removePlan=useRemove(update,notify,'japa-plan');
@@ -36,7 +37,7 @@ export function Planner({docs,prefs,date,setDate,go,update,notify}) {
  const windows=availableWindows(events,start,end,30);
  function save(values) {
   const next={...values,id:entry.id,recurring:values.repeat==='Daily'};
-  const visible=scheduledEvents(docs,next.date);
+  const visible=plannedEvents(next.date);
   const conflict=eventsConflict(visible,next);
   if(conflict)throw new Error('This time overlaps with '+conflict.title+'. Choose another time.');
   if(minutesAt(next.time)+num(next.duration)>1440)throw new Error('This block ends after midnight. Split it across two dates.');
@@ -46,7 +47,7 @@ export function Planner({docs,prefs,date,setDate,go,update,notify}) {
   const value=docs['event:'+drag];
   setDrag('');
   if(!value||value.recurring)return;
-  const conflict=eventsConflict(scheduledEvents(docs,day),{...value,id:drag});
+  const conflict=eventsConflict(plannedEvents(day),{...value,id:drag});
   if(conflict){notify('This block overlaps with '+conflict.title+'.');return;}
   update({['event:'+drag]:{...value,date:day}});notify('Routine rescheduled.');
  }
@@ -55,10 +56,10 @@ export function Planner({docs,prefs,date,setDate,go,update,notify}) {
  <SectionNote guide={plannerGuides[tab]}/>
  {tab==='Agenda'&&<div className="split"><section className="panel form"><h2>Daily agenda</h2><ul className="record-list">{events.map(e=><li key={e.id}><div><strong>{e.title}</strong><small>{formatTime(e.time)} · {e.duration} min · {e.category}{e.id.startsWith('routine-')?' · Starter routine':''}</small></div><div className="row">{!e.id.startsWith('routine-')&&!e.class&&<><button className="secondary" onClick={()=>setEntry({...e,date,repeat:e.recurring?'Daily':'Once'})}>Edit</button><button className="secondary" onClick={()=>remove(e)}>Remove</button></>}</div></li>)}</ul>{!events.length&&<Empty title="Nothing scheduled for this day"/>}</section>
  <section className="panel form"><h2>Available time</h2><p className="muted">Open windows between your preferred wake-up time and bedtime.</p>{windows.length?windows.slice(0,6).map(w=><div className="row between" key={w.start}><span>{formatTime(timeAt(w.start))} – {formatTime(timeAt(w.end))}</span><button className="secondary" onClick={()=>setEntry({date,category:'Devotion',time:timeAt(w.start),duration:30,repeat:'Once'})}>Use this time</button></div>):<p>No 30-minute windows available.</p>}</section></div>}
- {tab==='Week'&&<div className="split">{Array.from({length:7},(_,i)=>shift(date,i)).map(key=><section className="panel form" key={key} onDragOver={e=>e.preventDefault()} onDrop={()=>drop(key)}><div className="row between"><h2>{dateLabel(key,prefs.language,{weekday:'short',month:'short',day:'numeric'})}</h2><button className="icon-btn" aria-label={'Add block for '+key} onClick={()=>setEntry({date:key,duration:30,repeat:'Once'})}><Plus size={16}/></button></div><ul className="record-list">{scheduledEvents(docs,key).map(e=><li draggable={!e.recurring&&!e.class} onDragStart={()=>setDrag(e.id)} key={e.id}><div><strong>{e.title}</strong><small>{formatTime(e.time)} · {e.duration} min</small></div>{!e.recurring&&!e.class&&<button className="secondary" onClick={()=>setEntry({...e,date:key,repeat:'Once'})}>Edit</button>}</li>)}</ul></section>)}</div>}
+ {tab==='Week'&&<div className="split">{Array.from({length:7},(_,i)=>shift(date,i)).map(key=><section className="panel form" key={key} onDragOver={e=>e.preventDefault()} onDrop={()=>drop(key)}><div className="row between"><h2>{dateLabel(key,prefs.language,{weekday:'short',month:'short',day:'numeric'})}</h2><button className="icon-btn" aria-label={'Add block for '+key} onClick={()=>setEntry({date:key,duration:30,repeat:'Once'})}><Plus size={16}/></button></div><ul className="record-list">{plannedEvents(key).map(e=><li draggable={!e.recurring&&!e.class} onDragStart={()=>setDrag(e.id)} key={e.id}><div><strong>{e.title}</strong><small>{formatTime(e.time)} · {e.duration} min</small></div>{!e.recurring&&!e.class&&<button className="secondary" onClick={()=>setEntry({...e,date:key,repeat:'Once'})}>Edit</button>}</li>)}</ul></section>)}</div>}
  {tab==='Japa plan'&&<section className="panel form"><div className="row between"><div><h2>Distribute your rounds</h2><p className="muted">{scheduled} planned of {prefs.goal} committed rounds. {Math.max(0,prefs.goal-scheduled)} still to plan.</p></div><NewButton onClick={()=>setPlan({date,rounds:Math.max(1,prefs.goal-scheduled),time:windows[0]?timeAt(windows[0].start):prefs.wake})}>Plan a session</NewButton></div><Records items={plans} edit={setPlan} remove={removePlan} render={p=><div><strong>{p.title}</strong><small>{formatTime(p.time)} · {p.rounds} rounds · about {p.rounds*7} min</small></div>}/><button className="secondary" onClick={()=>go('japa')}>Open Japa Tracker <ArrowRight size={15}/></button></section>}</div>
  {entry&&<RecordEditor title={entry.id?'Edit time block':'Add time block'} entry={entry} close={()=>setEntry(null)} fields={[titleField,dateField,timeField,durationField,field('category','Category',null,{options:categories,required:true}),field('repeat','Repeat',null,{options:['Once','Daily'],required:true}),notesField]} save={save}/>}
- {plan&&<RecordEditor title="Plan Japa session" entry={plan} close={()=>setPlan(null)} fields={[titleField,dateField,timeField,field('rounds','Target rounds','number',{required:true,min:1,max:108})]} save={v=>{const conflict=eventsConflict(scheduledEvents(docs,v.date),{...v,duration:v.rounds*7});if(conflict)throw new Error('This estimated session overlaps with '+conflict.title+'.');update({['japa-plan:'+(plan.id||id())]:v});setPlan(null);notify('Japa session planned.');}}/>}</div>;
+ {plan&&<RecordEditor title="Plan Japa session" entry={plan} close={()=>setPlan(null)} fields={[titleField,dateField,timeField,field('rounds','Target rounds','number',{required:true,min:1,max:108})]} save={v=>{const conflict=eventsConflict(plannedEvents(v.date),{...v,duration:v.rounds*7});if(conflict)throw new Error('This estimated session overlaps with '+conflict.title+'.');update({['japa-plan:'+(plan.id||id())]:v});setPlan(null);notify('Japa session planned.');}}/>}</div>;
 }
 
 const academic=[

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
 import { attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
 import { translate } from './localization.mjs';
@@ -9,31 +10,40 @@ import { detailsFor, widgetLabels } from './personalization.mjs';
 import { quietHours, visibleReminders } from './reminders.mjs';
 import Onboarding from './onboarding';
 import useWorkspace from './use-workspace';
-import Dashboard from './dashboard';
 import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources, QuickPractice } from './practice';
 import { Analytics, Journey, Achievements, Calendar } from './reports';
-import { Planner, Study } from './student';
 import { Preferences, Connected } from './settings';
 import { NotificationPopup, Notifications } from './notifications';
 import { canAccessAdministration, connectedApi } from './connected';
 import { AccountEntry, PasswordReset } from './account';
 import Profile from './profile';
+import EssentialDay from './essential';
+import BasicAnalysis from './basic-analysis';
+import { experienceFor, moduleForRoute } from './experience.mjs';
+import { ModuleDisabled } from './experience-account';
+import { historicalGoal } from './essential-model.mjs';
+
+const Dashboard=dynamic(()=>import('./dashboard'),{loading:Loading});
+const Planner=dynamic(()=>import('./student').then(module=>module.Planner),{loading:Loading});
+const Study=dynamic(()=>import('./student').then(module=>module.Study),{loading:Loading});
+const ExperienceAccount=dynamic(()=>import('./experience-account'),{loading:Loading});
+const SimpleSetup=dynamic(()=>import('./simple-setup'),{loading:Loading});
 
 const groups=[
  ['Practice',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['planner','Routine Planner',CalendarDays]]],
- ['Journey',[['journey','My Journey',Compass],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journal','Journal',NotebookPen],['achievements','Achievements',Trophy]]],
+ ['Journey',[['journey','My Journey',Compass],['analysis','Analysis',ChartNoAxesColumnIncreasing],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journal','Journal',NotebookPen],['achievements','Achievements',Trophy]]],
  ['Explore',[['calendar','Calendar',CalendarDays],['resources','Resources',BookOpen],['seva','Seva',HandHeart],['community','Community',Users],['mentor','Mentor Connect',Heart]]],
  ['Student',[['study','Study Hub',GraduationCap],['focus','Focus Mode',Timer],['wellbeing','Wellbeing',Heart]]],
 ];
-const all=[...groups.flatMap(group=>group[1]),['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
+const all=[...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analysis','Analysis',ChartNoAxesColumnIncreasing],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
 const mobileGroups=[
- ['Daily Practice',['japa','library','seva','planner','focus']],
- ['Progress',['analytics','journal','achievements','journey']],
+ ['Daily Practice',['sadhana','japa','library','seva','planner','focus']],
+ ['Progress',['analysis','analytics','journal','achievements','journey']],
  ['Explore',['resources','calendar','community','mentor']],
- ['Personal',['study','wellbeing','account','settings','notifications','privacy','admin']],
+ ['Personal',['me','study','wellbeing','account','settings','notifications','privacy','admin']],
 ];
 const byKey=Object.fromEntries(all.map(([key,label,Icon])=>[key,{label,Icon}]));
-const views={daily:Daily,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
+const views={daily:Daily,sadhana:EssentialDay,analysis:BasicAnalysis,me:ExperienceAccount,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
 const special=['reset','onboarding'];
 const widgetKeys=Object.keys(widgetLabels);
 
@@ -44,8 +54,11 @@ export default function Workspace() {
 }
 
 function SignedInWorkspace({storage}) {
- const {docs,update,account,status,ready}=storage;
+ const {docs,update:writeDocs,account,status}=storage;
+ const ready=storage.ready&&storage.hydrated;
  const basePrefs={...defaultPrefs,...docs['prefs:main']};
+ const experience=experienceFor(docs);
+ const simple=experience.mode==='simple';
  const [page,setPage]=useState(()=>{
    const hash=location.hash.slice(1);
    return !special.includes(hash)&&Object.hasOwn(byKey,hash)?hash:'home';
@@ -62,6 +75,8 @@ function SignedInWorkspace({storage}) {
  const [quickActivity,setQuickActivity]=useState('');
  const [studySection,setStudySection]=useState('Overview');
  const [notificationSection,setNotificationSection]=useState('Inbox');
+ const [reminderDraft,setReminderDraft]=useState(null);
+ const [accountSection,setAccountSection]=useState('');
  const [widgetDraft,setWidgetDraft]=useState([]);
  const [drag,setDrag]=useState(null);
  const toastTimeout=useRef(null);
@@ -71,16 +86,27 @@ function SignedInWorkspace({storage}) {
  const activeMode=Object.entries(docs)
    .filter(([key,value])=>key.startsWith('mode:')&&value.start<=today&&(!value.end||value.end>=today))
    .map(([,value])=>value).sort((a,b)=>b.createdAt-a.createdAt)[0];
- const prefs=activeMode?{...basePrefs,mode:activeMode.mode,reading:activeMode.reading,study:activeMode.study}:basePrefs;
+ const prefs={...basePrefs,...(activeMode?{mode:activeMode.mode,reading:activeMode.reading,study:activeMode.study}:{}),enabledModules:experience.modules};
  const date=chosenDate||today;
- const student=prefs.profile==='Student Devotee';
- const notify=(text,undo)=>{clearTimeout(toastTimeout.current);setToast({text,undo});toastTimeout.current=setTimeout(()=>setToast(null),4800);};
- const savePrefs=(values,changes={})=>update({...changes,'prefs:main':{...basePrefs,...values}});
+ const student=experience.modules.study;
+ const notify=(label,undo)=>{clearTimeout(toastTimeout.current);setToast({text:translate(prefs.language,label),undo});toastTimeout.current=setTimeout(()=>setToast(null),4800);};
+ function update(changes) {
+   if(!ready)return;
+   const initialize=!docs['prefs:main']&&!experience.existing;
+   writeDocs(initialize?{'prefs:main':{...basePrefs,interfaceMode:'simple',modules:experience.modules},...changes}:changes);
+ }
+ function savePrefs(values,changes={}) {
+   const initial={interfaceMode:experience.mode,modules:experience.modules};
+   const goalChange=values.goal&&Number(values.goal)!==Number(basePrefs.goal);
+   update({...changes,...(goalChange?{['goal-target:'+today]:{goal:Number(values.goal)}}:{}),
+    'prefs:main':{...basePrefs,...initial,...values}});
+ }
  function handleHash() {
    const hash=window.location.hash.slice(1);
    if(special.includes(hash)) {setModal(hash);return;}
    setModal('');
    if(hash==='notifications')setNotificationSection('Inbox');
+   if(hash==='me')setAccountSection('');
    setPage(Object.hasOwn(byKey,hash)?hash:'home');
    if(hash==='study' && window.location.search.includes('student'))setModal('onboarding');
  }
@@ -88,9 +114,13 @@ function SignedInWorkspace({storage}) {
    if (special.includes(key)) {setModal(key);return;}
    if (!Object.hasOwn(byKey,key)) return;
    if(key==='study')setStudySection(options.section||'Overview');
-   if(key==='notifications')setNotificationSection(options.section||'Inbox');
+   if(key==='notifications'){
+     setNotificationSection(options.section||'Inbox');
+     setReminderDraft(options.reminder||null);
+   }
+   if(key==='me')setAccountSection(options.section||'');
    if(options.date)setDate(options.date);
-   else if (key!=='daily') setDate('');
+   else if (!['daily','sadhana'].includes(key)) setDate('');
    setModal('');setPage(key);
    if (location.hash!=='#'+key) history.pushState(null,'','#'+key);
    window.scrollTo(0,0);
@@ -114,13 +144,13 @@ function SignedInWorkspace({storage}) {
  useLayoutEffect(()=>{
    const root=document.documentElement;
    const media=window.matchMedia('(prefers-color-scheme: dark)');
-   const change=()=>{root.dataset.theme=prefs.theme.toLowerCase().replaceAll(' ','-');root.dataset.dark=String(prefs.appearance==='dark'||(prefs.appearance==='system'&&media.matches));root.dataset.motion=String(prefs.motion);root.lang=prefs.language;};
+   const change=()=>{root.dataset.theme=prefs.theme.toLowerCase().replaceAll(' ','-');root.dataset.dark=String(prefs.appearance==='dark'||(prefs.appearance==='system'&&media.matches));root.dataset.motion=String(prefs.motion);root.dataset.reading=prefs.largeText?'large':'normal';root.lang=prefs.language;};
    change();media.addEventListener('change',change);
    return ()=>media.removeEventListener('change',change);
- },[prefs.theme,prefs.appearance,prefs.motion,prefs.language]);
+ },[prefs.theme,prefs.appearance,prefs.motion,prefs.language,prefs.largeText]);
  function open(options) {
    if(options.modal==='account'){go('account');return;}
-   if(options.focus) setFocus(options.focus);
+   if(options.focus) setFocus(options.focus==='study'&&!student?'japa':options.focus);
    if(options.modal==='arati'||options.modal==='quick-practice'){
      const target=options.date||today;
      setActivityDate(target);
@@ -140,22 +170,25 @@ function SignedInWorkspace({storage}) {
  }
  function saveDay(targetDate,values) {
    const original=doc(docs,'day',targetDate);
-   update({['day:'+targetDate]:{target:prefs.goal,...original,...values}});
+   const target=historicalGoal(docs,prefs,targetDate,today);
+   update({['day:'+targetDate]:{...(target?{target}:{}),...original,...values}});
  }
- function addRound(count=1,targetDate=today,duration=0,mala) {
+ function addRound(count=1,targetDate=today,duration=0,mala,timing) {
    if (!ready || !Number.isInteger(count) || count<1 || count>108) return;
    const at=Date.now();
-   const recordTime=clock(at,zone);
+   const recordTime=timing?timing.time:clock(at,zone);
    const key=mala?.roundKey||'round:'+id();
    if(mala&&docs[key]){
      update({[mala.key]:mala.value});
      return key;
    }
    const data=summary(docs,targetDate,prefs);
-   const reached=data.count<data.target && data.count+count>=data.target;
+   const target=historicalGoal(docs,prefs,targetDate,today);
+   const reached=target&&data.count<target&&data.count+count>=target;
    const dayKeyName='day:'+targetDate;
    const awardKey='award:japa-'+targetDate;
-   const changes={[key]:{date:targetDate,count,at,time:recordTime,period:chantingPeriod(recordTime),duration},[dayKeyName]:{target:prefs.goal,...data.day}};
+   const when=recordTime?{time:recordTime,period:chantingPeriod(recordTime)}:timing;
+   const changes={[key]:{date:targetDate,count,at,duration,...when},[dayKeyName]:{...(target?{target}:{}),...data.day}};
    if(mala) changes[mala.key]=mala.value;
    if(reached) changes[awardKey]={name:'Japa Milestone',date:targetDate};
    update(changes);
@@ -167,7 +200,7 @@ function SignedInWorkspace({storage}) {
        oscillator.start();oscillator.stop(audio.currentTime+.35);oscillator.onended=()=>audio.close();
      } catch {}
    }
-   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':count+' rounds added.',mala?undefined:()=>{update({[key]:null});setToast(null);});
+   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':translate(prefs.language,'{count} rounds added.',{count:new Intl.NumberFormat(prefs.language).format(count)}),mala?undefined:()=>{update({[key]:null});setToast(null);});
    return key;
  }
  const messages=Object.keys(storage.conflicts).length;
@@ -262,26 +295,30 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
- const View=views[page]||Dashboard;
+ const props={...storage,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
+ const moduleHidden=Object.hasOwn(moduleForRoute,page)&&!experience.modules[page];
+ const View=moduleHidden?ModuleDisabled:simple&&['home','daily'].includes(page)?EssentialDay:views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
  const customized=prefs.profile!=='Beginner Devotee';
  const navOrder=key=>key==='home'?-1:priorities.includes(key)?priorities.indexOf(key):priorities.length;
- const mobile=student?['home','daily','study','journey']:['home','daily','journey','resources'];
+ const simpleKeys=['home','analysis',...(student?['study']:[]),'calendar','me'];
+ const mobile=simple?simpleKeys:student?['home','daily','study','journey']:['home','daily','journey','resources'];
  const immersive=page==='focus'&&Boolean(docs['timer:active']);
  const sidebarToggleLabel=translate(prefs.language,collapsed?'Expand navigation':'Collapse navigation');
- const mobileActive=mobile.includes(page)?page:({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey'})[page]||'more';
+ const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey',sadhana:'daily',analysis:'journey'})[page]||'more';
+ const navTitle=key=>translate(prefs.language,({home:simple?'Sadhana':'Home',daily:'Sadhana',study:'Study',journey:'Journey'})[key]||byKey[key].label);
+ const available=key=>(key!=='admin'||canAdmin)&&(!Object.hasOwn(moduleForRoute,key)||experience.modules[key]);
  const pick=(key)=>event=>{
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    event.preventDefault();go(key);
    if(event.detail===0)requestAnimationFrame(()=>document.getElementById('main-content')?.focus({preventScroll:true}));
  };
- return <Language.Provider value={prefs.language}><SectionGuidesVisible.Provider value={prefs.showSectionGuides}><div className={'app-shell'+(collapsed?' compact':'')} data-immersive={immersive}>
+ return <Language.Provider value={prefs.language}><SectionGuidesVisible.Provider value={prefs.showSectionGuides}><div className={'app-shell'+(collapsed?' compact':'')} data-immersive={immersive} data-experience={experience.mode}>
    <a href="#main-content" className="skip" onClick={event=>{event.preventDefault();document.getElementById('main-content').focus();}}>Skip to content</a>
    <aside className="sidebar" aria-label="Desktop navigation">
     <div className="brand"><a className="wordmark" href="#home" onClick={pick('home')} aria-label={collapsed?'Sadhana home':undefined}><span className="brand-mark"><Lotus size={31}/></span><span className="wordmark-text">Sadhana<small>DAILY SPIRITUAL JOURNEY</small></span></a><button type="button" className="collapse" aria-controls="main-navigation" aria-expanded={!collapsed} aria-label={sidebarToggleLabel} title={sidebarToggleLabel} onClick={()=>setCollapsed(value=>!value)}>{collapsed?<PanelLeftOpen size={16} aria-hidden="true"/>:<PanelLeftClose size={16} aria-hidden="true"/>}</button></div>
-    <nav id="main-navigation" aria-label="Main menu">{groups.filter(([label])=>student||label!=='Student').map(([label,entries])=><div className="nav-group" key={label}><h2>{tr(prefs.language,label)}</h2>{(customized?[...entries].sort((a,b)=>navOrder(a[0])-navOrder(b[0])):entries).map(([key,title,Icon])=><a key={key} className={'nav-item'+(page===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined} aria-label={tr(prefs.language,title)} title={tr(prefs.language,title)}><Icon size={17}/><span>{tr(prefs.language,title)}</span></a>)}</div>)}</nav>
-    <div className="sidebar-foot">{canAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}<a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a><Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
+    <nav id="main-navigation" aria-label="Main menu">{simple?<div className="nav-group v3-primary-nav">{simpleKeys.map(key=>{const Icon=byKey[key].Icon;return <a key={key} className={'nav-item'+(mobileActive===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={mobileActive===key?'page':undefined} title={navTitle(key)}><Icon size={18} aria-hidden="true"/><span>{navTitle(key)}</span></a>;})}</div>:groups.map(([label,entries])=><div className="nav-group" key={label}><h2>{tr(prefs.language,label==='Student'&&!student?'Tools':label)}</h2>{(customized?[...entries].sort((a,b)=>navOrder(a[0])-navOrder(b[0])):entries).filter(([key])=>available(key)).map(([key,title,Icon])=><a key={key} className={'nav-item'+(page===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined} aria-label={tr(prefs.language,title)} title={tr(prefs.language,title)}><Icon size={17}/><span>{tr(prefs.language,title)}</span></a>)}</div>)}</nav>
+    <div className="sidebar-foot">{canAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}{!simple&&<><a href="#me" onClick={pick('me')} className={'nav-item'+(page==='me'?' active':'')} title={navTitle('me')}><UserRound size={17}/><span>{navTitle('me')}</span></a><a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a></>}<Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
    </aside>
    <div className="app-body"><header className="topbar">
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
@@ -289,24 +326,25 @@ function SignedInWorkspace({storage}) {
     <div className="toolbar"><span className="sync-chip" role="status">{status}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
       <button ref={notificationButton} className="icon-btn notify-btn" aria-label={translate(prefs.language,'Notifications')} aria-haspopup="dialog" aria-expanded={modal==='notifications'} aria-describedby={unread>0?'notification-count':undefined} onClick={()=>{setModal('notifications');void refreshInbox();}}><Bell size={17} aria-hidden="true"/>{unread>0&&<i className="notification-counter" aria-hidden="true">{unread>99?'99+':unread}</i>}</button>
       {unread>0&&<span id="notification-count" hidden>{translate(prefs.language,'{count} unread',{count:unread})}</span>}
-      <button className="avatar" aria-label="Open profile" onClick={()=>go('account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
+      <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}><View {...props}/></div>:<Loading/>}
+    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}><View {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
    </main>
    </div>
-   <nav className="mobile-nav" aria-label="Mobile navigation">{mobile.map(key=>{const {label,Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={page===key?'page':undefined}><Icon/>{translate(prefs.language,({daily:'Sadhana',study:'Study',journey:'Journey'})[key]||label)}</a>;})}<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button></nav>
+   <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}{!simple&&<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button>}</nav>
    {modal==='notifications'&&<NotificationPopup {...props} close={()=>{setModal('');requestAnimationFrame(()=>notificationButton.current?.focus({preventScroll:true}));}}/>}
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>
     <nav className="more-navigation" aria-label="All workspace pages">
-     {mobileGroups.map(([label,entries])=><section key={label}><h3>{translate(prefs.language,label)}</h3><div>{entries.filter(key=>key!=='admin'||canAdmin).map(key=>{const {label:title,Icon}=byKey[key];return <a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{translate(prefs.language,title)}</a>;})}</div></section>)}
+     {mobileGroups.map(([label,entries])=><section key={label}><h3>{translate(prefs.language,label)}</h3><div>{entries.filter(available).map(key=>{const {label:title,Icon}=byKey[key];return <a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{translate(prefs.language,title)}</a>;})}</div></section>)}
      <Link href="/welcome" className="text-link">About Sadhana</Link>
     </nav>
    </Modal>}
    {modal==='arati'&&<Modal className="mobile-sheet" title="Mangal Arati" description={dateLabel(activityDate,prefs.language)} close={close}><form className="form" onSubmit={event=>{event.preventDefault();saveDay(activityDate,{arati});close();notify('Arati attendance saved.');}}><div className="quick-presets"><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Attended at home'});close();notify('Arati attendance saved.');}}>At home</button><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Attended at temple'});close();notify('Arati attendance saved.');}}>At temple</button><button className="secondary" type="button" onClick={()=>{saveDay(activityDate,{arati:'Missed'});close();notify('Arati attendance saved.');}}>Missed</button></div><Field label="Attendance"><select required value={arati} onChange={event=>setArati(event.target.value)}><option value="">Choose attendance</option>{attendance.map(item=><option key={item}>{item}</option>)}</select></Field><footer><button className="secondary" type="button" onClick={close}>Cancel</button><button className="primary">Save attendance</button></footer></form></Modal>}
    {modal==='quick-practice'&&<QuickPractice {...props} activity={quickActivity} date={activityDate}/>}
    {modal==='widgets'&&<Modal title="Customize dashboard" description="Show, hide, or reorder your widgets." close={close}><div className="form">{[...widgetDraft,...widgetKeys.filter(key=>!widgetDraft.includes(key))].map(key=><div className="row between" key={key} draggable onDragStart={()=>setDrag(key)} onDragOver={event=>event.preventDefault()} onDrop={()=>{const next=widgetDraft.filter(item=>item!==drag);const index=next.indexOf(key);if(drag&&drag!==key&&index>=0){next.splice(index,0,drag);setWidgetDraft(next);}}}><label><input type="checkbox" checked={widgetDraft.includes(key)} onChange={e=>setWidgetDraft(e.target.checked?[...widgetDraft,key]:widgetDraft.filter(item=>item!==key))}/> {widgetLabels[key]}</label>{widgetDraft.indexOf(key)>0&&<button type="button" className="secondary" onClick={()=>{const next=[...widgetDraft];const i=next.indexOf(key);[next[i-1],next[i]]=[next[i],next[i-1]];setWidgetDraft(next);}}>Move up</button>}</div>)}<div className="row between"><button className="secondary" onClick={()=>setWidgetDraft(widgetKeys)}>Restore all</button><button className="primary" onClick={()=>{savePrefs({widgets:widgetDraft});close();notify('Dashboard updated.');}}>Save layout</button></div></div></Modal>}
-   {modal==='onboarding'&&ready&&<Onboarding {...props} prefs={{...basePrefs,name}}/>}
+   {modal==='onboarding'&&ready&&(simple&&!basePrefs.onboarded?<SimpleSetup {...props} prefs={{...basePrefs,name}} openAdvancedSetup={()=>setModal('detailed-setup')}/>:<Onboarding {...props} prefs={{...basePrefs,name}}/>)}
+   {modal==='detailed-setup'&&ready&&<Onboarding {...props} prefs={{...basePrefs,name}}/>}
    {modal==='reset'&&<PasswordReset {...props}/>}
    {toast&&<div className="toast" role="status"><Check size={17}/>{toast.text}{toast.undo&&<button onClick={toast.undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>setToast(null)}><X size={14}/></button></div>}
  </div></SectionGuidesVisible.Provider></Language.Provider>;

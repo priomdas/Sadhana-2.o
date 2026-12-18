@@ -100,12 +100,12 @@ export function starterBlocks(profile, prefs, selected) {
   return blocks.sort((a, b) => a.time.localeCompare(b.time));
 }
 
-export function scheduledEvents(docs, date) {
+export function scheduledEvents(docs, date, includeStudy=true) {
   const prefs = docs['prefs:main'];
   const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
   const fixed = [
     ...list(docs, 'event').filter(event => event.recurring || event.date === date),
-    ...list(docs, 'timetable').filter(event => Number(event.weekday) === weekday)
+    ...(includeStudy?list(docs,'timetable'):[]).filter(event => Number(event.weekday) === weekday)
       .map(event => ({ ...event, category: 'Study', class: true })),
   ];
   const template = list(docs, 'routine-template').filter(record => record.date <= date && Array.isArray(record.blocks))

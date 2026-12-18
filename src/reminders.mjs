@@ -1,6 +1,7 @@
 import { clock, list } from './model.mjs';
 
-const examCategories = new Set(['Japa', 'Class', 'Exam', 'Study', 'Assignment', 'Sleep']);
+const examCategories = new Set(['Japa', 'Class', 'Exam', 'Study', 'Assignment', 'Sleep', 'Wake-up']);
+const moduleCategories={Class:'study',Exam:'study',Study:'study',Assignment:'study',Achievement:'achievements',Journal:'journal',Community:'community',Planner:'planner',Wellbeing:'wellbeing'};
 
 export function reminderState(reminder, date, time, now) {
   const daily = reminder.repeat === 'Daily';
@@ -15,7 +16,8 @@ export function reminderState(reminder, date, time, now) {
 
 export function visibleReminders(docs, date, now, prefs) {
   const time = clock(now, prefs.zone);
-  return list(docs, 'reminder').filter(reminder => prefs.mode !== 'Exam Emergency' || examCategories.has(reminder.category))
+  return list(docs, 'reminder').filter(reminder => prefs.enabledModules?.[moduleCategories[reminder.category]]!==false)
+    .filter(reminder => prefs.mode !== 'Exam Emergency' || examCategories.has(reminder.category))
     .map(reminder => ({ reminder, ...reminderState(reminder, date, time, now) }))
     .filter(item => item.due && !item.snoozed);
 }

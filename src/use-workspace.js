@@ -12,6 +12,7 @@ export default function useWorkspace() {
  const [data,setData]=useState(empty);
  const [account,setAccount]=useState(null);
  const [ready,setReady]=useState(false);
+ const [hydrated,setHydrated]=useState(false);
  const [status,setStatus]=useState('Opening workspace');
  const current=useRef(empty);
  const workspace=useRef(null);
@@ -41,6 +42,7 @@ export default function useWorkspace() {
    accountRef.current=next;
    setAccount(next);
    setReady(false);
+   setHydrated(false);
    set(empty,{save:false});
    try { localStorage.removeItem('sadhana.account'); } catch {}
  },[set]);
@@ -50,6 +52,7 @@ export default function useWorkspace() {
    try {
      const saved=(await readWorkspace(key))||empty;
      const recovery=readJournal(key);
+     setHydrated(Boolean(saved.hydrated||Object.keys(saved.docs).length||Object.keys(recovery).length));
      if (Object.keys(recovery).length) {
        const docs={...saved.docs};
        const pending={...saved.pending};
@@ -75,6 +78,7 @@ export default function useWorkspace() {
      if (!next.user) { endSession(next);return next; }
      if (workspace.current!==next.user.id) {
        setReady(false);
+       setHydrated(false);
        await open(next.user.id);
      }
      accountRef.current=next;
@@ -147,7 +151,8 @@ export default function useWorkspace() {
        if (entry.value?.deleted) delete docs[entry.key]; else docs[entry.key]=entry.value;
        revisions[entry.key]=entry.revision;changed=true;
      }
-     if (changed) set({...latest,docs,revisions});
+     if (changed||!latest.hydrated) set({...latest,docs,revisions,hydrated:true});
+     setHydrated(true);
      setStatus(Object.keys(current.current.conflicts).length?'Review sync conflicts':Object.keys(current.current.pending).length?'Pending sync':'Synced');
    } catch { if(workspace.current===user.id)setStatus('Sync will retry'); }
    finally { busy.current=false; }
@@ -166,5 +171,5 @@ export default function useWorkspace() {
    const wait=setTimeout(sync,550);
    return ()=>clearTimeout(wait);
  },[data.pending,account?.user,ready,sync]);
- return {docs:data.docs,account,ready,status,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending:Object.keys(data.pending).length};
+ return {docs:data.docs,account,ready,hydrated,status,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending:Object.keys(data.pending).length};
 }

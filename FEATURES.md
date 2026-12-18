@@ -1,5 +1,17 @@
 # Feature checklist
 
+## SADHANA 3.0 review branch
+
+| Area | Implemented in the review branch | Verification boundary |
+| --- | --- | --- |
+| Experience | Simple Home, Advanced dashboard, independent lifestyle and module preferences, all four Study combinations, account controls and guided setup | Hosted cross-device sync requires a staging account. |
+| Essential practice | One-tap attendance, date-aware Japa with exact or grouped times, multiple hearing, reading, and Seva sessions, private reflection, and configurable devotional activities | Physical-device input and screen-reader sessions remain pending. |
+| Sleep | Shared wake-date rest records, legacy compatibility, independently recorded sleep and estimated rest, time-zone and DST handling, and optional daily reminders | One linked rest interval per wake date. Browser alerts use the existing open-app delivery mechanism. |
+| Basic Analysis | Periods, recorded-day and goal denominators, time bands, attendance, duration summaries, sleep metrics, weekly display, history, print and CSV | Historical dates with unknown goals stay outside target totals. Sleep target counts use current target clocks. |
+| Connected features | Existing calendar sources, account access, mentor reports and role rules. Migration 008 adds generic attendance to the existing report allowlists. | Apply migration 008 to staging and verify with authorized accounts before rollout. |
+
+See the [review report](qa/sadhana-3-simplified/REPORT.md) for test results and screenshots.
+
 Coverage is mapped to the numbered sections in the supplied brief. The workspace requires a verified account. Both migrations are installed on the Sadhana Supabase project. Individual hosted sign-in and sync flows still need end-to-end verification.
 
 ## Foundation continuation

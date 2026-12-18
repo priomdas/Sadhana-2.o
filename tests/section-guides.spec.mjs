@@ -37,6 +37,7 @@ test('the guide follows the active planner, focus, and study sections', async ({
  await expect(note).toContainText('Choose a book');
 
  await page.goto('/#study');
+ await page.getByRole('button',{name:'Turn on Study Management'}).click();
  await expect(note).toContainText('Start by adding a subject.');
  await page.getByRole('button', { name: 'Class timetable', exact: true }).click();
  await expect(note).toContainText('import a timetable image or PDF');

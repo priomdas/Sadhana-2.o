@@ -80,11 +80,11 @@ for(const [size,width,height] of [['desktop',1440,960],['mobile',390,844]]) {
   await expect(dialog).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
   expect(await dialog.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(width);
-  await page.screenshot({path:'qa/setup-'+size+'.png',animations:'disabled'});
+  await page.screenshot({path:(process.env.SADHANA_SCREENSHOT_DIR||'qa')+'/setup-'+size+'.png',animations:'disabled'});
   await dialog.getByRole('radio',{name:/Temple Devotee/}).check();
   await dialog.getByRole('button',{name:'Continue'}).click();
   await dialog.getByRole('button',{name:'Continue'}).click();
   await expect(dialog.getByRole('heading',{name:'Build your routine'})).toBeVisible();
-  await page.screenshot({path:'qa/setup-routine-'+size+'.png',animations:'disabled'});
+  await page.screenshot({path:(process.env.SADHANA_SCREENSHOT_DIR||'qa')+'/setup-routine-'+size+'.png',animations:'disabled'});
  });
 }

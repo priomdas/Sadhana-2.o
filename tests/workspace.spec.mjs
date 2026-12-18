@@ -127,10 +127,13 @@ test('journal saves drafts and searches committed entries',async({page})=>{
  await page.getByLabel('Search journal').fill('unmatched');
  await expect(page.getByText('Morning practice')).toHaveCount(0);
 });
-test('student profile exposes study navigation and stores an assignment',async({page})=>{
+test('an independent study module exposes navigation and stores an assignment',async({page})=>{
  await open(page,'account');
  await page.getByLabel('Lifestyle profile').selectOption('Student Devotee');
  await page.getByRole('button',{name:'Save profile'}).click();
+ await expect(page.getByRole('link',{name:'Study Hub',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'App experience',exact:true}).click();
+ await page.getByRole('switch',{name:/Study Management/}).click();
  await page.getByRole('link',{name:'Study Hub',exact:true}).click();
  await page.getByRole('button',{name:'Assignments',exact:true}).click();
  await page.getByRole('button',{name:'Add record'}).click();
@@ -166,7 +169,7 @@ for(const [label,width,height] of [['desktop',1440,960],['tablet',820,1100],['mo
   await page.evaluate(()=>document.fonts.ready);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   expect(errors).toEqual([]);
-  await page.screenshot({path:'qa/'+label+'.png',fullPage:true});
+  await page.screenshot({path:(process.env.SADHANA_SCREENSHOT_DIR||'qa')+'/'+label+'.png',fullPage:true});
  });
 }
 test('reading sessions flow into analytics and CSV export',async({page})=>{
@@ -194,6 +197,7 @@ test('theme and language settings persist across reloads',async({page})=>{
 });
 test('timetable OCR proposes editable rows and saves only after confirmation',async({page})=>{
  await open(page,'study');
+ await page.getByRole('button',{name:'Turn on Study Management'}).click();
  await page.getByRole('button',{name:'Class timetable',exact:true}).click();
  await page.getByRole('button',{name:'Import timetable'}).click();
  const image=await page.evaluate(()=>{
@@ -222,6 +226,7 @@ test('private data and cross-origin auth writes require the correct access',asyn
 
 test('PDF timetable text is extracted into a verification form',async({page})=>{
  await open(page,'study');
+ await page.getByRole('button',{name:'Turn on Study Management'}).click();
  await page.getByRole('button',{name:'Class timetable',exact:true}).click();
  await page.getByRole('button',{name:'Import timetable'}).click();
  const stream='BT /F1 18 Tf 30 100 Td (Tuesday 13:00 - 14:30 Chemistry) Tj ET';

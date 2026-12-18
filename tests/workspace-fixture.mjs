@@ -2,8 +2,9 @@ import { test as base } from '@playwright/test';
 
 export const fixtureUser={id:'df2b407b-7bd6-431e-a179-641fca44cb5b',email:'devotee@example.test'};
 
-export async function mockSignedInWorkspace(context,initial={}) {
- const documents=new Map(Object.entries(initial).map(([key,value])=>[key,{key,value,revision:1}]));
+export async function mockSignedInWorkspace(context,initial={},fresh=false) {
+ const records=fresh?initial:{'prefs:main':{name:''},...initial};
+ const documents=new Map(Object.entries(records).map(([key,value])=>[key,{key,value,revision:1}]));
  let user=fixtureUser;
  await context.route('**/api/auth',async route=>{
   if(route.request().method()==='GET'){
@@ -30,6 +31,7 @@ export async function mockSignedInWorkspace(context,initial={}) {
  await context.route('**/api/connected',route=>route.fulfill({json:route.request().postDataJSON().action==='notifications'
   ? {items:[],unread:0}
   : {role:null,groups:[],mentors:[],links:[]}}));
+ return documents;
 }
 
 export const test=base.extend({signedIn:[async({context},use)=>{

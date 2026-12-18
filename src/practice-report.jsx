@@ -50,7 +50,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
   return ()=>{current=false;};
  },[load,userId,action,id,days,zone,end,requestKey]);
  const dateRange=data?`${dateLabel(data.from,lang)} – ${dateLabel(data.to,lang)}`:'';
- const rows=data?.rows?.map(row=>({...row,completed:row.count>=row.target,arati:attendance.slice(0,4).includes(row.aratiStatus)}));
+ const rows=data?.rows?.map(row=>({...row,completed:row.count>=row.target,arati:row.aratiStatus==='Attended'||attendance.slice(0,4).includes(row.aratiStatus)}));
  const totals=rows?summarizePractice(rows):null;
  const activeRow=rows?.find(row=>row.date===selected)||rows?.findLast(row=>row.recorded)||rows?.at(-1);
  const stats=totals?[

@@ -10,7 +10,7 @@ export function Connected(props){return props.route==='mentor'?<Mentor {...props
 
 const preferenceGuides={Appearance:'settingsAppearance',Goals:'settingsGoals','Lifestyle modes':'settingsModes','Data and install':'settingsData',Account:'settingsAccount'};
 
-export function Preferences({prefs,docs,savePrefs,open,notify,install,setInstall,today,ready,route,go,user,pending,endSession}) {
+export function Preferences({prefs,docs,update,savePrefs,open,notify,install,setInstall,today,ready,route,go,user,pending,endSession}) {
  const t=useText();
  const [pane,setPane]=useState(route==='privacy'?'Data and install':route==='account-settings'?'Account':'Appearance');
  const [mode,setMode]=useState(null);
@@ -23,7 +23,7 @@ export function Preferences({prefs,docs,savePrefs,open,notify,install,setInstall
   if(pane==='Goals') values.useStarter=data.useStarter==='on';
   savePrefs(values);notify('Preferences saved.');
  }
- return <div><PageTop eyebrow="Your workspace" title="Settings" action={<button className="secondary" onClick={()=>open({modal:'onboarding'})}><UserRound size={16}/>{t('Guided setup')}</button>}/>
+ return <div><PageTop eyebrow="Your workspace" title="Settings" action={<div className="row"><button className="secondary" onClick={()=>go('me')}>{t('App experience')}</button><button className="secondary" onClick={()=>open({modal:'onboarding'})}><UserRound size={16}/>{t('Guided setup')}</button></div>}/>
  <Tabs value={pane} set={setPane} options={Object.keys(preferenceGuides)}/>
  <SectionNote guide={preferenceGuides[pane]}/>
  {pane==='Account'?<AccountSettings user={user} pending={pending} endSession={endSession}/>:pane==='Lifestyle modes'?<section className="panel form"><div className="row between"><div><h2>{prefs.mode}</h2><p className="muted">Lifestyle modes preserve your committed chanting target.</p></div><NewButton onClick={()=>setMode({mode:prefs.mode,start:today,reading:prefs.reading,study:prefs.study})}>Switch mode</NewButton></div>

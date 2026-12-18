@@ -1,0 +1,142 @@
+[
+  {
+    "label": "home-320",
+    "width": 320,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-360",
+    "width": 360,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-375",
+    "width": 375,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-390",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "japa-entry",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "bedtime-entry",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "basic-analysis",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "history",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "my-account-and-mode",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "vaishnava-calendar",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-412",
+    "width": 412,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-430",
+    "width": 430,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-820",
+    "width": 820,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-1440",
+    "width": 1440,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "analysis-desktop",
+    "width": 1440,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "student-simple-bengali",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "student-simple-study",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "study-hub-simple",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "student-advanced",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "dark-bengali",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  }
+]

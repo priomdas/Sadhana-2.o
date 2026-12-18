@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
-import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, summary, verse } from './model.mjs';
+import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, summary, verse } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
+import { chantingBand, hearingBase, historicalGoal } from './essential-model.mjs';
+import { restChanges, restFor } from './rest.mjs';
 
 export function Records({items,render,edit,remove,empty='Nothing recorded yet',description}) {
  return items.length?<ul className="record-list">{items.map(item=><li key={item.id}>{render(item)}{(edit||remove)&&<div className="actions">{edit&&<button className="secondary" onClick={()=>edit(item)}>Edit</button>}{remove&&<button className="icon-btn danger" aria-label={'Delete '+(item.title||item.name||'entry')} onClick={()=>remove(item)}><Trash2 size={15}/></button>}</div>}</li>)}</ul>:<Empty title={empty} description={description}/>;
@@ -46,7 +48,7 @@ export function Stats({items}) {
  return <div className="stats">{items.map(([label,value,detail])=><div className="panel stat" key={label}><small>{label}</small><strong>{value}</strong>{detail&&<span>{detail}</span>}</div>)}</div>;
 }
 export function Daily(props){return <DailyForm key={props.date+':'+props.ready} {...props}/>;}
-function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,ready,status}) {
+function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,ready,status,update}) {
  const baseline=doc(docs,'day',date);
  const [custom,setCustom]=useState(false);
  const [organize,setOrganize]=useState(false);
@@ -54,8 +56,18 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,rea
  const trackedChanting=dailyChantingFields(chart.rounds);
  const schema=[...activities,...prefs.custom];
  const order=[...new Set([...prefs.order,...schema.map(item=>item[0])])];
- const state=baseline;
- const change=(key,value)=>saveDay(date,{[key]:value,draft:true});
+ const wake=restFor(docs,date,prefs.zone).wakeTime;
+ const bedtime=restFor(docs,shift(date,1),prefs.zone).bedTime;
+ const state={...baseline,wake,sleep:bedtime,...(baseline.hearingSessions?.length?{hearing:hearingBase(baseline)}:{})};
+ const change=(key,value)=>{
+  if(key==='wake'||key==='sleep'){
+   try {update(restChanges(docs,key==='wake'?date:shift(date,1),key==='wake'?{wakeTime:value}:{bedDate:date,bedTime:value},prefs.zone));}
+   catch(error){notify(error.message);}
+   return;
+  }
+  if(key==='hearing'&&baseline.hearingSessions?.length)value=num(value)+baseline.hearingSessions.reduce((sum,session)=>sum+num(session.minutes),0);
+  saveDay(date,{[key]:value,draft:true});
+ };
  function save(draftMode){saveDay(date,{draft:draftMode});notify(draftMode?'Draft saved.':'Daily Sadhana saved.');}
  const t=useText();
  const quickRows=[
@@ -66,7 +78,7 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,rea
   ['seva','Devotional service',HandHeart,chart.seva?chart.seva+' min':'Not recorded',chart.seva>0],
   ['sandhya','Evening Arati',Moon,baseline.sandhya||'Not recorded',baseline.sandhya==='Complete'],
  ].filter(([key])=>!prefs.hidden.includes(key));
- return <div><PageTop eyebrow="Daily practice" title="Daily Sadhana" copy="Record your devotional activities and revisit any day." action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
+ return <div><PageTop eyebrow="Daily practice" title="Daily Sadhana" copy="Record your devotional activities and revisit any day." action={<div className="row"><button className="secondary" onClick={()=>go('sadhana',{date})}>{t('Essential daily chart')}</button><DateNav date={date} set={setDate} lang={prefs.language}/></div>}/>
  <div className="page-stack"><section className="panel daily-checklist"><div className="row between"><h2>{t('Activity checklist')}</h2><span className="badge">{t(baseline.rest?'Rest day':baseline.draft?'Draft':chart.recorded?'Recorded':'No record')}</span></div>
  <SectionNote guide="daily"/>
  <ul className="practice-list">{quickRows.map(([key,label,Icon,value,done])=><li key={key}><button type="button" onClick={()=>key==='japa'?go('japa',{date}):open({modal:'quick-practice',activity:key,date})}>
@@ -79,8 +91,8 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,rea
  <p className="status">{t('Edits are saved as a draft. Use Save day to finish.')}</p>
  <details className="daily-manage"><summary>{t('Manage activities')}</summary><div className="row"><button className="secondary" type="button" onClick={()=>setCustom(true)}><Plus size={15}/>Custom activity</button><button className="secondary" type="button" onClick={()=>setOrganize(true)}>Organize</button></div></details>
  {Object.keys(trackedChanting).length>0&&<p className="muted">Chanting totals and the latest round time come from your Japa entries. Edit a round in Japa Tracker to correct them.</p>}
- <div className="chart-fields">{order.map(key=>schema.find(item=>item[0]===key)).filter(item=>item&&!prefs.hidden.includes(item[0])).map(([key,label,type])=><div className="chart-field" key={key}>{type==='japa'?<><strong>{label}</strong><button className="secondary" type="button" onClick={()=>go('japa')}>{chart.count} rounds <ArrowRight size={15}/></button></>:<Field label={label}>
- {['check','attendance'].includes(type)?<select value={state[key]??''} onChange={e=>change(key,e.target.value)}><option value="">Unrecorded</option>{(type==='attendance'?attendance:['Complete','Missed','Not scheduled','Not applicable']).map(value=><option key={value}>{value}</option>)}</select>:<input type={type==='minutes'?'number':type} min={0} max={type==='minutes'?1440:type==='number'?100000:undefined} maxLength={2500} placeholder={type==='minutes'?'Minutes':undefined} value={trackedChanting[key]??state[key]??''} readOnly={Object.hasOwn(trackedChanting,key)} onChange={e=>change(key,e.target.value)}/>}</Field>}{prefs.customGoals[key]&&<small>Goal: {prefs.customGoals[key]}</small>}</div>)}</div>
+ <div className="chart-fields">{order.map(key=>schema.find(item=>item[0]===key)).filter(item=>item&&!prefs.hidden.includes(item[0])).map(([key,label,type])=><div className="chart-field" key={key}>{type==='japa'?<><strong>{label}</strong><button className="secondary" type="button" onClick={()=>go('japa')}>{chart.count} rounds <ArrowRight size={15}/></button></>:<Field label={key==='hearing'&&baseline.hearingSessions?.length?'Additional hearing minutes':label}>
+ {['check','attendance'].includes(type)?<select value={state[key]??''} onChange={e=>change(key,e.target.value)}><option value="">Unrecorded</option>{(type==='attendance'||['tulasi','guru','sandhya'].includes(key)?[...new Set([...(type==='attendance'?[]:['Complete']),...attendance])]:['Complete','Missed','Not scheduled','Not applicable']).map(value=><option key={value}>{value}</option>)}</select>:<input type={type==='minutes'?'number':type} min={0} max={type==='minutes'?1440:type==='number'?100000:undefined} maxLength={2500} placeholder={type==='minutes'?'Minutes':undefined} value={trackedChanting[key]??state[key]??''} readOnly={Object.hasOwn(trackedChanting,key)} onChange={e=>change(key,e.target.value)}/>}</Field>}{prefs.customGoals[key]&&<small>Goal: {prefs.customGoals[key]}</small>}</div>)}</div>
  <div className="field-grid"><Field label="Daily notes"><textarea maxLength={2500} value={state.notes||''} onChange={e=>change('notes',e.target.value)}/></Field><div className="form"><Field label="Historical chanting target"><input type="number" min="1" max="108" value={state.target||prefs.goal} onChange={e=>change('target',num(e.target.value))}/></Field><label><input type="checkbox" checked={!!state.rest} onChange={e=>change('rest',e.target.checked)}/> Rest or non-scheduled day</label></div></div>
  <footer><button className="secondary" type="button" onClick={()=>window.print()}>Print chart</button><button className="secondary" type="button" disabled={!ready} onClick={()=>save(true)}>Save draft</button><button className="primary" disabled={!ready}>Save day</button></footer>
  </form></details></div>
@@ -148,14 +160,28 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
  </section>;
 }
 
-export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,savePrefs,ready,conflicts}) {
+export function Japa({docs,prefs,date,today,setDate,go,open,update,addRound,notify,savePrefs,ready,conflicts}) {
  const [dialog,setDialog]=useState(null);
  const data=summary(docs,date,prefs);
  const history=list(docs,'round').sort((a,b)=>b.at-a.at);
  const rm=useRemove(update,notify,'round');
  const percent=Math.round(data.count*100/data.target);
  const last=data.rounds.at(-1);
- const morning=data.rounds.filter(row=>row.time&&row.time<prefs.deadline).reduce((n,row)=>n+row.count,0);
+ const morning=data.rounds.filter(row=>row.time?row.time<prefs.deadline:row.before7&&prefs.deadline>='07:00').reduce((n,row)=>n+row.count,0);
+ function saveChanting(values) {
+  const count=num(values.count);
+  if(!dialog.id){
+   addRound(count,values.date,0,undefined,values.time?{time:values.time}:values.date===today?undefined:{time:''});
+   setDialog(null);return;
+  }
+  const {id:recordId,...record}=dialog;
+  const time=values.time||'';
+  const period=time?chantingPeriod(time):dialog.time?'':dialog.period||'';
+  const target=historicalGoal(docs,prefs,values.date,today);
+  update({['round:'+recordId]:{...record,date:values.date,count,time,period,before7:!time&&!dialog.time&&Boolean(dialog.before7)},
+   ['day:'+values.date]:{...(target?{target}:{}),...doc(docs,'day',values.date)}});
+  notify('Chanting entry saved.');setDialog(null);
+ }
  return <div><PageTop eyebrow="Chanting practice" title="Japa Tracker" guide="japa" action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
  <div className="page-stack"><div className="japa-layout">
  <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go} motion={prefs.motion}/>
@@ -169,8 +195,8 @@ export function Japa({docs,prefs,date,setDate,go,open,update,addRound,notify,sav
  <Stats items={[[ 'Before '+formatTime(prefs.deadline),morning+' rounds'],['Chanting time',Math.round(data.rounds.reduce((n,r)=>n+num(r.duration)*r.count,0)/60000)+' min'],['First round',formatTime(data.rounds[0]?.time)||'—'],['Latest round',formatTime(last?.time)||'—']]}/>
  <section className="panel form"><h2>Daily goal</h2><form className="japa-goal-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);savePrefs({goal:num(fd.get('goal')),deadline:fd.get('deadline')});notify('Japa preferences saved.');}}><Field label="Target rounds"><input type="number" name="goal" min={1} max={108} defaultValue={prefs.goal} required/></Field><Field label="Morning deadline"><input type="time" name="deadline" defaultValue={prefs.deadline} required/></Field><button className="secondary">Save goal</button></form></section>
  </div></div>
- <section className="panel form"><h2>Chanting history</h2><Records items={history.slice(0,100)} empty="No chanting rounds recorded" description="Rounds you log in the tracker or in Japa Focus will appear here." render={r=><div><strong>{r.count} {r.count===1?'round':'rounds'}</strong><small>{dateLabel(r.date,prefs.language)} · {formatTime(r.time)} · {r.period||'Manually logged'}</small></div>} edit={setDialog} remove={rm}/></section></div>
- {dialog&&<RecordEditor title={dialog.id?'Correct entry':'Add chanting rounds'} entry={dialog} fields={[dateField,field('count','Rounds','number',{required:true,min:1,max:108}),field('time','Completion time','time')]} close={()=>setDialog(null)} save={v=>{if(!dialog.id&&!v.time)addRound(num(v.count),v.date);else{const time=v.time||'12:00';update({['round:'+(dialog.id||id())]:{date:v.date,count:num(v.count),time,at:dialog.at||Date.now(),period:chantingPeriod(time),duration:dialog.duration||0},['day:'+v.date]:{target:prefs.goal,...doc(docs,'day',v.date)}});notify('Chanting entry saved.');}setDialog(null);}}/>}</div>;
+ <section className="panel form"><h2>Chanting history</h2><Records items={history.slice(0,100)} empty="No chanting rounds recorded" description="Rounds you log in the tracker or in Japa Focus will appear here." render={r=><div><strong>{r.count} {r.count===1?'round':'rounds'}</strong><small>{dateLabel(r.date,prefs.language)} · {formatTime(r.time)} · {chantingBand(r)}</small></div>} edit={setDialog} remove={rm}/></section></div>
+ {dialog&&<RecordEditor title={dialog.id?'Correct entry':'Add chanting rounds'} entry={dialog} fields={[dateField,field('count','Rounds','number',{required:true,min:1,max:108}),field('time','Completion time','time')]} close={()=>setDialog(null)} save={saveChanting}/>}</div>;
 }
 
 function getBooks(docs) {
@@ -210,7 +236,7 @@ export function QuickPractice({activity,date,docs,prefs,saveDay,update,close,not
   </form>}
  </Modal>;
 }
-export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go}) {
+export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go,experience}) {
  const timer=docs['timer:active'];
  const [now,setNow]=useState(0);
  const [selection,setSelection]=useState('');
@@ -222,7 +248,8 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  const [ended,setEnded]=useState(null);
  const lastRound=useRef(0);
  useEffect(()=>{const tick=()=>setNow(Date.now());tick();const handle=setInterval(tick,250);return ()=>clearInterval(handle);},[]);
- const kind=timer?.kind||focus;
+ const studyEnabled=experience?.modules.study!==false;
+ const kind=timer?.kind||(focus==='study'&&!studyEnabled?'japa':focus);
  const labels={japa:'Japa Focus',reading:'Reading Focus',study:'Study Focus',break:'Rest break'};
  const ms=now?interval(timer,now):num(timer?.elapsed);
  const targetMs=timer?.length?timer.length*60000:0;
@@ -243,7 +270,7 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  };
  return <section className="focus-page" data-running={Boolean(timer)}>
  {timer&&<div className="focus-exit"><button className="secondary" onClick={()=>go('home')}>Back to Home</button></div>}
- <div className="focus-switch"><Tabs value={kind} set={key=>{if(!timer){setFocus(key);setSelection('');setEnded(null);}}} options={['japa','reading','study'].map(key=>[key,labels[key]])} label="Focus activity" disabled={Boolean(timer)}/></div>
+ <div className="focus-switch"><Tabs value={kind} set={key=>{if(!timer){setFocus(key);setSelection('');setEnded(null);}}} options={['japa','reading',...(studyEnabled||timer?.kind==='study'?['study']:[])].map(key=>[key,labels[key]])} label="Focus activity" disabled={Boolean(timer)}/></div>
  <div className="focus-layout">
  <div className="focus-image">{kind==='japa'&&<blockquote>Hare Krishna Hare Krishna,<br/> Krishna Krishna Hare Hare<br/> Hare Rama Hare Rama,<br/> Rama Rama Hare Hare</blockquote>}<Lotus size={38} aria-hidden="true"/></div>
  <div className="focus-controls"><h1>{labels[kind]}</h1>
@@ -256,7 +283,7 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  <button className="secondary" onClick={()=>{setNow(Date.now());update({'timer:active':timer.started?{...timer,elapsed:interval(timer),started:0}:{...timer,started:Date.now()}});}}>{timer.started?<Pause size={16}/>:<Play size={16}/>} {timer.started?'Pause':'Resume'}</button>
  {kind==='japa'&&<button className="primary" disabled={!timer.started} onClick={()=>{const stamp=Date.now();if(stamp-lastRound.current<850)return;lastRound.current=stamp;const elapsed=interval(timer,stamp);addRound(1,today,Math.max(0,elapsed-timer.roundAt));update({'timer:active':{...timer,rounds:timer.rounds+1,roundAt:elapsed}});}}><Check size={16}/>Complete round</button>}
  <button className="secondary" onClick={()=>kind==='japa'||kind==='break'?finish():setDetails(true)}>Finish & save</button><button className="secondary" onClick={()=>setConfirm(true)}>End timer</button></>}</div>
- {ended&&<div className="form"><p role="status">Saved {ended.minutes} minutes{ended.rounds?' and '+ended.rounds+' rounds':''}.</p>{ended.kind==='study'&&ended.length>0&&<div><button className="secondary" onClick={()=>start('break',ended.breakLength)}>Start a break</button></div>}</div>}
+ {ended&&<div className="form"><p role="status">Saved {ended.minutes} minutes{ended.rounds?' and '+ended.rounds+' rounds':''}.</p>{studyEnabled&&ended.kind==='study'&&ended.length>0&&<div><button className="secondary" onClick={()=>start('break',ended.breakLength)}>Start a break</button></div>}</div>}
  </div></div>
  {details&&<RecordEditor title="Save your session" close={()=>setDetails(false)} fields={kind==='reading'?[field('page','Page reached','number',{min:1,max:100000}),field('chapter','Chapter or verse'),notesField]:[notesField]} save={finish}/>}
  {confirm&&<Modal title="End this session?" description="Completed chanting rounds remain in your daily record." close={()=>setConfirm(false)}><div className="row"><button className="secondary" onClick={()=>setConfirm(false)}>Continue</button><button className="primary" onClick={()=>{update({'timer:active':null});setConfirm(false);notify('Timer ended.');}}>End without saving timer</button></div></Modal>}
@@ -326,11 +353,18 @@ export function Seva({docs,update,today,prefs,notify}) {
 }
 export function Wellbeing({docs,update,date,setDate,prefs,notify}) {
  const item=doc(docs,'wellbeing',date);
- const sleep=item.bed&&item.wake?((num(item.wake.slice(0,2))*60+num(item.wake.slice(3,5)))-(num(item.bed.slice(0,2))*60+num(item.bed.slice(3,5)))+1440)%1440:null;
+ const rest=restFor(docs,date,prefs.zone);
+ const sleep=rest.actual??rest.duration;
  const [edit,setEdit]=useState(false);
  return <div><PageTop eyebrow="Personal wellbeing" title="Care for your day" guide="wellbeing" action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
- <div className="page-stack"><Stats items={[[ 'Sleep',sleep===null?'—':Math.floor(sleep/60)+'h '+sleep%60+'m'],['Water',num(item.water)+' / '+prefs.water+' glasses'],['Exercise',num(item.exercise)+' min'],['Mood',item.mood||'—']]}/><div className="split wellbeing-layout"><section className="panel form"><h2>Daily check-in</h2><p className="muted">{item.reflection||'Take a moment to consider how today feels.'}</p><div><NewButton onClick={()=>setEdit(true)}>Record wellbeing</NewButton></div></section><section className="panel form"><div className="row"><span className="activity-icon sage"><Droplets size={19}/></span><h2>Water intake</h2></div><progress max={prefs.water} value={Math.min(prefs.water,num(item.water))} aria-label="Daily water goal"/><div><button className="secondary" onClick={()=>{update({['wellbeing:'+date]:{...item,water:num(item.water)+1}});notify('Water intake updated.');}}><Plus size={16}/>One glass of water</button></div></section></div></div>
- {edit&&<RecordEditor title="Wellbeing check-in" entry={item} close={()=>setEdit(false)} fields={[field('wake','Wake-up time','time'),field('bed','Previous bedtime','time'),field('water','Water glasses','number',{min:0,max:50}),field('exercise','Exercise minutes','number',{min:0,max:1440}),field('walk','Walking minutes','number',{min:0,max:1440}),field('screen','Screen minutes','number',{min:0,max:1440}),field('mood','Mood',null,{options:['😊 Bright','😌 Calm','😐 Steady','😴 Tired','😔 Low']}),field('energy','Energy',null,{options:['Low','Medium','High']}),field('reflection','Reflection','textarea')]} save={v=>{update({['wellbeing:'+date]:v});setEdit(false);notify('Private wellbeing record saved.');}}/>}</div>;
+ <div className="page-stack"><Stats items={[[ rest.actual===null?'Estimated rest interval':'Actual sleep',sleep===null?'—':Math.floor(sleep/60)+'h '+sleep%60+'m'],['Water',num(item.water)+' / '+prefs.water+' glasses'],['Exercise',num(item.exercise)+' min'],['Mood',item.mood||'—']]}/><div className="split wellbeing-layout"><section className="panel form"><h2>Daily check-in</h2><p className="muted">{item.reflection||'Take a moment to consider how today feels.'}</p><div><NewButton onClick={()=>setEdit(true)}>Record wellbeing</NewButton></div></section><section className="panel form"><div className="row"><span className="activity-icon sage"><Droplets size={19}/></span><h2>Water intake</h2></div><progress max={prefs.water} value={Math.min(prefs.water,num(item.water))} aria-label="Daily water goal"/><div><button className="secondary" onClick={()=>{update({['wellbeing:'+date]:{...item,water:num(item.water)+1}});notify('Water intake updated.');}}><Plus size={16}/>One glass of water</button></div></section></div></div>
+ {edit&&<RecordEditor title="Wellbeing check-in" entry={{...item,bed:rest.bedTime,wake:rest.wakeTime,bedDate:rest.bedDate,actualMinutes:rest.actual??''}} close={()=>setEdit(false)} fields={[field('wake','Wake-up time','time'),field('bed','Previous bedtime','time'),field('bedDate','Date you went to bed','date'),field('actualMinutes','Actual sleep (minutes)','number',{min:0,max:1440}),field('water','Water glasses','number',{min:0,max:50}),field('exercise','Exercise minutes','number',{min:0,max:1440}),field('walk','Walking minutes','number',{min:0,max:1440}),field('screen','Screen minutes','number',{min:0,max:1440}),field('mood','Mood',null,{options:['😊 Bright','😌 Calm','😐 Steady','😴 Tired','😔 Low']}),field('energy','Energy',null,{options:['Low','Medium','High']}),field('reflection','Reflection','textarea')]} save={value=>{
+  const {bed,wake,bedDate,actualMinutes,rest:previous,...checkIn}=value;
+  const patch={checkIn,actualMinutes:actualMinutes===''?null:Number(actualMinutes)};
+  if(bed!==rest.bedTime||bedDate!==rest.bedDate)Object.assign(patch,{bedTime:bed,bedDate});
+  if(wake!==rest.wakeTime)patch.wakeTime=wake;
+  update(restChanges(docs,date,patch,prefs.zone));setEdit(false);notify('Private wellbeing record saved.');
+ }}/>}</div>;
 }
 const resources=[
  ['Bhagavad-gita','Book','https://vedabase.io/en/library/bg/'],

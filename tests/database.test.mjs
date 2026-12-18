@@ -23,7 +23,7 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -213,7 +213,8 @@ test('detailed reports use synced practice dates, exclude private content, and r
   ((now() at time zone 'Asia/Dhaka')::date-8)::text older`)).rows[0];
  await asUser(db,alice);
  await save(db,'prefs:main',{goal:24,zone:'Asia/Dhaka',personal:'PRIVATE'},0);
- await save(db,'day:'+today,{target:16,arati:'Partially attended',reading:10,hearing:7,seva:12,kirtan:8,reflection:'PRIVATE',notes:'PRIVATE'},0);
+ await save(db,'day:'+today,{target:16,arati:'Attended',tulasi:'Attended online',reading:10,hearing:7,hearingSessions:[{minutes:7,notes:'PRIVATE'}],seva:12,kirtan:8,reflection:'PRIVATE',notes:'PRIVATE'},0);
+ await save(db,'wellbeing:'+today,{rest:{bedTime:'22:30',wakeTime:'05:30',notes:'PRIVATE'}},0);
  await save(db,'round:today',{date:today,count:7,period:'Morning',duration:60000},0);
  await save(db,'round:older',{date:older,count:6},0);
  await save(db,'round:deleted',{date:today,count:22,deleted:true},0);
@@ -239,7 +240,7 @@ test('detailed reports use synced practice dates, exclude private content, and r
  assert.equal(weekly.rows[0].target,24);
  assert.deepEqual(weekly.rows.at(-1),{date:today,count:7,target:16,morning:7,afternoon:0,evening:0,chanting:7,
   recorded:true,study:25.5,reading:25,seva:17,hearing:7,classMinutes:0,kirtan:8,association:0,pages:0,
-  rest:false,aratiStatus:'Partially attended',tulasi:null,guru:null,sandhya:null});
+  rest:false,aratiStatus:'Attended',tulasi:'Attended online',guru:null,sandhya:null});
  assert.ok(!JSON.stringify(weekly).includes('PRIVATE'));
  const monthly=await rpc(db,'admin-practice-report',{id:alice,days:30});
  assert.equal(monthly.rows.length,30);

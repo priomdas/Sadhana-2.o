@@ -5,7 +5,8 @@ import { activityMetrics, detailsFor, nextScheduledClass, practiceGoals, practic
 import { Lotus, Ring, SectionNote, TextLink, useText } from './ui';
 function Weekly({today,prefs,docs,go,setDate}) {
  const t=useText();
- const metric=detailsFor(prefs.profile).metric;
+ const preferred=detailsFor(prefs.profile).metric;
+ const metric=preferred==='study'&&!prefs.enabledModules.study?'count':preferred;
  const label=activityMetrics[metric];
  const values=Array.from({length:7},(_,i)=>shift(today,i-6)).map(date=>[date,num(summary(docs,date,prefs)[metric])]);
  const baseline=({count:prefs.goal,reading:prefs.reading,study:prefs.study})[metric]||1;
@@ -25,14 +26,14 @@ function Weekly({today,prefs,docs,go,setDate}) {
 export default function Dashboard({prefs,docs,today,now,go,setDate,open,addRound}) {
  const t=useText();
  const data=summary(docs,today,prefs);
- const student=prefs.profile==='Student Devotee';
+ const {study:student,planner,journal,wellbeing:wellbeingEnabled}=prefs.enabledModules;
  const name=(prefs.spiritual||prefs.name).trim().split(' ')[0] || 'friend';
  const reflected=Boolean(data.day.reflection?.trim())||list(docs,'journal').some(entry=>entry.date===today);
- const goals=practiceGoals(prefs);
+ const goals=practiceGoals(prefs).filter(key=>key!=='journal'||journal);
  const complete={japa:data.completed,arati:data.arati,reading:data.reading>=prefs.reading,seva:data.seva>0,
    hearing:num(data.day.hearing)>0,kirtan:num(data.day.kirtan)>0,journal:reflected};
  const dayGoals=goals.filter(key=>complete[key]).length;
- const agenda=scheduledEvents(docs,today);
+ const agenda=planner?scheduledEvents(docs,today,student):[];
  const time=clock(now,prefs.zone);
  const events=agenda.filter(event=>event.time>=time).slice(0,4);
  const nextClass=student?nextScheduledClass(docs,today,time):null;
@@ -50,7 +51,7 @@ export default function Dashboard({prefs,docs,today,now,go,setDate,open,addRound
    journal:['Private journal',NotebookPen,'lavender',reflected?'Recorded':'Not logged','',reflected?1:0,'journal'],
  };
  const actions=[['Add a round',Plus,'japa'],['Mark Arati',Sun,'arati'],['Log reading',BookOpen,'reading'],['Add seva',HandHeart,'seva'],
-  [student?'Study focus':'Japa focus',Timer,'focus'],[student?'Academic tasks':'Reflect',NotebookPen,student?'tasks':'journal']];
+  [student?'Study focus':'Japa focus',Timer,'focus'],...(student||journal?[[student?'Academic tasks':'Reflect',NotebookPen,student?'tasks':'journal']]:[])];
  function action(key) {
    if(key==='japa') {addRound(1);return;}
    if(key==='focus') {go('focus');open({focus:student?'study':'japa'});return;}
@@ -81,10 +82,10 @@ export default function Dashboard({prefs,docs,today,now,go,setDate,open,addRound
    </section>
    <section className="dashboard-actions"><h2>{t('Quick actions')}</h2><div className="mobile-actions">{actions.map(([label,Icon,key])=><button key={key} onClick={()=>action(key)}><span className="activity-icon" aria-hidden="true"><Icon size={19}/></span>{t(label)}</button>)}</div></section>
    {student&&<section className="student-rings panel student-overview"><div className="student-title"><h2>{t('Study today')}</h2><TextLink to="study" go={go}>Open Study Hub</TextLink></div>
-     {[['Sadhana',progress,'var(--gold)',Math.max(0,data.target-data.count)+' rounds left'],['Academic',data.study/prefs.study*100,'var(--academic)',Math.round(data.study)+' of '+prefs.study+' min'],['Wellbeing',((num(wellbeing.water)>=prefs.water?1:0)+(num(wellbeing.exercise)>=prefs.exercise?1:0))*50,'var(--wellbeing)','Water and exercise']].map(([label,value,color,detail])=><div className="mini-ring" key={label}><Ring value={value} size={63} color={color} label={label+' '+Math.round(clamp(value,0,100))+' percent'}><strong>{Math.round(clamp(value,0,100))}%</strong></Ring><strong>{t(label)}</strong><small>{detail}</small></div>)}
+     {[['Sadhana',progress,'var(--gold)',Math.max(0,data.target-data.count)+' rounds left'],['Academic',data.study/prefs.study*100,'var(--academic)',Math.round(data.study)+' of '+prefs.study+' min'],['Wellbeing',((num(wellbeing.water)>=prefs.water?1:0)+(num(wellbeing.exercise)>=prefs.exercise?1:0))*50,'var(--wellbeing)','Water and exercise']].filter(([label])=>label!=='Wellbeing'||wellbeingEnabled).map(([label,value,color,detail])=><div className="mini-ring" key={label}><Ring value={value} size={63} color={color} label={label+' '+Math.round(clamp(value,0,100))+' percent'}><strong>{Math.round(clamp(value,0,100))}%</strong></Ring><strong>{t(label)}</strong><small>{detail}</small></div>)}
      <dl className="student-today"><div><dt>{t('Next class')}</dt><dd>{nextClass?[nextClass.title,dateLabel(shift(today,nextClass.daysAway),prefs.language,{weekday:'short'}),formatTime(nextClass.time,prefs.language)].join(' · '):t('None scheduled')}</dd></div><div><dt>{t('Next examination')}</dt><dd>{nextExam?nextExam.title+' · '+dateLabel(nextExam.date,prefs.language,{month:'short',day:'numeric'}):t('None scheduled')}</dd></div><div><dt>{t('Pending assignments')}</dt><dd>{due.length}</dd></div></dl><SectionNote guide="homeStudent"/>
    </section>}
-   <div className="dashboard-later">{prefs.widgets.map(key=>widgets[key])}</div>
+   <div className="dashboard-later">{prefs.widgets.filter(key=>key!=='timeline'||planner).map(key=>widgets[key])}</div>
    <div className="dashboard-help"><SectionNote guide="home"/><SectionNote guide="homeGoals"/></div>
  </div>;
 }
