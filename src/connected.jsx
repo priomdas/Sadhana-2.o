@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Link2, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
 import { shift } from './model.mjs';
 import { Records, RecordEditor, Stats, titleField, field } from './practice';
-import { Empty, ErrorMessage, Loading, NewButton, PageTop, Tabs } from './ui';
+import { Empty, ErrorMessage, Loading, Modal, NewButton, PageTop, Tabs, useText } from './ui';
 import ProgressReport from './practice-report';
 import { report } from './reports';
 
@@ -20,16 +20,16 @@ export async function connectedApi(userId,action,args) {
  return result;
 }
 const api=connectedApi;
-function useConnected(user,notify) {
+function useConnected(user,notify,viewAction='view') {
  const [data,setData]=useState(null);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  async function reload(){
   if(!user)return;
-  try{setError('');setData(await api(user.id,'view'));}
+  try{setError('');setData(await api(user.id,viewAction));}
   catch(e){setError(e.message);}
  }
- useEffect(()=>{setData(null);void reload();},[user?.id]);
+ useEffect(()=>{setData(null);void reload();},[user?.id,viewAction]);
  async function perform(action,args,message) {
   if(busy)return false;
   setBusy(true);setError('');
@@ -37,7 +37,7 @@ function useConnected(user,notify) {
   catch(e){setError(e.message);return false;}
   finally{setBusy(false);}
  }
- return {data,error,busy,perform,reload};
+ return {data,error,busy,perform,reload,clearError:()=>setError('')};
 }
 function Gate({user,open,error,data,reload,description}) {
  if(!user)return <section className="panel connected-gate"><Empty title="Connect with a cloud account" description={description} Icon={LockKeyhole} button={<button className="primary" onClick={()=>open({modal:'account'})}>Open account</button>}/></section>;
@@ -60,28 +60,111 @@ export function Community({user,open,notify}) {
 const labels={rounds:'Chanting rounds',reading:'Reading minutes',seva:'Seva minutes',arati:'Arati days'};
 const encouragement=['Keep taking one step at a time.','Thank you for sharing your practice.','Take a moment to reflect on what helped this week.'];
 
-export function Mentor({user,open,notify,prefs,docs,today}) {
- const state=useConnected(user,notify);
+function MentorRequest({mentor,close,busy,error,send}) {
+ const t=useText();
  const [adult,setAdult]=useState(false);
- const [autoProgress,setAutoProgress]=useState(false);
- const [share,setShare]=useState(null);
+ const [consent,setConsent]=useState(false);
+ return <Modal title="Request connection" description={mentor.name} close={close} className="mobile-sheet">
+  <form className="form" onSubmit={event=>{event.preventDefault();if(adult&&consent)void send();}}>
+   <label className="mentor-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/>{t('I am 18 or older.')}</label>
+   <label className="mentor-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/>{t('I agree to share printable weekly and monthly practice reports once this mentor accepts.')}</label>
+   <p className="muted">{t('Reports cover Japa, worship, reading, study, hearing, and Seva. You can change sharing at any time.')}</p>
+   {error&&<ErrorMessage>{error}</ErrorMessage>}
+   <footer><button type="button" className="secondary" onClick={close}>{t('Cancel')}</button><button className="primary" disabled={!adult||!consent||busy}>{t('Send request')}</button></footer>
+  </form>
+ </Modal>;
+}
+
+function ShareMentorTotals({link,totals,close,busy,error,perform}) {
+ const t=useText();
  const [metrics,setMetrics]=useState([]);
- const [feedback,setFeedback]=useState(null);
- const [progress,setProgress]=useState(null);
- const totals=report(docs,prefs,shift(today,-6),today);
- return <div><PageTop eyebrow="Consent-based support" title="Mentor Connect" guide="mentor"/><Gate {...state} user={user} open={open} description="Sign in to review approved mentors and the sharing options for your practice totals."/>
- {state.data&&<div className="page-stack">{state.error&&<p className="form-error" role="alert">{state.error}</p>}<section className="panel form"><h2>Approved mentors</h2><label><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/> I am 18 or older and wish to request a mentor connection.</label>
- <label><input type="checkbox" checked={autoProgress} onChange={e=>setAutoProgress(e.target.checked)}/> I agree to share printable weekly and monthly practice reports when my mentor accepts. Reports cover Japa, worship, reading, study, hearing, and Seva.</label>
- {state.data.mentors.map(mentor=><div className="row between" key={mentor.id}><strong>{mentor.name}</strong><button className="primary" disabled={!adult||!autoProgress||state.busy} onClick={()=>state.perform('request',{id:mentor.id,adult,autoProgress,detailedProgress:autoProgress,name:(prefs.spiritual||prefs.name||'Devotee').slice(0,100)},'Request sent.')}>Request connection</button></div>)}{!state.data.mentors.length&&<p className="muted">No approved mentors are listed yet.</p>}</section>
- <section className="panel form"><h2>Connections</h2><ul className="record-list">{state.data.links.map(link=><li key={link.id}><div><strong>{link.name} <span className="badge">{link.status}</span></strong>{link.summary&&<small>{Object.entries(link.summary).map(([k,v])=>labels[k]+': '+v).join(' · ')}</small>}{link.feedback&&<p>{link.feedback}</p>}</div><div className="row">{link.status==='pending'&&!link.mine&&<button className="primary" onClick={()=>state.perform('approve',{id:link.id},'Connection accepted.')}>Accept</button>}
- {link.status==='approved'&&link.mine&&<button className="primary" onClick={()=>{setMetrics([]);setShare(link);}}>Share weekly totals</button>}{link.mine&&link.summary&&<button className="secondary" onClick={()=>state.perform('unshare',{id:link.id},'Shared totals removed.')}>Unshare</button>}{!link.mine&&link.status==='approved'&&<button className="primary" onClick={()=>setFeedback(link)}>Send encouragement</button>}
- {link.status==='approved'&&link.mine&&<button className="secondary" disabled={state.busy} onClick={()=>state.perform('mentor-sharing',{id:link.id,enabled:!link.autoProgress},'Automatic sharing updated.')}>{link.autoProgress?'Stop automatic sharing':'Share Japa, Arati, and study automatically'}</button>}
- {link.status==='approved'&&link.mine&&<button className="secondary" disabled={state.busy} onClick={()=>state.perform('mentor-detail',{id:link.id,enabled:!link.detailedProgress},link.detailedProgress?'Detailed reports turned off.':'Detailed reports shared.')}>{link.detailedProgress?'Stop sharing detailed reports':'Share detailed practice reports'}</button>}
- {link.status==='approved'&&!link.mine&&(link.autoProgress?<button className="secondary" onClick={()=>setProgress(link)}>{link.detailedProgress?'View practice report':'View weekly totals'}</button>:<small className="muted">Automatic progress sharing is off.</small>)}
- <button className="secondary" onClick={()=>state.perform('revoke',{id:link.id},'Connection removed.')}>Remove connection</button></div></li>)}</ul>{!state.data.links.length&&<p className="muted">No mentor connections yet.</p>}</section></div>}
- {share&&<form className="panel form" onSubmit={async e=>{e.preventDefault();const summary=Object.fromEntries(metrics.map(k=>[k,Math.round(totals[k])]));if(await state.perform('share',{id:share.id,summary},'Selected weekly totals shared.'))setShare(null);}}><h2>Weekly totals for {share.name}</h2>{Object.entries(labels).map(([key,label])=><label key={key}><input type="checkbox" checked={metrics.includes(key)} onChange={e=>setMetrics(e.target.checked?[...metrics,key]:metrics.filter(k=>k!==key))}/> {label} · {Math.round(totals[key])}</label>)}<div className="row"><button type="button" className="secondary" onClick={()=>setShare(null)}>Cancel</button><button className="primary" disabled={!metrics.length||state.busy}>Confirm share</button></div></form>}
- {feedback&&<RecordEditor title="Send encouragement" close={()=>setFeedback(null)} fields={[field('message','Message',null,{options:encouragement,required:true})]} save={async v=>{if(await state.perform('feedback',{id:feedback.id,message:v.message},'Encouragement sent.'))setFeedback(null);}}/>}
- {progress&&<ProgressReport load={api} userId={user.id} subject={progress} mode="mentor" zone={prefs.zone} lang={prefs.language} close={()=>setProgress(null)}/>}</div>;
+ async function submit(event) {
+  event.preventDefault();
+  if(!metrics.length)return;
+  const summary=Object.fromEntries(metrics.map(key=>[key,Math.round(totals[key])]));
+  if(await perform('share',{id:link.id,summary},'Selected weekly totals shared.'))close();
+ }
+ return <Modal title="Share weekly totals" description={link.name} close={close} className="mobile-sheet">
+  <form className="form" onSubmit={submit}>
+   {Object.entries(labels).map(([key,label])=><label className="mentor-consent" key={key}><input type="checkbox" checked={metrics.includes(key)} onChange={event=>setMetrics(event.target.checked?[...metrics,key]:metrics.filter(item=>item!==key))}/>{t(label)} · {Math.round(totals[key])}</label>)}
+   {error&&<ErrorMessage>{error}</ErrorMessage>}
+   <footer><button type="button" className="secondary" onClick={close}>{t('Cancel')}</button><button className="primary" disabled={!metrics.length||busy}>{t('Confirm share')}</button></footer>
+  </form>
+ </Modal>;
+}
+
+function ManageMentorConnection({link,close,busy,error,perform,encourage}) {
+ const t=useText();
+ return <Modal title="Manage connection" description={link.name} close={close} className="mobile-sheet">
+  <div className="form">
+   {link.mine?<>
+    <label className="mentor-consent"><input type="checkbox" role="switch" checked={link.autoProgress} disabled={busy} onChange={event=>perform('mentor-sharing',{id:link.id,enabled:event.target.checked},'Automatic sharing updated.')}/>{t('Share Japa, Arati, and study automatically')}</label>
+    <label className="mentor-consent"><input type="checkbox" role="switch" checked={link.detailedProgress} disabled={busy} onChange={event=>perform('mentor-detail',{id:link.id,enabled:event.target.checked},link.detailedProgress?'Detailed reports turned off.':'Detailed reports shared.')}/>{t('Share detailed practice reports')}</label>
+    <p className="muted">{t('Detailed reports include weekly and monthly records and turn on automatic sharing.')}</p>
+    {link.summary&&<button className="secondary" disabled={busy} onClick={()=>perform('unshare',{id:link.id},'Shared totals removed.')}>{t('Remove shared totals')}</button>}
+   </>:<button className="secondary" onClick={encourage}>{t('Send encouragement')}</button>}
+   {error&&<ErrorMessage>{error}</ErrorMessage>}
+   <footer><button className="secondary danger" disabled={busy} onClick={async()=>{if(await perform('revoke',{id:link.id},'Connection removed.'))close();}}>{t('Remove connection')}</button></footer>
+  </div>
+ </Modal>;
+}
+
+export function Mentor({user,open,notify,prefs,docs,today}) {
+ const t=useText();
+ const state=useConnected(user,notify,'mentor-view');
+ const [dialog,setDialog]=useState(null);
+ const links=state.data?.links||[];
+ const mentors=state.data?.mentors||[];
+ const selectedLink=links.find(link=>link.id===dialog?.id);
+ const selectedMentor=mentors.find(mentor=>mentor.id===dialog?.id);
+ const close=()=>setDialog(null);
+ function show(kind,id) {state.clearError();setDialog({kind,id});}
+ return <div className="mentor-page"><PageTop title="Mentor Connect" guide="mentor"/><Gate {...state} user={user} open={open} description="Sign in to review your mentor connections."/>
+  {state.data&&<div className="page-stack">
+   {state.error&&!dialog&&<ErrorMessage>{state.error}</ErrorMessage>}
+   {links.length>0&&<section className="panel form" aria-labelledby="mentor-connections"><h2 id="mentor-connections">{t('Connections')}</h2>
+    <ul className="record-list mentor-directory">{links.map(link=>{
+     const approved=link.status==='approved';
+     const status=approved?'Connected':link.mine?'Request pending':'Request received';
+     return <li key={link.id}>
+      <div className="mentor-person"><span className="mentor-symbol"><Link2 size={17} aria-hidden="true"/></span><div className="mentor-person-copy">
+       <div className="mentor-name"><strong>{link.name}</strong><span className="badge">{t(status)}</span></div>
+       {link.summary&&<small>{Object.entries(link.summary).map(([key,value])=>`${t(labels[key])} ${value}`).join(' · ')}</small>}
+       {link.feedback&&<p>{t(link.feedback)}</p>}
+       {approved&&!link.mine&&!link.autoProgress&&<small>{t('Automatic progress sharing is off.')}</small>}
+      </div></div>
+      <div className="mentor-actions">
+       {approved?<>
+        {link.mine&&<button className="primary" onClick={()=>show('share',link.id)}>{t('Share weekly totals')}</button>}
+        {!link.mine&&link.autoProgress&&<button className="primary" onClick={()=>show('report',link.id)}>{t(link.detailedProgress?'View practice report':'View weekly totals')}</button>}
+        <button className="secondary" onClick={()=>show('manage',link.id)}>{t('Manage connection')}</button>
+       </>:<>
+        {!link.mine&&<button className="primary" disabled={state.busy} onClick={()=>state.perform('approve',{id:link.id},'Connection accepted.')}>{t('Accept')}</button>}
+        <button className="secondary" disabled={state.busy} onClick={()=>state.perform('revoke',{id:link.id},link.mine?'Request cancelled.':'Request declined.')}>{t(link.mine?'Cancel request':'Decline')}</button>
+       </>}
+      </div>
+     </li>;
+    })}</ul>
+   </section>}
+   {mentors.length>0&&<section className="panel form" aria-labelledby="mentor-suggestions"><h2 id="mentor-suggestions">{t('Suggested mentors')}</h2>
+    <ul className="record-list mentor-directory">{mentors.map(mentor=><li key={mentor.id}>
+     <div className="mentor-person"><span className="mentor-symbol"><UserRound size={17} aria-hidden="true"/></span><strong>{mentor.name}</strong></div>
+     <div className="mentor-actions"><button className="secondary" onClick={()=>show('request',mentor.id)}>{t('Request connection')}</button></div>
+    </li>)}</ul>
+   </section>}
+   {!links.length&&!mentors.length&&<section className="panel"><Empty title="No mentor connections yet" description="New mentors will appear here when available." Icon={Link2}/></section>}
+  </div>}
+  {dialog?.kind==='request'&&selectedMentor&&<MentorRequest mentor={selectedMentor} close={close} busy={state.busy} error={state.error} send={async()=>{
+   if(await state.perform('request',{id:selectedMentor.id,adult:true,autoProgress:true,detailedProgress:true,name:(prefs.spiritual||prefs.name||'Devotee').slice(0,100)},'Request sent.'))close();
+  }}/>}
+  {dialog?.kind==='share'&&selectedLink&&<ShareMentorTotals link={selectedLink} totals={report(docs,prefs,shift(today,-6),today)} close={close} busy={state.busy} error={state.error} perform={state.perform}/>}
+  {dialog?.kind==='manage'&&selectedLink&&<ManageMentorConnection link={selectedLink} close={close} busy={state.busy} error={state.error} perform={state.perform} encourage={()=>show('feedback',selectedLink.id)}/>}
+  {dialog?.kind==='feedback'&&selectedLink&&<RecordEditor title="Send encouragement" close={close} fields={[field('message','Message',null,{options:encouragement,required:true})]} save={async value=>{
+   if(!await state.perform('feedback',{id:selectedLink.id,message:value.message},'Encouragement sent.'))throw new Error('Encouragement could not be sent.');
+   close();
+  }}/>}
+  {dialog?.kind==='report'&&selectedLink&&<ProgressReport load={api} userId={user.id} subject={selectedLink} mode="mentor" zone={prefs.zone} lang={prefs.language} close={close}/>}
+ </div>;
 }
 
 const assignableRoles=[['admin','Admin'],['mentor','Mentor']];

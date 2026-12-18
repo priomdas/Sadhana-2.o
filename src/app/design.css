@@ -177,6 +177,17 @@ button:not(:disabled):active { transform: translateY(1px); }
 .record-list li { padding: 11px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .record-list li:last-child { border-bottom: 0; }
 .record-list li small { line-height: 1.45; margin-top: 3px; }
+.mentor-page { max-width: 880px; }
+.mentor-directory li { align-items: center; gap: 14px; }
+.mentor-person { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.mentor-symbol { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 9px; background: var(--surface-soft); color: var(--accent); }
+.mentor-person > strong { align-self: center; }
+.mentor-person-copy { min-width: 0; overflow-wrap: anywhere; }
+.mentor-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; }
+.mentor-person-copy p { margin-top: 3px; color: var(--muted); font-size: .85rem; }
+.mentor-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.mentor-consent { display: flex; align-items: flex-start; gap: 9px; min-height: 32px; cursor: pointer; }
+.mentor-consent input { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent-deep); }
 .practice-progress { width: min(980px,calc(100vw - 24px)); }
 .practice-progress .modal-top p { overflow-wrap: anywhere; }
 .practice-progress .stats:has(.stat:nth-child(8)) { grid-template-columns: repeat(4,minmax(0,1fr)); }
@@ -622,6 +633,8 @@ button:not(:disabled):active { transform: translateY(1px); }
   .primary, .secondary, .icon-btn, .avatar { min-height: 44px; }
   .tabs button { min-height: 42px; }
   .record-list .icon-btn { min-width: 43px; }
+  .mentor-directory li { align-items: stretch; flex-direction: column; gap: 9px; }
+  .mentor-actions { justify-content: flex-start; }
   .role-directory li { align-items: flex-start; flex-direction: column; gap: 10px; }
   .role-directory li > div { max-width: 100%; }
   .dash-grid { grid-template-columns: minmax(0,1fr); }

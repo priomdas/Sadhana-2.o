@@ -23,7 +23,7 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -95,6 +95,36 @@ test('mentor sharing requires approval, filters fields and is revoked immediatel
  await asUser(db,mentor);
  assert.equal((await rpc(db,'view')).links.length,0);
  assert.equal((await db.query('select * from public.sadhana_documents')).rows.length,0);
+});
+
+test('mentor suggestions exclude only the caller’s pending and accepted mentors by account ID',async t=>{
+ const db=await setup(t);
+ const mentorView=async()=>(await db.query('select public.sadhana_mentor_view() as result')).rows[0].result;
+ await db.query("insert into public.sadhana_roles values ($1,'mentor','Mira'),($2,'mentor','Mira')",[mentor,bob]);
+ await asUser(db,alice);
+ assert.deepEqual(new Set((await mentorView()).mentors.map(item=>item.id)),new Set([mentor,bob]));
+ await rpc(db,'request',{id:mentor,adult:true,name:'Alice',autoProgress:true,detailedProgress:true});
+ const pending=await mentorView();
+ assert.deepEqual(pending.mentors,[{id:bob,name:'Mira'}]);
+ assert.equal(pending.links[0].status,'pending');
+
+ await asUser(db,admin);
+ assert.equal((await mentorView()).mentors.length,2);
+ assert.deepEqual((await mentorView()).links,[]);
+ await asUser(db,mentor);
+ await rpc(db,'approve',{id:pending.links[0].id});
+ await asUser(db,alice);
+ const connected=await mentorView();
+ assert.deepEqual(connected.mentors,[{id:bob,name:'Mira'}]);
+ assert.equal(connected.links[0].status,'approved');
+ assert.equal(connected.links[0].detailedProgress,true);
+
+ await rpc(db,'request',{id:bob,adult:true,name:'Alice'});
+ assert.deepEqual((await mentorView()).mentors,[]);
+ await rpc(db,'revoke',{id:connected.links[0].id});
+ assert.deepEqual((await mentorView()).mentors,[{id:mentor,name:'Mira'}]);
+ await asUser(db,null,'anon');
+ await assert.rejects(mentorView(),/permission denied/);
 });
 
 test('profile setup stores private, revisioned templates and reminders alongside previous records',async t=>{

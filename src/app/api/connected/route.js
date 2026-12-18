@@ -1,4 +1,16 @@
 import { cloud,json,registeredUser,sameOrigin } from '../../../cloud';
+
+async function mentorView(client) {
+ const view=await client.rpc('sadhana_mentor_view');
+ if(!['PGRST202','42883'].includes(view.error?.code))return view;
+
+ // Older deployments identify outgoing links by display name in the workspace view.
+ const legacy=await client.rpc('sadhana_connected',{action:'view'});
+ if(legacy.error)return legacy;
+ const linkedNames=new Set(legacy.data.links.filter(link=>link.mine).map(link=>link.name));
+ return {...legacy,data:{...legacy.data,mentors:legacy.data.mentors.filter(mentor=>!linkedNames.has(mentor.name))}};
+}
+
 export async function POST(request) {
  if(!sameOrigin(request))return json({error:'Invalid origin.'},403);
  const client=await cloud();
@@ -12,7 +24,9 @@ export async function POST(request) {
   ?await client.rpc('sadhana_inbox',{action:body.action,notification_id:body.args?.id??null})
   :body.action==='member-directory'
    ?await client.rpc('sadhana_member_directory',{search:body.args?.search??'',page_offset:body.args?.offset??0})
-   :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
+   :body.action==='mentor-view'
+    ?await mentorView(client)
+    :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
  if(result.error)return json({error:result.error.code==='42501'?'This action requires permission.':'The request could not be completed.'},result.error.code==='42501'?403:400);
  return json(result.data);
 }

@@ -54,25 +54,69 @@ test('Super Admin can add a second role, open progress, and remove one role',asy
  ]);
 });
 
-test('a new mentor request explains and records consent for automatic progress sharing',async({page,context})=>{
+test('mentor suggestions disappear after the last new mentor is requested with consent',async({page,context})=>{
  await mockSignedInWorkspace(context);
  let request;
  await page.route('**/api/connected',route=>{
   const {action,args}=route.request().postDataJSON();
+  if(action==='notifications')return route.fulfill({json:{items:[],unread:0}});
   if(action==='request'){
    request=args;
    return route.fulfill({json:{ok:true}});
   }
-  return route.fulfill({json:{role:null,roles:[],groups:[],mentors:[{id:'mentor-1',name:'Mira'}],links:[]}});
+  const links=[{id:'connected',name:'Madhava',mine:true,status:'approved'}];
+  if(request)links.push({id:'pending',name:'Mira',mine:true,status:'pending'});
+  return route.fulfill({json:{roles:[],groups:[],mentors:request?[]:[{id:'mentor-1',name:'Mira'}],links}});
  });
  await page.goto('/#mentor');
- const send=page.getByRole('button',{name:'Request connection'});
- await page.getByRole('checkbox',{name:/18 or older/}).check();
+ const suggestions=page.getByRole('region',{name:'Suggested mentors'});
+ const connections=page.getByRole('region',{name:'Connections'});
+ await expect(connections.getByText('Madhava')).toBeVisible();
+ await expect(suggestions.getByText('Madhava')).toHaveCount(0);
+ await suggestions.getByRole('button',{name:'Request connection'}).click();
+ const dialog=page.getByRole('dialog',{name:'Request connection'});
+ const send=dialog.getByRole('button',{name:'Send request'});
+ await dialog.getByRole('checkbox',{name:/18 or older/}).check();
  await expect(send).toBeDisabled();
- await page.getByRole('checkbox',{name:/I agree to share/}).check();
+ await dialog.getByRole('checkbox',{name:/I agree to share/}).check();
  await send.click();
  await expect(page.getByText('Request sent.')).toBeVisible();
  expect(request).toMatchObject({id:'mentor-1',adult:true,autoProgress:true,detailedProgress:true});
+ await expect(suggestions).toHaveCount(0);
+ await expect(connections.getByText('Request pending')).toBeVisible();
+ await page.reload();
+ await expect(connections.getByText('Madhava')).toBeVisible();
+ await expect(connections.getByText('Mira')).toBeVisible();
+ await expect(suggestions).toHaveCount(0);
+});
+
+test('a connected mentor stays visible by itself with sharing settings on mobile',async({page,context})=>{
+ await mockSignedInWorkspace(context);
+ await page.setViewportSize({width:390,height:844});
+ const link={id:'connected',name:'Madhava',mine:true,status:'approved',autoProgress:true,detailedProgress:true};
+ await page.route('**/api/connected',route=>{
+  const {action,args}=route.request().postDataJSON();
+  if(action==='notifications')return route.fulfill({json:{items:[],unread:0}});
+  if(action==='mentor-detail'&&args.id===link.id){
+   link.detailedProgress=args.enabled;
+   return route.fulfill({json:{ok:true}});
+  }
+  return route.fulfill({json:{roles:[],groups:[],mentors:[],links:[link]}});
+ });
+ await page.goto('/#mentor');
+ await expect(page.getByRole('region',{name:'Connections'}).getByText('Madhava')).toBeVisible();
+ await expect(page.getByRole('region',{name:'Suggested mentors'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Request connection'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Manage connection'}).click();
+ const settings=page.getByRole('dialog',{name:'Manage connection'});
+ const detailed=settings.getByRole('switch',{name:'Share detailed practice reports'});
+ await expect(detailed).toBeChecked();
+ await detailed.click();
+ await expect(detailed).not.toBeChecked();
+ await settings.getByRole('button',{name:'Close'}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'Manage connection'}).click();
+ await expect(detailed).not.toBeChecked();
 });
 
 test('Admin can select a historical monthly report and print the complete practice log without the directory',async({page,context})=>{
