@@ -65,6 +65,43 @@ test('mobile Home preserves saved dashboard widget order and visibility',async({
  await expect(widgets.nth(2)).toContainText('Today’s Sadhana');
 });
 
+test('mobile notifications open in a sheet and keep reminder controls easy to reach',async({page,context})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.clock.setFixedTime(new Date('2026-12-18T04:00:00Z'));
+ await mockSignedInWorkspace(context,{
+  'prefs:main':{zone:'Asia/Dhaka',quietFrom:'09:00',quietTo:'11:00'},
+  'reminder:chanting':{title:'Morning japa',date:'2026-12-18',time:'07:00',category:'Japa',repeat:'Daily'},
+ });
+ await open(page,'home');
+ const bell=page.getByRole('button',{name:'Notifications',exact:true});
+ const popup=page.getByRole('dialog',{name:'Notifications'});
+ await expect(bell.locator('i')).toHaveText('1');
+ await bell.click();
+ await expect(popup.getByRole('heading',{name:'Notifications'})).toBeFocused();
+ expect(await popup.evaluate(el=>Math.round(el.getBoundingClientRect().bottom))).toBe(844);
+ await page.keyboard.press('Escape');
+ await expect(bell).toBeFocused();
+ await bell.click();
+ await expect(popup.getByText('Morning japa')).toBeVisible();
+ await popup.getByRole('button',{name:'Snooze 10 min'}).click();
+ await expect(popup.getByText('Morning japa')).toHaveCount(0);
+ await popup.getByRole('button',{name:'View all notifications'}).click();
+ await page.getByRole('button',{name:'Reminders',exact:true}).click();
+ await expect(page.getByText('Morning japa')).toBeVisible();
+ await page.getByRole('button',{name:'Add reminder'}).click();
+ await expect(page.getByRole('dialog',{name:'Schedule a reminder'})).toBeVisible();
+ await page.getByRole('button',{name:'Close',exact:true}).click();
+ const notificationViews=page.getByRole('group',{name:'Notification views'});
+ await notificationViews.getByRole('button',{name:'Settings',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Browser alerts'})).toBeVisible();
+ await page.getByLabel('From',{exact:true}).fill('22:00');
+ await page.getByRole('button',{name:'Save quiet hours'}).click();
+ await expect(page.getByText('Quiet hours saved.')).toBeVisible();
+ await page.reload();
+ await notificationViews.getByRole('button',{name:'Settings',exact:true}).click();
+ await expect(page.getByLabel('From',{exact:true})).toHaveValue('22:00');
+});
+
 test('the report chart supports arrow navigation and opens the selected daily record',async({page})=>{
  await open(page,'analytics');
  const chart=page.getByRole('group',{name:'Daily activity chart'});
@@ -125,6 +162,7 @@ test('calendar imports a local Ekadashi and Parana, keeps progress available and
 });
 
 test('selecting Dhaka loads both published years without uploading a file',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-17T06:00:00Z'));
  await page.route('**/api/vaishnava-calendar?city=dhaka',route=>route.fulfill({json:{
   city:'Dhaka',zone:'Asia/Dhaka',years:[
    {year:2026,events:[{date:'2026-12-17',title:'Dhaka 2026 Observance',category:'Festival'}]},

@@ -41,7 +41,9 @@ test('guided setup persists goals, routine, theme and reminders without rewritin
  await open(page,'planner');
  await expect(page.locator('.record-list').getByText('Spiritual lecture hearing',{exact:true})).toBeVisible();
  await open(page,'notifications');
+ await page.getByRole('button',{name:'Reminders',exact:true}).click();
  await expect(page.getByText(/Daily from December 16, 2026/)).toBeVisible();
+ await page.getByRole('button',{name:'Inbox',exact:true}).click();
  await page.getByRole('button',{name:'Mark read',exact:true}).click();
  await expect(page.getByRole('button',{name:'Mark unread',exact:true})).toBeVisible();
  await page.clock.setFixedTime(new Date('2026-12-17T06:00:00Z'));

@@ -13,7 +13,7 @@ npm run dev
 
 Open [the workspace](http://localhost:3000) or [the public welcome page](http://localhost:3000/welcome). Start **Guided setup** in Settings or select **Personalize this workspace** in the profile menu. Choose a lifestyle, dashboard practices, and optional daily inbox reminders. The routine preview uses your chosen hours and starts on the date you apply it. Existing personal events and classes take priority over suggested blocks. To activate the Student Edition, select **Student Devotee** during setup or in Settings.
 
-Manage recurring reminders under **Notifications → Schedule**. Read and snooze state reset for the next daily occurrence. Guided setup schedules inbox reminders with your approval. Browser alerts require separate permission in **Notifications → Preferences**.
+Open the bell to review recent mentor updates, role changes, and due reminders. **View all notifications** opens the full inbox. Use **Reminders** to schedule an alert and **Settings** to configure quiet hours or allow browser alerts while Sadhana is open. Quiet hours pause browser alerts. Due reminders remain in the inbox. Read and snooze state reset for the next daily occurrence.
 
 The service worker runs in production builds. Use the following to test installation and offline behavior on localhost.
 

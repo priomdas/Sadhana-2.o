@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { fixtureUser, mockSignedInWorkspace } from './workspace-fixture.mjs';
 
-test('account activity lights the bell and stays read after reload',async({page,context})=>{
+test('account activity opens from the bell and stays read after reload',async({page,context})=>{
  await mockSignedInWorkspace(context);
  const item={id:1,kind:'mentor_request',detail:'Mira',created_at:'2026-12-17T10:00:00Z',read_at:null};
  await page.route('**/api/connected',route=>{
@@ -10,11 +10,18 @@ test('account activity lights the bell and stays read after reload',async({page,
   return route.fulfill({json:{items:[item],unread:item.read_at?0:1}});
  });
  await page.goto('/');
- const bell=page.getByRole('button',{name:'Notifications'});
- await expect(bell.locator('i')).toHaveCount(1);
+ const bell=page.getByRole('button',{name:'Notifications',exact:true});
+ await expect(bell.locator('i')).toHaveText('1');
  await bell.click();
- await expect(page.getByText('Mentor request received')).toBeVisible();
- await page.getByRole('button',{name:'Mark read',exact:true}).click();
+ const popup=page.getByRole('dialog',{name:'Notifications'});
+ await expect(popup.getByRole('button',{name:'Mentor request received'})).toBeVisible();
+ await expect(page).not.toHaveURL(/#notifications$/);
+ await popup.getByRole('button',{name:'Unread',exact:true}).click();
+ await popup.getByRole('button',{name:'Mark read',exact:true}).click();
+ await expect(popup.getByText('You’re all caught up')).toBeVisible();
+ await popup.getByRole('button',{name:'View all notifications'}).click();
+ await expect(page).toHaveURL(/#notifications$/);
+ await expect(popup).toHaveCount(0);
  await expect(bell.locator('i')).toHaveCount(0);
  await page.reload();
  await expect(page.getByText('Mentor request received')).toBeVisible();

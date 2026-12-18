@@ -27,7 +27,9 @@ export async function mockSignedInWorkspace(context,initial={}) {
   documents.set(key,item);
   await route.fulfill({json:{...item,conflict:false}});
  });
- await context.route('**/api/connected',route=>route.fulfill({json:{role:null,groups:[],mentors:[],links:[]}}));
+ await context.route('**/api/connected',route=>route.fulfill({json:route.request().postDataJSON().action==='notifications'
+  ? {items:[],unread:0}
+  : {role:null,groups:[],mentors:[],links:[]}}));
 }
 
 export const test=base.extend({signedIn:[async({context},use)=>{

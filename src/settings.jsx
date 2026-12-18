@@ -1,9 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { Download, UserRound } from 'lucide-react';
-import { clock, dateLabel, formatTime, id, list, modes, num, themes } from './model.mjs';
-import { reminderRead, reminderState, visibleReminders } from './reminders.mjs';
-import { dateField, field, notesField, RecordEditor, Records, titleField, useRemove } from './practice';
+import { id, list, modes, num, themes } from './model.mjs';
+import { field, RecordEditor, Records } from './practice';
 import { Field, NewButton, PageTop, SectionNote, Tabs, download, useText } from './ui';
 import { Community, Mentor, Admin } from './connected';
 import { AccountSettings } from './account';
@@ -41,50 +40,3 @@ export function Preferences({prefs,docs,savePrefs,open,notify,install,setInstall
  </div><footer><button className="primary">Save preferences</button></footer></form>}
  {mode&&<RecordEditor title="Switch lifestyle mode" description="Review the study and reading targets before applying." entry={mode} close={()=>setMode(null)} fields={[field('mode','Mode',null,{options:modes,required:true}),field('start','Start date','date',{required:true}),field('end','End date','date'),field('study','Study minutes','number',{required:true,min:1,max:1440}),field('reading','Reading minutes','number',{required:true,min:1,max:1440})]} save={v=>{if(v.end&&v.end<v.start)throw new Error('End date must follow start date.');update({['mode:'+id()]:{...v,createdAt:Date.now()}});setMode(null);notify('Lifestyle mode scheduled.');}}/>}</div>;
 }
-export function Notifications({docs,update,notify,today,now,conflicts,resolve,sync,prefs,savePrefs,inbox:accountInbox,inboxError,refreshInbox,go}) {
- const [entry,setEntry]=useState(null);
- const [tab,setTab]=useState('Inbox');
- const items=list(docs,'reminder').sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
- const remove=useRemove(update,notify,'reminder');
- const timestamp=now||Date.now();
- const time=clock(timestamp,prefs.zone);
- const inbox=visibleReminders(docs,today,timestamp,prefs).map(item=>item.reminder);
- async function enableBrowserReminders() {
-   if (!('Notification' in window)) {notify('This browser does not support notifications.');return;}
-   try {
-     const permission=await Notification.requestPermission();
-     savePrefs({browserReminders:permission==='granted'});
-     notify(permission==='granted'?'Browser reminders enabled.':'Browser permission was not granted.');
-   } catch {notify('Browser notification permission is unavailable.');}
- }
- return <div><PageTop eyebrow="Stay on track" title="Notifications" guide="notifications" action={<NewButton onClick={()=>setEntry({date:today,time:'07:00',category:'Japa',repeat:'Once'})}>Add reminder</NewButton>}/>
- <div className="page-stack"><Tabs value={tab} set={setTab} options={['Inbox','Schedule','Preferences']}/>
- {tab==='Inbox'&&<section className="panel form"><h2>Account activity</h2>
- {inboxError&&<p role="alert">{inboxError} <button className="secondary" onClick={()=>refreshInbox()}>Try again</button></p>}
- <Records items={accountInbox.items} empty="No account activity yet" render={item=>{
-  const title=item.kind==='mentor_request'?'Mentor request received':item.kind==='mentor_accepted'?'Mentor request accepted':'New role assigned';
-  const detail=item.kind==='role_granted'?({admin:'Admin',mentor:'Mentor',super_admin:'Super Admin'})[item.detail]:item.detail;
-  return <div><strong>{title} {!item.read_at&&<span className="badge">Unread</span>}</strong><small>{detail} · {new Date(item.created_at).toLocaleString()}</small>
-   <div className="row">{item.kind!=='role_granted'&&<button className="clean-link" onClick={()=>go('mentor')}>Open Mentor Connect</button>}
-   {!item.read_at&&<button className="clean-link" onClick={()=>refreshInbox('notification-read',{id:item.id})}>Mark read</button>}</div>
-  </div>;
- }}/></section>}
- <section className="panel form">{tab==='Preferences'?<><h2>Quiet hours</h2><form className="row" onSubmit={e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));savePrefs(values);notify('Notification preferences saved.');}}><Field label="From"><input type="time" name="quietFrom" defaultValue={prefs.quietFrom||'22:00'}/></Field><Field label="To"><input type="time" name="quietTo" defaultValue={prefs.quietTo||'07:00'}/></Field><button className="secondary">Save quiet hours</button></form><p className="muted">If you enable browser reminders, Sadhana can show a private alert while this workspace is open. The alert leaves reminder titles in the workspace.</p>
- <div><button className="secondary" onClick={prefs.browserReminders?()=>{savePrefs({browserReminders:false});notify('Browser reminders disabled.');}:enableBrowserReminders}>{prefs.browserReminders?'Disable browser reminders':'Enable browser reminders'}</button></div></>:<>
- <h2>{tab==='Inbox'?'Your inbox':'Scheduled reminders'}</h2><Records items={tab==='Inbox'?inbox:items} empty={tab==='Inbox'?'Your inbox is clear':'No scheduled reminders'} description={tab==='Inbox'?'Reminders appear here when they’re due.':'Add a one-off or daily reminder.'} edit={r=>setEntry({...r,repeat:r.repeat||'Once'})} remove={remove} render={r=>{
-  const state=reminderState(r,today,time,timestamp);
-  return <div><strong>{r.title} {tab==='Inbox'&&!state.read&&<span className="badge">Unread</span>}</strong><small>{r.repeat==='Daily'?'Daily from ':''}{dateLabel(r.date,prefs.language)} · {formatTime(r.time)} · {r.category}</small>
-   {tab==='Inbox'&&<div className="row">
-    <button className="clean-link" onClick={()=>update({['reminder:'+r.id]:reminderRead(r,state.occurrence,!state.read)})}>{state.read?'Mark unread':'Mark read'}</button>
-    <button className="clean-link" onClick={()=>{update({['reminder:'+r.id]:{...r,snooze:Date.now()+600000,snoozeOn:state.occurrence}});notify('Snoozed for 10 minutes.');}}>Snooze 10 min</button>
-   </div>}
-  </div>;
- }}/></>}</section>
- {Object.keys(conflicts).length>0&&<section className="panel form"><h2>Sync conflicts</h2><p>Choose which version to keep. Pending changes stay in this browser until resolved.</p>{Object.keys(conflicts).map(key=><div className="row between" key={key}><code>{key}</code><div className="row"><button className="secondary" onClick={()=>resolve(key,'remote')}>Use cloud version</button><button className="primary" onClick={()=>resolve(key,'local')}>Keep this device</button></div></div>)}<button className="secondary" onClick={sync}>Retry sync</button></section>}</div>
- {entry&&<RecordEditor title="Schedule a reminder" close={()=>setEntry(null)} entry={entry} fields={[titleField,{...dateField,label:'Start date'},field('time','Local time','time',{required:true}),field('repeat','Repeat',null,{options:['Once','Daily'],required:true}),field('category','Category',null,{options:['Morning routine','Arati','Japa','Reading','Hearing','Seva','Class','Assignment','Exam','Study','Sleep','Festival','Mentor','Weekly report','Achievement','Other'],required:true}),notesField]} save={v=>{
-  const reset=v.date!==entry.date||v.time!==entry.time||v.repeat!==entry.repeat;
-  const state=reset?{read:false,readOn:null,sent:null,sentOn:null,snooze:null,snoozeOn:null}:{};
-  update({['reminder:'+(entry.id||id())]:{...v,...state}});setEntry(null);notify('Reminder saved.');
- }}/>}</div>;
-}
-

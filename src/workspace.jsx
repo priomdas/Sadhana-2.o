@@ -13,7 +13,8 @@ import Dashboard from './dashboard';
 import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources, QuickPractice } from './practice';
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Planner, Study } from './student';
-import { Preferences, Notifications, Connected } from './settings';
+import { Preferences, Connected } from './settings';
+import { NotificationPopup, Notifications } from './notifications';
 import { canAccessAdministration, connectedApi } from './connected';
 import { AccountEntry, PasswordReset } from './account';
 import Profile from './profile';
@@ -60,9 +61,11 @@ function SignedInWorkspace({storage}) {
  const [activityDate,setActivityDate]=useState('');
  const [quickActivity,setQuickActivity]=useState('');
  const [studySection,setStudySection]=useState('Overview');
+ const [notificationSection,setNotificationSection]=useState('Inbox');
  const [widgetDraft,setWidgetDraft]=useState([]);
  const [drag,setDrag]=useState(null);
  const toastTimeout=useRef(null);
+ const notificationButton=useRef(null);
  const zone=basePrefs.zone || undefined;
  const today=now?dayKey(now,zone):'2026-01-01';
  const activeMode=Object.entries(docs)
@@ -77,6 +80,7 @@ function SignedInWorkspace({storage}) {
    const hash=window.location.hash.slice(1);
    if(special.includes(hash)) {setModal(hash);return;}
    setModal('');
+   if(hash==='notifications')setNotificationSection('Inbox');
    setPage(Object.hasOwn(byKey,hash)?hash:'home');
    if(hash==='study' && window.location.search.includes('student'))setModal('onboarding');
  }
@@ -84,6 +88,7 @@ function SignedInWorkspace({storage}) {
    if (special.includes(key)) {setModal(key);return;}
    if (!Object.hasOwn(byKey,key)) return;
    if(key==='study')setStudySection(options.section||'Overview');
+   if(key==='notifications')setNotificationSection(options.section||'Inbox');
    if(options.date)setDate(options.date);
    else if (key!=='daily') setDate('');
    setModal('');setPage(key);
@@ -170,17 +175,28 @@ function SignedInWorkspace({storage}) {
  const quietFrom=prefs.quietFrom||'22:00';
  const quietTo=prefs.quietTo||'07:00';
  const quiet=quietHours(time,quietFrom,quietTo);
- const [inbox,setInbox]=useState({items:[],unread:0});
+ const [inbox,setInbox]=useState(null);
  const [inboxError,setInboxError]=useState('');
  const inboxRequest=useRef(0);
+ const inboxWrite=useRef(false);
  const userId=account.user.id;
  async function refreshInbox(action='notifications',args) {
+   if(inboxWrite.current)return false;
+   const writing=action==='notification-read';
+   if(writing)inboxWrite.current=true;
    const request=++inboxRequest.current;
    try {
      const result=await connectedApi(userId,action,args);
-     if(request===inboxRequest.current&&Array.isArray(result.items)){setInbox(result);setInboxError('');}
+     if(request!==inboxRequest.current)return false;
+     if(!Array.isArray(result.items))throw new Error('Notifications could not be loaded.');
+     setInbox(result);
+     setInboxError('');
+     return true;
    } catch(error) {
      if(request===inboxRequest.current)setInboxError(error.message);
+     return false;
+   } finally {
+     if(writing)inboxWrite.current=false;
    }
  }
  useEffect(()=>{
@@ -197,8 +213,8 @@ function SignedInWorkspace({storage}) {
      window.removeEventListener('online',refresh);
      document.removeEventListener('visibilitychange',refresh);
    };
- },[userId,page==='notifications']);
- const unread=inbox.unread+messages+(quiet||!now?0:visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length);
+ },[userId]);
+ const unread=(inbox?.unread||0)+messages+visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length;
  useEffect(()=>{
    if (!ready || !now || quiet || !prefs.browserReminders || !('Notification' in window) || Notification.permission!=='granted') return;
    const due=visibleReminders(docs,today,now,prefs).find(item=>item.occurrence===today&&!item.read&&item.canNotify);
@@ -246,7 +262,7 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
+ const props={...storage,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const View=views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
  const customized=prefs.profile!=='Beginner Devotee';
@@ -270,7 +286,8 @@ function SignedInWorkspace({storage}) {
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
     <div className="mobile-brand"><a className="wordmark" href="#home" onClick={pick('home')}><span className="brand-mark"><Lotus size={27}/></span>Sadhana</a></div>
     <div className="toolbar"><span className="sync-chip" role="status">{status}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
-      <button className="icon-btn notify-btn" aria-label="Notifications" onClick={()=>go('notifications')}><Bell size={17}/>{unread>0&&<i/>}</button>
+      <button ref={notificationButton} className="icon-btn notify-btn" aria-label={translate(prefs.language,'Notifications')} aria-haspopup="dialog" aria-expanded={modal==='notifications'} aria-describedby={unread>0?'notification-count':undefined} onClick={()=>{setModal('notifications');void refreshInbox();}}><Bell size={17} aria-hidden="true"/>{unread>0&&<i className="notification-counter" aria-hidden="true">{unread>99?'99+':unread}</i>}</button>
+      {unread>0&&<span id="notification-count" hidden>{translate(prefs.language,'{count} unread',{count:unread})}</span>}
       <button className="avatar" aria-label="Open profile" onClick={()=>go('account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
@@ -278,6 +295,7 @@ function SignedInWorkspace({storage}) {
    </main>
    </div>
    <nav className="mobile-nav" aria-label="Mobile navigation">{mobile.map(key=>{const {label,Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={page===key?'page':undefined}><Icon/>{translate(prefs.language,({daily:'Sadhana',study:'Study',journey:'Journey'})[key]||label)}</a>;})}<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button></nav>
+   {modal==='notifications'&&<NotificationPopup {...props} close={()=>{setModal('');requestAnimationFrame(()=>notificationButton.current?.focus({preventScroll:true}));}}/>}
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>
     <nav className="more-navigation" aria-label="All workspace pages">
      {mobileGroups.map(([label,entries])=><section key={label}><h3>{translate(prefs.language,label)}</h3><div>{entries.filter(key=>key!=='admin'||canAdmin).map(key=>{const {label:title,Icon}=byKey[key];return <a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{translate(prefs.language,title)}</a>;})}</div></section>)}
