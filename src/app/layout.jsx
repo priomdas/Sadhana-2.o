@@ -8,6 +8,7 @@ import './notifications.css';
 import './sadhana-first.css';
 import './account-hub.css';
 import './unified.css';
+import './public-info.css';
 export const metadata = {
   title: 'Sadhana — Your Daily Spiritual Journey',
   description: 'A quiet space for your daily devotional practice, study, and reflection.',

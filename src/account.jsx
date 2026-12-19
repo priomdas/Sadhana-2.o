@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LockKeyhole } from 'lucide-react';
+import { PublicLinks } from './app/public-links';
 import { removeWorkspace } from './browser-store.mjs';
 import { ErrorMessage, Field, Loading, Lotus, Modal, useText } from './ui';
 
@@ -57,7 +58,7 @@ function AuthForm({mode,account,refresh,notice='',heading=false,onReset}) {
   {message&&<p className="status" role="status">{t(message)}</p>}
   {error&&<ErrorMessage>{t(error)}</ErrorMessage>}
   <button className="primary" disabled={busy}><LockKeyhole size={16} aria-hidden="true"/>{t(busy?'Please wait…':labels[action])}</button>
-  {showGoogle&&<><button className="secondary" type="button" disabled={busy||!account.googleEnabled} onClick={event=>send('google',{remember:event.currentTarget.form.elements.remember?.checked??true})}>{t('Continue with Google')}</button>
+  {showGoogle&&<>{account.googleEnabled&&<p className="muted auth-hint">Google shares your account ID, email and basic profile so Sadhana can identify your account. <Link className="public-inline" href="/privacy#google">How we use this data</Link></p>}<button className="secondary" type="button" disabled={busy||!account.googleEnabled} onClick={event=>send('google',{remember:event.currentTarget.form.elements.remember?.checked??true})}>{t('Continue with Google')}</button>
    {!account.googleEnabled&&<p className="muted auth-hint">{t('Google sign-in is currently unavailable. You can continue with email.')}</p>}</>}
   {action!=='reset'&&<div className="row auth-shortcuts">{Object.entries(shortcuts).filter(([key])=>key!==action).map(([key,label])=>
    <button className="clean-link" key={key} type="button" disabled={busy} onClick={()=>{setAction(key);setMessage('');setError('');}}>{t(label)}</button>)}</div>}
@@ -92,7 +93,7 @@ export function AccountEntry({account,refresh}) {
      <p className="muted">{t(account.unavailable?'Connect to the internet and try again to sign in.':'Account service requires a Supabase configuration.')}</p>
      {account.unavailable&&<button type="button" className="secondary" disabled={retrying} onClick={async()=>{setRetrying(true);await refresh();setRetrying(false);}}>{t('Try again')}</button>}
     </div>}
-   <Link href="/welcome" className="clean-link">{t('About Sadhana')}</Link>
+   <PublicLinks/>
   </section>
  </main>;
 }
