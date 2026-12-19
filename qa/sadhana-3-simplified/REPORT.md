@@ -22,7 +22,7 @@ This is a local review branch. The stable application is commit 563fd6e, tagged 
 
 ## Validation
 
-The production build, 21 Node and database tests, and 54 Playwright tests passed. Browser cases cover the four Student combinations, cross-browser preference recovery with fixtures, offline Simple Mode logging, timed Japa, overnight rest, and the existing authentication and Study flows. The migration was exercised in embedded PostgreSQL with existing mentor and admin permissions.
+The production build, 21 Node and database tests, and 55 Playwright tests passed. Browser cases cover the four Student combinations, cross-browser preference recovery with fixtures, offline Simple Mode logging, timed Japa, overnight rest, and the existing authentication and Study flows. They also verify that the release notice can be dismissed once per account and reopened from My Account. The migration was exercised in embedded PostgreSQL with existing mentor and admin permissions.
 
 The [automated visual audit](results.json) captured 20 screen states at six mobile widths, tablet and desktop. It reported zero horizontal viewport overflows, uncaught page errors or axe violations in those states. The before screenshots come from the checked-in V2 mobile refinement audit. The after screenshots use isolated browser fixtures.
 

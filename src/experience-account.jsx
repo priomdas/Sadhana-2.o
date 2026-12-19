@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Bell, BookOpen, ChevronRight, Compass, Heart, Settings2, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BookOpen, ChevronRight, Compass, Heart, Settings2, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { SignOut } from './account';
 import { essentialActivities } from './essential-model.mjs';
 import { optionalModules } from './experience.mjs';
@@ -112,7 +112,7 @@ export default function ExperienceAccount({prefs,experience,savePrefs,go,open,no
    <div className="v3-section-head"><h2>{t('Preferences and connections')}</h2></div>
    <label className="v3-toggle v3-text-toggle"><span><strong>{t('Comfortable reading size')}</strong></span><input type="checkbox" role="switch" checked={Boolean(prefs.largeText)} onChange={event=>savePrefs({largeText:event.target.checked})}/></label>
    <ul className="v3-account-links">{actions.map(([route,label,Icon])=><li key={route}><button type="button" onClick={()=>go(route)}><Icon size={18} aria-hidden="true"/><span>{t(label)}</span><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul>
-   <div className="row"><button className="secondary" onClick={()=>open({modal:'onboarding'})}>{t('Guided setup')}</button><SignOut user={user} pending={pending} endSession={endSession}/></div>
+   <div className="row"><button className="secondary" onClick={()=>open({modal:'onboarding'})}>{t('Guided setup')}</button><button className="secondary" onClick={()=>open({modal:'release-notice'})}><Sparkles size={16} aria-hidden="true"/>{t('What’s new')}</button><SignOut user={user} pending={pending} endSession={endSession}/></div>
   </section>
   {newActivity&&<Modal title="Add a custom activity" close={()=>setNewActivity(false)} className="mobile-sheet" focusHeading>
    <form className="form" onSubmit={event=>{

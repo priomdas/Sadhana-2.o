@@ -22,6 +22,8 @@ import BasicAnalysis from './basic-analysis';
 import { experienceFor, moduleForRoute } from './experience.mjs';
 import { ModuleDisabled } from './experience-account';
 import { historicalGoal } from './essential-model.mjs';
+import { release } from './release.mjs';
+import ReleaseNotice from './release-notice';
 
 const Dashboard=dynamic(()=>import('./dashboard'),{loading:Loading});
 const Planner=dynamic(()=>import('./student').then(module=>module.Planner),{loading:Loading});
@@ -93,10 +95,11 @@ function SignedInWorkspace({storage}) {
  function update(changes) {
    if(!ready)return;
    const initialize=!docs['prefs:main']&&!experience.existing;
-   writeDocs(initialize?{'prefs:main':{...basePrefs,interfaceMode:'simple',modules:experience.modules},...changes}:changes);
+   writeDocs(initialize?{'prefs:main':{...basePrefs,interfaceMode:'simple',modules:experience.modules,lastSeenRelease:release.revision},...changes}:changes);
  }
  function savePrefs(values,changes={}) {
-   const initial={interfaceMode:experience.mode,modules:experience.modules};
+   const initial={interfaceMode:experience.mode,modules:experience.modules,
+    ...(!Object.keys(docs).length?{lastSeenRelease:release.revision}:{})};
    const goalChange=values.goal&&Number(values.goal)!==Number(basePrefs.goal);
    update({...changes,...(goalChange?{['goal-target:'+today]:{goal:Number(values.goal)}}:{}),
     'prefs:main':{...basePrefs,...initial,...values}});
@@ -304,6 +307,12 @@ function SignedInWorkspace({storage}) {
  const simpleKeys=['home','analysis',...(student?['study']:[]),'calendar','me'];
  const mobile=simple?simpleKeys:student?['home','daily','study','journey']:['home','daily','journey','resources'];
  const immersive=page==='focus'&&Boolean(docs['timer:active']);
+ const noticeDue=ready&&Object.keys(docs).length>0&&Number(basePrefs.lastSeenRelease||0)<release.revision;
+ const showNotice=ready&&(modal==='release-notice'||noticeDue&&!modal&&!immersive&&status!=='Ready to sync');
+ function dismissNotice() {
+   if(noticeDue)savePrefs({lastSeenRelease:release.revision});
+   close();
+ }
  const sidebarToggleLabel=translate(prefs.language,collapsed?'Expand navigation':'Collapse navigation');
  const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey',sadhana:'daily',analysis:'journey'})[page]||'more';
  const navTitle=key=>translate(prefs.language,({home:simple?'Sadhana':'Home',daily:'Sadhana',study:'Study',journey:'Journey'})[key]||byKey[key].label);
@@ -334,6 +343,7 @@ function SignedInWorkspace({storage}) {
    </div>
    <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}{!simple&&<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button>}</nav>
    {modal==='notifications'&&<NotificationPopup {...props} close={()=>{setModal('');requestAnimationFrame(()=>notificationButton.current?.focus({preventScroll:true}));}}/>}
+   {showNotice&&<ReleaseNotice close={dismissNotice} openAccount={()=>{dismissNotice();go('me');}}/>}
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>
     <nav className="more-navigation" aria-label="All workspace pages">
      {mobileGroups.map(([label,entries])=><section key={label}><h3>{translate(prefs.language,label)}</h3><div>{entries.filter(available).map(key=>{const {label:title,Icon}=byKey[key];return <a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}><Icon size={18}/>{translate(prefs.language,title)}</a>;})}</div></section>)}

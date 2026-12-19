@@ -312,6 +312,16 @@ const essentialEntries = [
  ['Wake-up reminder','জেগে ওঠার রিমাইন্ডার','जागने का रिमाइंडर'],
  ['Bedtime is after the wake-up time. Check the dates and times.','শয্যা গ্রহণের সময় জেগে ওঠার পরের। তারিখ ও সময় মিলিয়ে দেখো।','सोने का समय जागने के बाद है। तारीख और समय जाँचें।'],
  ['Hare Krishna! Your chanting goal is complete.','হরে কৃষ্ণ! জপের লক্ষ্য পূরণ হয়েছে।','हरे कृष्ण! जप का लक्ष्य पूरा हो गया।'],
+ ['What’s new in Sadhana {version}?','সাধনা {version}-এ নতুন কী?','साधना {version} में नया क्या है?'],
+ ['Daily Sadhana on Home','হোমেই দৈনিক সাধনা','मुखपृष्ठ पर दैनिक साधना'],
+ ['Log Japa, Arati, reading, and sleep in Simple Mode.','সহজ মোডে জপ, আরতি, গ্রন্থ অধ্যয়ন আর ঘুমের সময় লেখো।','सरल मोड में जप, आरती, पाठ और नींद दर्ज करें।'],
+ ['Analysis and history','সাধনার হিসাব ও আগের দিনগুলো','विश्लेषण और इतिहास'],
+ ['See your weekly or monthly summary and open past days.','সপ্তাহ বা মাসের হিসাব দেখো, আগের দিনের রেকর্ডও খুলতে পারো।','साप्ताहिक या मासिक सारांश देखें और पिछले दिन खोलें।'],
+ ['Study Management is optional','পড়াশোনা ব্যবস্থাপনা ঐচ্ছিক','पढ़ाई प्रबंधन वैकल्पिक है'],
+ ['Turn on Study Management or switch to Advanced Mode from My Account.','আমার অ্যাকাউন্ট থেকে পড়াশোনা ব্যবস্থাপনা চালু করো বা বিস্তারিত মোডে যাও।','मेरे खाते से पढ़ाई प्रबंधन चालू करें या विस्तृत मोड चुनें।'],
+ ['What’s new','নতুন কী','नया क्या है'],
+ ['Open My Account','আমার অ্যাকাউন্ট খোলো','मेरा खाता खोलें'],
+ ['Got it','বুঝেছি','समझ गया'],
 ];
 
 entries.push(...essentialEntries);

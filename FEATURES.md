@@ -9,6 +9,7 @@
 | Sleep | Shared wake-date rest records, legacy compatibility, independently recorded sleep and estimated rest, time-zone and DST handling, and optional daily reminders | One linked rest interval per wake date. Browser alerts use the existing open-app delivery mechanism. |
 | Basic Analysis | Periods, recorded-day and goal denominators, time bands, attendance, duration summaries, sleep metrics, weekly display, history, print and CSV | Historical dates with unknown goals stay outside target totals. Sleep target counts use current target clocks. |
 | Connected features | Existing calendar sources, account access, mentor reports and role rules. Migration 008 adds generic attendance to the existing report allowlists. | Apply migration 008 to staging and verify with authorized accounts before rollout. |
+| Update notice | Existing accounts see a release notice after the workspace opens. The acknowledgement syncs in account preferences and the notice can be reopened from My Account. | Verify acknowledgement across devices on the staging deployment. |
 
 See the [review report](qa/sadhana-3-simplified/REPORT.md) for test results and screenshots.
 

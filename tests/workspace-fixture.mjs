@@ -1,9 +1,11 @@
 import { test as base } from '@playwright/test';
+import { release } from '../src/release.mjs';
 
 export const fixtureUser={id:'df2b407b-7bd6-431e-a179-641fca44cb5b',email:'devotee@example.test'};
 
 export async function mockSignedInWorkspace(context,initial={},fresh=false) {
- const records=fresh?initial:{'prefs:main':{name:''},...initial};
+ const records=fresh?{...initial}:{'prefs:main':{name:''},...initial};
+ if(records['prefs:main'])records['prefs:main']={lastSeenRelease:release.revision,...records['prefs:main']};
  const documents=new Map(Object.entries(records).map(([key,value])=>[key,{key,value,revision:1}]));
  let user=fixtureUser;
  await context.route('**/api/auth',async route=>{

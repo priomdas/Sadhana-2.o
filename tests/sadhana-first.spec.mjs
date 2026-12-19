@@ -4,6 +4,35 @@ import { mockSignedInWorkspace } from './workspace-fixture.mjs';
 const date='2026-12-19';
 const fixed=new Date(date+'T09:00:00Z');
 
+test('the update notice is acknowledged per account and can be reopened from My Account',async({page,context,browser})=>{
+ const cloud=await mockSignedInWorkspace(context,{'prefs:main':{name:'Mira',interfaceMode:'simple',lastSeenRelease:2}},true);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.0?'});
+ await expect(notice.getByRole('heading')).toBeFocused();
+ await expect(notice.getByText('Study Management is optional')).toBeVisible();
+ await notice.getByRole('button',{name:'Got it'}).click();
+ await expect(notice).toHaveCount(0);
+ await expect.poll(()=>cloud.get('prefs:main')?.value.lastSeenRelease).toBe(3);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
+ await expect(notice).toHaveCount(0);
+ await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'My Account'}).click();
+ await page.getByRole('button',{name:'What’s new',exact:true}).click();
+ await expect(notice).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(notice).toHaveCount(0);
+
+ const second=await browser.newContext();
+ try{
+  await mockSignedInWorkspace(second,{'prefs:main':cloud.get('prefs:main').value},true);
+  const other=await second.newPage();
+  await other.goto('/');
+  await expect(other.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
+  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.0?'})).toHaveCount(0);
+ }finally{await second.close();}
+});
+
 test('a new mobile devotee can log three common activities from the daily chart',async({page,context},testInfo)=>{
  const cloud=await mockSignedInWorkspace(context,{},true);
  await page.clock.setFixedTime(fixed);
@@ -18,7 +47,7 @@ test('a new mobile devotee can log three common activities from the daily chart'
  await page.getByRole('button',{name:'Log Grantha Adhyayan',exact:true}).click();
  await page.getByRole('dialog',{name:'Log reading'}).getByRole('button',{name:'15 min',exact:true}).click();
  testInfo.annotations.push({type:'timed browser workflow',description:`${Math.round(performance.now()-start)} ms for four browser actions, excluding human reading and decision time`});
- await expect.poll(()=>cloud.get('prefs:main')?.value.interfaceMode).toBe('simple');
+ await expect.poll(()=>cloud.get('prefs:main')?.value).toMatchObject({interfaceMode:'simple',lastSeenRelease:3});
  await expect.poll(()=>cloud.get('day:'+date)?.value.arati).toBe('Attended');
  await expect.poll(()=>[...cloud.keys()].filter(key=>key.startsWith('round:')).length).toBe(1);
  await expect.poll(()=>[...cloud.values()].find(row=>row.value?.kind==='reading')?.value.minutes).toBe(15);
