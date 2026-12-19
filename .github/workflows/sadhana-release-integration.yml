@@ -1,0 +1,48 @@
+name: SADHANA isolated release integration
+
+on:
+  push:
+    branches: [qa/sadhana-3-supabase-integration]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SADHANA_ORIGIN: http://127.0.0.1:3000
+      SADHANA_ALLOW_LOCAL_HTTP: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Start an isolated Supabase stack
+        run: |
+          npx --yes supabase@3.7.0 init
+          sed -i '0,/"enable_confirmations": false/s//"enable_confirmations": true/' supabase/config.jsonc
+          sed -i 's@"https://127.0.0.1:3000"@"http://127.0.0.1:3000/**"@' supabase/config.jsonc
+          npx --yes supabase@3.7.0 start > "$RUNNER_TEMP/supabase-start.log" 2>&1 || {
+            tail -n 80 "$RUNNER_TEMP/supabase-start.log"
+            exit 1
+          }
+          npx --yes supabase@3.7.0 status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            | sed -n 's/^NEXT_PUBLIC_SUPABASE_\(URL\|PUBLISHABLE_KEY\)="\(.*\)"$/NEXT_PUBLIC_SUPABASE_\1=\2/p' >> "$GITHUB_ENV"
+      - name: Test the production build with local Auth and Postgres
+        run: |
+          test "$NEXT_PUBLIC_SUPABASE_URL" = http://127.0.0.1:54321
+          test -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          npm run build
+          npm start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/sadhana.log" 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS "$SADHANA_ORIGIN/api/auth" > /dev/null; then break; fi
+            if [ "$attempt" = 30 ]; then cat "$RUNNER_TEMP/sadhana.log"; exit 1; fi
+            sleep 1
+          done
+          node qa/sadhana-3-simplified/supabase-integration.mjs
