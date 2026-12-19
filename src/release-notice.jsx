@@ -5,9 +5,9 @@ import { release } from './release.mjs';
 import { Lotus, Modal, useText } from './ui';
 
 const updates=[
- [Lotus,'Daily Sadhana on Home','Log Japa, Arati, reading, and sleep in Simple Mode.'],
+ [Lotus,'My Account','Find goals, tools and settings in My Account.'],
  [ChartNoAxesColumnIncreasing,'Analysis and history','See your weekly or monthly summary and open past days.'],
- [GraduationCap,'Study Management is optional','Turn on Study Management or switch to Advanced Mode from My Account.'],
+ [GraduationCap,'Study Management is optional','Choose optional tools in My features, then Manage features.'],
 ];
 
 export default function ReleaseNotice({close,openAccount}) {

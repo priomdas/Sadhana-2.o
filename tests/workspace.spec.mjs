@@ -132,7 +132,9 @@ test('an independent study module exposes navigation and stores an assignment',a
  await page.getByLabel('Lifestyle profile').selectOption('Student Devotee');
  await page.getByRole('button',{name:'Save profile'}).click();
  await expect(page.getByRole('link',{name:'Study Hub',exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'App experience',exact:true}).click();
+ await page.getByRole('button',{name:'My Account',exact:true}).click();
+ await page.getByRole('button',{name:/My features/}).click();
+ await page.getByRole('button',{name:'Manage features'}).click();
  await page.getByRole('switch',{name:/Study Management/}).click();
  await page.getByRole('link',{name:'Study Hub',exact:true}).click();
  await page.getByRole('button',{name:'Assignments',exact:true}).click();

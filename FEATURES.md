@@ -60,3 +60,19 @@ Coverage is mapped to the numbered sections in the supplied brief. The workspace
 | 36–39 · Data, security and performance | PostgreSQL documents with owner-only RLS, relational connected features, origin checks, audit events, recovery queue, accessible controls and responsive smoke tests | Normalized per-module data tables, full accessibility/performance review, managed private object storage and public deployment hardening |
 | 40–41 · Landing and Admin | Public welcome page, group publishing, moderation, aggregate usage and audit list. The Super Admin can assign roles independently. Admins can view and print weekly and monthly per-user practice reports. | Apply migration 004 and verify hosted reports with synced data and accounts for each role. Temple, calendar, and resource administration remain open. |
 | 42–46 · Verification and delivery | Automated logic, migration and browser tests, screenshots, source, app assets, setup and privacy docs | Hosted Supabase auth and sync verification, full deployment and complete end-to-end acceptance |
+
+
+## SADHANA 3.2 Account refinement
+
+- [x] Compact profile hub and categorized personal navigation.
+- [x] Dedicated experience, spiritual goals, activities, enabled tools and feature management pages.
+- [x] Appearance/language previews and dedicated readability/animation controls.
+- [x] Existing notification, profile, privacy, export and account-deletion functionality retained.
+- [x] Role-based management destinations with existing server authorization.
+- [x] EN/BN/HI account labels and theme support.
+- [x] Local production build, 59 browser tests and 21 data/logic tests passing.
+- [x] Before/after screenshots and 30 automated visual/accessibility checks.
+- [ ] Owner approval and hosted release verification.
+- [ ] Physical-device assistive-technology and installed-PWA checks.
+
+See qa/sadhana-3.2-account-refinement/REPORT.md for evidence, routes and limitations.

@@ -136,6 +136,7 @@ export function AccountSettings({user,pending,endSession}) {
  const close=()=>{if(!busy){setConfirming(false);setConfirmed(false);}};
  return <section className="panel form"><h2>{t('Account')}</h2>
   <p className="muted">{user.email}</p>
+  {user.providers?.length>0&&<p>{t('Sign-in methods')} · {user.providers.map(provider=>provider==='google'?'Google':t('Email')).join(', ')}</p>}
   <div className="account-danger">
    <h3>{t('Delete account')}</h3><p>{t('Permanently remove your account and its cloud records.')}</p>
    <button type="button" className="secondary danger" onClick={()=>setConfirming(true)}>{t('Delete account')}</button>

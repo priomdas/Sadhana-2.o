@@ -109,17 +109,18 @@ function ManageMentorConnection({link,close,busy,error,perform,encourage}) {
  </Modal>;
 }
 
-export function Mentor({user,open,notify,prefs,docs,today}) {
+export function Mentor({user,open,notify,prefs,docs,today,accountSection,access}) {
  const t=useText();
  const state=useConnected(user,notify,'mentor-view');
  const [dialog,setDialog]=useState(null);
- const links=state.data?.links||[];
- const mentors=state.data?.mentors||[];
+ const dashboard=accountSection==='dashboard'&&access?.mentor;
+ const links=(state.data?.links||[]).filter(link=>!dashboard||!link.mine);
+ const mentors=dashboard?[]:state.data?.mentors||[];
  const selectedLink=links.find(link=>link.id===dialog?.id);
  const selectedMentor=mentors.find(mentor=>mentor.id===dialog?.id);
  const close=()=>setDialog(null);
  function show(kind,id) {state.clearError();setDialog({kind,id});}
- return <div className="mentor-page"><PageTop title="Mentor Connect" guide="mentor"/><Gate {...state} user={user} open={open} description="Sign in to review your mentor connections."/>
+ return <div className="mentor-page"><PageTop title={dashboard?"Mentor dashboard":"Mentor Connect"} guide="mentor"/><Gate {...state} user={user} open={open} description="Sign in to review your mentor connections."/>
   {state.data&&<div className="page-stack">
    {state.error&&!dialog&&<ErrorMessage>{state.error}</ErrorMessage>}
    {links.length>0&&<section className="panel form" aria-labelledby="mentor-connections"><h2 id="mentor-connections">{t('Connections')}</h2>
@@ -152,7 +153,7 @@ export function Mentor({user,open,notify,prefs,docs,today}) {
      <div className="mentor-actions"><button className="secondary" onClick={()=>show('request',mentor.id)}>{t('Request connection')}</button></div>
     </li>)}</ul>
    </section>}
-   {!links.length&&!mentors.length&&<section className="panel"><Empty title="No mentor connections yet" description="New mentors will appear here when available." Icon={Link2}/></section>}
+   {!links.length&&!mentors.length&&<section className="panel"><Empty title="No mentor connections yet" description={dashboard?"Incoming requests will appear here.":"New mentors will appear here when available."} Icon={Link2}/></section>}
   </div>}
   {dialog?.kind==='request'&&selectedMentor&&<MentorRequest mentor={selectedMentor} close={close} busy={state.busy} error={state.error} send={async()=>{
    if(await state.perform('request',{id:selectedMentor.id,adult:true,autoProgress:true,detailedProgress:true,name:(prefs.spiritual||prefs.name||'Devotee').slice(0,100)},'Request sent.'))close();

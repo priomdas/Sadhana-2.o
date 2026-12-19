@@ -18,7 +18,7 @@ export async function GET() {
   const [{data,error},googleEnabled]=await Promise.all([client.auth.getUser(),googleAvailable()]);
   if (error && ![400,401,403].includes(error.status)) return json({error:'Account service unavailable.'},503);
   const user=registeredUser(data.user);
-  return json({configured:true,googleEnabled,user:user?{id:user.id,email:user.email,name:user.user_metadata?.name}:null});
+  return json({configured:true,googleEnabled,user:user?{id:user.id,email:user.email,name:user.user_metadata?.name,providers:[...new Set((user.identities||[]).map(identity=>identity.provider).filter(provider=>['google','email'].includes(provider)))]}:null});
 }
 export async function POST(request) {
   if (!sameOrigin(request)) return json({error:'Invalid origin.'},403);

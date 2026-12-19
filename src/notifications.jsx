@@ -137,9 +137,13 @@ export function Notifications({docs,update,notify,today,conflicts,resolve,sync,p
   <Tabs value={tab} set={setNotificationSection} options={tabs} label="Notification views"/>
   {tab==='Inbox'&&<section className="panel notification-list-panel"><Inbox {...props} docs={docs} today={today} prefs={prefs} update={update} notify={notify}/></section>}
   {tab==='Reminders'&&<section className="panel form"><h2>{t('Scheduled reminders')}</h2>
-   <Records items={reminders} empty="No scheduled reminders" description="Add a one-off or daily reminder." edit={item=>setEntry({...item,repeat:item.repeat||'Once'})} remove={remove} render={item=><div>
+   {[...new Set(reminders.map(item=>item.category))].map(category=>{
+    const inactive=(['Study','Exam','Assignment','Class'].includes(category)&&!prefs.enabledModules.study)||(category==='Achievement'&&!prefs.enabledModules.achievements);
+    return <div key={category} className={inactive?'muted':''}><h3>{t(category)}{inactive?' · '+t('Feature hidden'):''}</h3>
+    <Records items={reminders.filter(item=>item.category===category)} empty="No scheduled reminders" description="Add a one-off or daily reminder." edit={item=>setEntry({...item,repeat:item.repeat||'Once'})} remove={remove} render={item=><div>
     <strong>{item.title}</strong><small>{item.repeat==='Daily'?t('Daily from')+' ':''}{dateLabel(item.date,prefs.language)} · {formatTime(item.time,prefs.language)} · {t(item.category)}</small>
-   </div>}/>
+   </div>}/></div>})}
+   {!reminders.length&&<p>{t('No scheduled reminders')} · {t('Add a one-off or daily reminder.')}</p>}
   </section>}
   {tab==='Settings'&&<NotificationSettings prefs={prefs} savePrefs={savePrefs} notify={notify}/>}
   {tab==='Sync conflicts'&&<section className="panel form"><h2>{t('Sync conflicts')}</h2><p>{t('Choose which version to keep. Pending changes stay in this browser until resolved.')}</p>

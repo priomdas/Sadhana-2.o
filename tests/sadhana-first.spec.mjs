@@ -8,7 +8,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
  const cloud=await mockSignedInWorkspace(context,{'prefs:main':{name:'Mira',interfaceMode:'simple',lastSeenRelease:2}},true);
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
- const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.0?'});
+ const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.2?'});
  await expect(notice.getByRole('heading')).toBeFocused();
  await expect(notice.getByText('Study Management is optional')).toBeVisible();
  await notice.getByRole('button',{name:'Got it'}).click();
@@ -29,7 +29,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
   const other=await second.newPage();
   await other.goto('/');
   await expect(other.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
-  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.0?'})).toHaveCount(0);
+  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.2?'})).toHaveCount(0);
  }finally{await second.close();}
 });
 
@@ -72,6 +72,7 @@ test('student onboarding and mode switching keep Study Management independent an
  await expect(nav.getByRole('link',{name:'Study',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Add a round',exact:true}).click();
  await nav.getByRole('link',{name:'My Account'}).click();
+ await page.goto('/#me/manage');
  const study=page.getByRole('switch',{name:/Study Management/});
  await study.click();
  await expect(nav.getByRole('link',{name:'Study',exact:true})).toBeVisible();
@@ -82,20 +83,24 @@ test('student onboarding and mode switching keep Study Management independent an
  await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.getByText('Read chapter two')).toBeVisible();
  await nav.getByRole('link',{name:'My Account'}).click();
+ await page.goto('/#me/experience');
  await page.getByRole('radio',{name:/Advanced Mode/}).click();
+ await page.goto('/#me/manage');
  await study.click();
  await page.goto('/#home');
  await expect(page.getByRole('button',{name:'Customize dashboard'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Study today'})).toHaveCount(0);
- await page.goto('/#me');
+ await page.goto('/#me/manage');
  await study.click();
  await expect(study).toBeChecked();
  await page.goto('/#home');
  await expect(page.getByRole('heading',{name:'Study today'})).toBeVisible();
  await page.goto('/#me');
+ await page.getByRole('button',{name:/App experience/}).click();
  await page.getByRole('radio',{name:/Simple Mode/}).click();
  await expect.poll(()=>cloud.get('prefs:main')?.value.interfaceMode).toBe('simple');
  await page.reload();
+ await page.goto('/#me/manage');
  await expect(study).toBeChecked();
  await nav.getByRole('link',{name:'Sadhana'}).click();
  await expect(page.locator('.v3-progress-rounds')).toContainText('1 / 16');
@@ -141,6 +146,7 @@ test('historical chanting, multiple hearing sessions and overnight rest use shar
  await expect(page.getByRole('heading',{name:'Daily Sadhana',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:/Edit bedtime/})).toBeVisible();
  await page.goto('/#me');
+ await page.getByRole('button',{name:/App experience/}).click();
  await page.getByRole('radio',{name:/Advanced Mode/}).click();
  await page.goto('/#japa');
  const afternoon=page.locator('.record-list li').filter({hasText:'Afternoon'});
@@ -160,9 +166,13 @@ test('an existing account retains preferences and optional records on another br
  });
  await page.clock.setFixedTime(fixed);
  await page.goto('/#me');
+ await page.getByRole('button',{name:/App experience/}).click();
  await expect(page.getByRole('radio',{name:/Advanced Mode/})).toBeChecked();
+ await page.goto('/#me/manage');
  await expect(page.getByRole('switch',{name:/Study Management/})).toBeChecked();
+ await page.goto('/#me/experience');
  await page.getByRole('radio',{name:/Simple Mode/}).click();
+ await page.goto('/#me/manage');
  await page.getByRole('switch',{name:/Study Management/}).click();
  await page.getByRole('switch',{name:/Journal/}).click();
  await expect.poll(()=>cloud.get('prefs:main')?.value).toMatchObject({interfaceMode:'simple',goal:24,theme:'Mayapur',modules:{study:false,journal:false}});
@@ -190,7 +200,7 @@ test('an existing account retains preferences and optional records on another br
 test('bedtime reminders use the existing reminder store and Simple logs queue offline',async({page,context})=>{
  const cloud=await mockSignedInWorkspace(context,{'prefs:main':{interfaceMode:'simple',sleep:'22:15'}},true);
  await page.clock.setFixedTime(fixed);
- await page.goto('/#me');
+ await page.goto('/#me/goals');
  await page.getByRole('button',{name:'Bedtime reminder',exact:true}).click();
  const editor=page.getByRole('dialog',{name:'Schedule a reminder'});
  await expect(editor.getByLabel('Local time',{exact:true})).toHaveValue('22:15');

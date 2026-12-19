@@ -62,7 +62,7 @@ function SignedInWorkspace({storage}) {
  const experience=experienceFor(docs);
  const simple=experience.mode==='simple';
  const [page,setPage]=useState(()=>{
-   const hash=location.hash.slice(1);
+   const hash=location.hash.slice(1).split('/')[0];
    return !special.includes(hash)&&Object.hasOwn(byKey,hash)?hash:'home';
  });
  const [collapsed,setCollapsed]=useState(false);
@@ -78,7 +78,7 @@ function SignedInWorkspace({storage}) {
  const [studySection,setStudySection]=useState('Overview');
  const [notificationSection,setNotificationSection]=useState('Inbox');
  const [reminderDraft,setReminderDraft]=useState(null);
- const [accountSection,setAccountSection]=useState('');
+ const [accountSection,setAccountSection]=useState(()=>location.hash.split('/')[1]||'');
  const [widgetDraft,setWidgetDraft]=useState([]);
  const [drag,setDrag]=useState(null);
  const toastTimeout=useRef(null);
@@ -105,11 +105,11 @@ function SignedInWorkspace({storage}) {
     'prefs:main':{...basePrefs,...initial,...values}});
  }
  function handleHash() {
-   const hash=window.location.hash.slice(1);
+   const [hash,section]=window.location.hash.slice(1).split('/');
    if(special.includes(hash)) {setModal(hash);return;}
+   setAccountSection(hash==='me'||hash==='mentor'?section||'':'');
    setModal('');
    if(hash==='notifications')setNotificationSection('Inbox');
-   if(hash==='me')setAccountSection('');
    setPage(Object.hasOwn(byKey,hash)?hash:'home');
    if(hash==='study' && window.location.search.includes('student'))setModal('onboarding');
  }
@@ -121,11 +121,15 @@ function SignedInWorkspace({storage}) {
      setNotificationSection(options.section||'Inbox');
      setReminderDraft(options.reminder||null);
    }
-   if(key==='me')setAccountSection(options.section||'');
+   setAccountSection(options.dashboard?'dashboard':key==='me'?options.section||'':'');
    if(options.date)setDate(options.date);
    else if (!['daily','sadhana'].includes(key)) setDate('');
    setModal('');setPage(key);
-   if (location.hash!=='#'+key) history.pushState(null,'','#'+key);
+   const nextHash='#'+key+(options.dashboard?'/dashboard':key==='me'&&options.section?'/'+options.section:'');
+   if(location.hash!==nextHash){
+     if(page==='me')history.replaceState({...history.state,hubScroll:window.scrollY},'');
+     history.pushState({fromHub:page==='me'||options.fromHub===true},'',nextHash);
+   }
    window.scrollTo(0,0);
  }
  useEffect(()=>{
@@ -269,7 +273,17 @@ function SignedInWorkspace({storage}) {
    void alertUser().catch(()=>{});
    return ()=>{stopped=true;};
  },[now,ready,quiet,prefs.browserReminders,prefs.mode,prefs.zone,docs,today,update]);
- const [canAdmin,setCanAdmin]=useState(false);
+ const [access,setAccess]=useState(null);
+ const canAdmin=Boolean(access?.admin);
+ useLayoutEffect(()=>{
+   if(!ready)return;
+   const y=page==='me'?history.state?.hubScroll:undefined;
+   if(y!=null)window.scrollTo(0,y);
+   if(page==='me'||history.state?.fromHub){
+     const heading=document.querySelector('main h1');
+     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+   }
+ },[page,accountSection,ready]);
  useEffect(()=>{
    let pending;
    async function checkRole() {
@@ -281,10 +295,10 @@ function SignedInWorkspace({storage}) {
          method:'POST',headers:{'Content-Type':'application/json','X-Sadhana-Account':userId},
          body:JSON.stringify({action:'view'}),signal:controller.signal,
        });
-       const allowed=response.ok&&canAccessAdministration(await response.json());
-       if(!controller.signal.aborted)setCanAdmin(allowed);
+       const data=response.ok?await response.json():null;
+       if(!controller.signal.aborted)setAccess(data?{admin:canAccessAdministration(data),mentor:data.roles?.includes('mentor')||data.role==='mentor',superAdmin:data.roles?.includes('super_admin')}:null);
      } catch {
-       if(!controller.signal.aborted)setCanAdmin(false);
+       if(!controller.signal.aborted)setAccess(null);
      }
    }
    void checkRole();
@@ -298,7 +312,7 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
+ const props={...storage,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,access,basePrefs,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const moduleHidden=Object.hasOwn(moduleForRoute,page)&&!experience.modules[page];
  const View=moduleHidden?ModuleDisabled:simple&&['home','daily'].includes(page)?EssentialDay:views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
@@ -338,7 +352,7 @@ function SignedInWorkspace({storage}) {
       <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}><View {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
+    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
    </main>
    </div>
    <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}{!simple&&<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button>}</nav>

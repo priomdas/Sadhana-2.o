@@ -324,11 +324,11 @@ export function Library({docs,prefs,update,today,go,open,notify}) {
 export function Journal({docs,update,today,prefs,notify}) {
  const [selected,setSelected]=useState(null);
  const [query,setQuery]=useState('');
- const entries=list(docs,'journal').sort((a,b)=>b.date.localeCompare(a.date));
+ const entries=list(docs,'journal').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const remove=useRemove(update,notify,'journal');
  return <div><PageTop eyebrow="Private reflections" title="Spiritual Journal" guide="journal" action={<NewButton onClick={()=>setSelected({})}>New reflection</NewButton>}/>
  <div className="panel form journal-list"><div className="row between"><h2>Your reflections</h2><input className="search-field" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search title, tags or text" aria-label="Search journal"/></div>
- <Records items={entries.filter(item=>[item.title,item.tags,item.body,item.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()))} empty={query.trim()?'No reflections match your search':'No reflections yet'} description={query.trim()?'Try a different title, date, or tag.':'Start a private entry whenever you have something to remember.'} render={item=><div><strong>{item.title}</strong><small>{dateLabel(item.date,prefs.language)} {item.mood?'· '+item.mood:''} {item.tags?'· '+item.tags:''}</small><p>{item.body.slice(0,240)}{item.body.length>240?'…':''}</p></div>} edit={setSelected} remove={remove}/>
+ <Records items={entries.filter(item=>[item.title,item.tags,item.body,item.date].join(' ').toLowerCase().includes(query.trim().toLowerCase()))} empty={query.trim()?'No reflections match your search':'No reflections yet'} description={query.trim()?'Try a different title, date, or tag.':'Start a private entry whenever you have something to remember.'} render={item=><div><strong>{item.title}</strong><small>{item.date?dateLabel(item.date,prefs.language):'—'} {item.mood?'· '+item.mood:''} {item.tags?'· '+item.tags:''}</small><p>{item.body.slice(0,240)}{item.body.length>240?'…':''}</p></div>} edit={setSelected} remove={remove}/>
  <div className="row"><button className="secondary" disabled={!entries.length} onClick={()=>download('sadhana-journal.txt','text/plain',entries.map(e=>e.date+' — '+e.title+'\n'+e.body).join('\n\n'))}><Download size={15}/>Export journal</button></div></div>
  {selected&&<JournalEdit entry={selected.id?selected:docs['journal-draft:main']||{date:today}} editing={!!selected.id} close={()=>setSelected(null)} update={update} notify={notify}/>}</div>;
 }

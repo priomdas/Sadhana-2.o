@@ -58,7 +58,7 @@ export default function Profile({prefs,user,savePrefs,notify,open,go,endSession,
  }
  const input=(key,label,length=100,props={})=><Field label={label} optional><input name={key} defaultValue={prefs[key]||''} maxLength={length} {...props}/></Field>;
  return <div className="profile-page">
-  <PageTop eyebrow="Your workspace" title="Profile" guide="settingsProfile" action={<div className="row"><button className="secondary" onClick={()=>go('me')}>{t('App experience')}</button><button className="secondary" onClick={()=>open({modal:'onboarding'})}>{t('Personalize workspace')}</button></div>}/>
+  <PageTop eyebrow="Your workspace" title="Profile" guide="settingsProfile" action={<div className="row"><button className="secondary" onClick={()=>go('me')}>{t('My Account')}</button><button className="secondary" onClick={()=>open({modal:'onboarding'})}>{t('Personalize workspace')}</button></div>}/>
   <form className="page-stack" onSubmit={save}>
    <section className="panel profile-identity" aria-labelledby="profile-photo-heading">
     <div className="profile-photo">{avatar?<img alt={t('Profile picture')} src={avatar}/>:<UserRound size={34} aria-hidden="true"/>}</div>

@@ -86,3 +86,10 @@ Browser tests use installed Chrome on Windows when available. On other platforms
 See [FEATURES.md](FEATURES.md) for the full brief coverage and known gaps. See [SECURITY.md](SECURITY.md) for data handling and deployment boundaries.
 
 See the [visual and interaction audit](qa/DESIGN-AUDIT.md) for responsive screenshots, accessibility results, and reproduction steps.
+
+
+## Account refinement preview
+
+SADHANA 3.2 organizes My Account into dedicated settings destinations. Open My Account to find Spiritual goals, Organize activities, My features, Appearance & language and Accessibility. Manage features is inside My features. Existing optional-module preferences and records use the same persistence architecture.
+
+Implementation and local QA are documented in qa/sadhana-3.2-account-refinement/REPORT.md. This development branch has not been deployed.
