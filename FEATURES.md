@@ -1,19 +1,19 @@
 # Feature checklist
 
-## SADHANA 3.0 review branch
+## SADHANA 3.0 production release
 
-| Area | Implemented in the review branch | Verification boundary |
+| Area | Released | Verification boundary |
 | --- | --- | --- |
-| Experience | Simple Home, Advanced dashboard, independent lifestyle and module preferences, all four Study combinations, account controls and guided setup | Hosted cross-device sync requires a staging account. |
+| Experience | Simple Home, Advanced dashboard, independent lifestyle and module preferences, all four Study combinations, account controls and guided setup | Mailpit verification and independent-session workspace sync passed against the isolated Supabase stack. Sync on separate physical devices remains unverified. |
 | Essential practice | One-tap attendance, date-aware Japa with exact or grouped times, multiple hearing, reading, and Seva sessions, private reflection, and configurable devotional activities | Physical-device input and screen-reader sessions remain pending. |
 | Sleep | Shared wake-date rest records, legacy compatibility, independently recorded sleep and estimated rest, time-zone and DST handling, and optional daily reminders | One linked rest interval per wake date. Browser alerts use the existing open-app delivery mechanism. |
 | Basic Analysis | Periods, recorded-day and goal denominators, time bands, attendance, duration summaries, sleep metrics, weekly display, history, print and CSV | Historical dates with unknown goals stay outside target totals. Sleep target counts use current target clocks. |
-| Connected features | Existing calendar sources, account access, mentor reports and role rules. Migration 008 adds generic attendance to the existing report allowlists. | Apply migration 008 to staging and verify with authorized accounts before rollout. |
-| Update notice | Existing accounts see a release notice after the workspace opens. The acknowledgement syncs in account preferences and the notice can be reopened from My Account. | Verify acknowledgement across devices on the staging deployment. |
+| Connected features | Existing calendar sources, account access, mentor reports and role rules. Migration 008 adds generic attendance to the existing report allowlists. | Isolated weekly and monthly Admin report tests verified generic attendance and private-note exclusion. Production function definitions match migration 008. |
+| Update notice | Existing accounts see a release notice after the workspace opens. The acknowledgement syncs in account preferences and the notice can be reopened from My Account. | Automated browser tests cover dismissing once per account and reopening the notice. Real-device acknowledgement sync remains unverified. |
 
-See the [review report](qa/sadhana-3-simplified/REPORT.md) for test results and screenshots.
+See the [release report](qa/sadhana-3-simplified/REPORT.md) for test results and screenshots.
 
-Coverage is mapped to the numbered sections in the supplied brief. The workspace requires a verified account. Both migrations are installed on the Sadhana Supabase project. Individual hosted sign-in and sync flows still need end-to-end verification.
+Coverage is mapped to the numbered sections in the supplied brief. The workspace requires a verified account. Production checks reached Google consent. Completing Google sign-in with a real account and confirming production email delivery remain manual checks.
 
 ## Foundation continuation
 
