@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Moon, Sunrise, ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 import { dateLabel, formatTime, shift } from './model.mjs';
 import { aratiLabels, chantingBands, essentialReport } from './essential-model.mjs';
 import { durationText } from './essential';
@@ -39,6 +39,23 @@ function DailyChart({rows,go,language}) {
  </div>;
 }
 
+export function PeriodTotals({report,language,includeRest=false}){
+ const t=useText();
+ const n=new Intl.NumberFormat(language).format;
+ const duration=value=>durationText(value,language,t);
+ const attendance=report.arati.arati.attended+report.arati.arati.missed;
+ const mangal=report.arati.arati;
+ const totals=[
+  [Lotus,'Japa rounds',report.entered?n(report.rounds):'—'],
+  [Flame,'Mangal Arati',attendance?n(mangal.attended)+' / '+n(attendance):'—'],
+  [Headphones,'Lecture hearing',duration(report.durations.hearing.days?report.durations.hearing.total:null)],
+  [BookOpen,'Grantha Adhyayan',duration(report.durations.reading.days?report.durations.reading.total:null)],
+ ];
+ if(includeRest)totals.push([Moon,'Average bedtime',formatTime(report.rest.bed,language)||'—'],[Sunrise,'Average wake-up',formatTime(report.rest.wake,language)||'—']);
+ return (  <dl className="period-totals">{totals.map(([Icon,label,value])=><div key={label}>
+   <dt><Icon size={18} aria-hidden="true"/>{t(label)}</dt><dd>{value}</dd>
+  </div>)}</dl>);
+}
 export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  const t=useText();
  const [period,setPeriod]=useState('Last 7 days');
@@ -56,12 +73,6 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  const mangal=report.arati.arati;
  const attendance=mangal.attended+mangal.missed;
  const longest=Math.max(1,...Object.values(report.durations).map(item=>item.total));
- const totals=[
-  [Lotus,'Japa rounds',report.entered?n(report.rounds):'—'],
-  [Flame,'Mangal Arati',attendance?n(mangal.attended)+' / '+n(attendance):'—'],
-  [Headphones,'Lecture hearing',duration(report.durations.hearing.days?report.durations.hearing.total:null)],
-  [BookOpen,'Grantha Adhyayan',duration(report.durations.reading.days?report.durations.reading.total:null)],
- ];
  const first=history.slice(0,7)+'-01';
  const monthEnd=shift(new Date(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),1,12)).toISOString().slice(0,10),-1);
  const last=monthEnd>today?today:monthEnd;
@@ -99,9 +110,7 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
   </div>
   <p className="v3-report-range">{labelDate(from)} – {labelDate(to)}</p>
   {!report.entered&&<p className="v3-empty" role="status">{t('No practice recorded in this period.')}</p>}
-  <dl className="period-totals">{totals.map(([Icon,label,value])=><div key={label}>
-   <dt><Icon size={18} aria-hidden="true"/>{t(label)}</dt><dd>{value}</dd>
-  </div>)}</dl>
+  <PeriodTotals report={report} language={prefs.language}/>
   <div className="v3-analysis-grid">
    <section className="v3-panel">
     <div className="v3-section-head"><h2>{t('Japa summary')}</h2><span className="muted">{t('{count} days with records',{count:n(report.entered)})}</span></div>

@@ -435,6 +435,48 @@ entries.push(
  ["Scheduled reminders","নির্ধারিত রিমাইন্ডার","निर्धारित रिमाइंडर"],
 );
 
+entries.push(
+ ["Detailed statistics","বিস্তারিত পরিসংখ্যান","विस्तृत आँकड़े"],
+ ["Customize dashboard","ড্যাশবোর্ড সাজান","डैशबोर्ड सजाएँ"],
+ ["Reading focus","মনোযোগ দিয়ে পাঠ","एकाग्र पठन"],
+ ["friend","বন্ধু","मित्र"],
+ ["Japa Counter","জপ কাউন্টার","जप काउंटर"],
+ ["Japa focus","মনোযোগ দিয়ে জপ","एकाग्र जप"],
+ ["Academic tasks","পড়াশোনার কাজ","पढ़ाई के काम"],
+ ["Study focus","মনোযোগ দিয়ে পড়া","एकाग्र अध्ययन"],
+ ["My Journey","আমার যাত্রা","मेरी यात्रा"],
+);
+
+entries.push(
+ ["Start study focus","পড়া শুরু করুন","पढ़ाई शुरू करें"],
+ ["Today’s study","আজকের পড়াশোনা","आज की पढ़ाई"],
+ ["Next examination","পরবর্তী পরীক্ষা","अगली परीक्षा"],
+ ["No upcoming exams","সামনে কোনো পরীক্ষা নেই","अभी कोई परीक्षा नहीं है"],
+ ["You’re caught up","সব কাজ শেষ","सभी काम पूरे हैं"],
+ ["Subjects","বিষয়সমূহ","विषय"],
+ ["Class timetable","ক্লাসের সময়সূচি","कक्षा समय सारणी"],
+ ["Assignments","অ্যাসাইনমেন্ট","असाइनमेंट"],
+ ["Examinations","পরীক্ষা","परीक्षाएँ"],
+ ["Study planner","পড়ার পরিকল্পনা","अध्ययन योजना"],
+ ["GPA tracker","জিপিএ হিসাব","जीपीए ट्रैकर"],
+ ["Career and skills","পেশা ও দক্ষতা","करियर और कौशल"],
+ ["Your rhythm over time","সময়ের সঙ্গে অগ্রগতি","समय के साथ प्रगति"],
+ ["Quarterly","তিন মাস","तिमाही"],
+ ["Yearly","বার্ষিক","वार्षिक"],
+ ["Custom","নিজের পছন্দ","अपनी अवधि"],
+ ["Daily activity","প্রতিদিনের সাধনা","दैनिक साधना"],
+ ["Activity calendar","সাধনার ক্যালেন্ডার","साधना कैलेंडर"],
+ ["Insights","অগ্রগতির সারাংশ","प्रगति का सार"],
+ ["Chart metric","চার্টের বিষয়","चार्ट का विषय"],
+ ["Goal reached on {done} of {total} scheduled days.","নির্ধারিত {total} দিনের মধ্যে {done} দিন লক্ষ্য পূরণ হয়েছে।","निर्धारित {total} दिनों में से {done} दिन लक्ष्य पूरा हुआ।"],
+ ["Log your first practice to see insights here.","সারাংশ দেখতে প্রথম সাধনা লিখুন।","सार देखने के लिए साधना दर्ज करें।"],
+ ["{now} rounds this period · {previous} in the previous period","এই সময়ে {now} মালা · আগের সময়ে {previous} মালা","इस अवधि में {now} माला · पिछली में {previous} माला"],
+ ["A little room in your day. Add an activity when ready.","আজকের বাকি সময় ফাঁকা। চাইলে কাজ যোগ করুন।","आज समय खाली है। कोई काम जोड़ें।"],
+ ["Open planner","পরিকল্পনা খুলুন","योजना खोलें"],
+ ["Verse of the day","আজকের শ্লোক","आज का श्लोक"],
+ ["Water and exercise","পানি ও ব্যায়াম","पानी और व्यायाम"],
+);
+
 const translations = {
   bn: Object.fromEntries(entries.map(([key, bn]) => [key, bn])),
   hi: Object.fromEntries(entries.map(([key, , hi]) => [key, hi])),

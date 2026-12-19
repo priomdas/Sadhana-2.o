@@ -1,4 +1,6 @@
 'use client';
+import { PeriodTotals } from './basic-analysis';
+import { essentialReport } from './essential-model.mjs';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
 import { dateLabel, formatTime, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
@@ -44,6 +46,7 @@ function Heatmap({rows,prefs,inspect}) {
   })}</div></>;
 }
 export function ActivityChart({rows,metric,inspect,lang}) {
+ const t=useText();
  const [focus,setFocus]=useState('');
  const active=rows.some(row=>row.date===focus)?focus:rows.at(-1)?.date;
  const top=Math.max(0,...rows.map(row=>num(row[metric])));
@@ -53,13 +56,13 @@ export function ActivityChart({rows,metric,inspect,lang}) {
  return <div className="activity-plot">
   <div className="plot-scale" aria-hidden="true">{[4,3,2,1,0].map(i=><span key={i}>{Math.round(i*step*10)/10}</span>)}</div>
   <div className="plot-scroll" role="group" aria-label="Daily activity chart" onKeyDown={event=>chartKeyDown(event,1)}>
-   <div className="plot-grid" style={{'--plot-width':rows.length*31+'px'}}>
+   <div className="plot-grid" style={{'--plot-width':rows.length*44+'px'}}>
    {rows.map((row,index)=>{
     const value=num(row[metric]);
     const short=dateLabel(row.date,lang,rows.length<=7?{weekday:'short'}:{month:'short',day:'numeric'});
     const showLabel=rows.length<=7||index%7===0||index===rows.length-1;
-    const label=(showLabel?short+' · ':'')+row.date+' · '+value;
-    return <button key={row.date} className="plot-day" aria-label={label} title={label} tabIndex={row.date===active?0:-1} data-last={index===rows.length-1} onFocus={()=>setFocus(row.date)} onClick={()=>inspect(row.date)}>
+    const label=(showLabel?short+' · ':'')+row.date+' · '+(row.recorded===false&&!value?t('No record'):value);
+    return <button key={row.date} className="plot-day" data-missing={row.recorded===false&&!value} aria-label={label} title={label} tabIndex={row.date===active?0:-1} data-last={index===rows.length-1} onFocus={()=>setFocus(row.date)} onClick={()=>inspect(row.date)}>
      <span className="plot-track"><span data-empty={!value} style={{height:value/cap*100+'%'}}/></span>
      <span aria-hidden="true" className="plot-label">{showLabel?short:'\u00a0'}</span>
     </button>;
@@ -82,6 +85,7 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  const start=period==='Custom'?(from||shift(today,-6)):shift(today,1-lengths[period]);
  const end=period==='Custom'?(to||today):today;
  const r=report(docs,prefs,start,end);
+ const essential=essentialReport(docs,prefs,start,end,today);
  const previous=report(docs,prefs,shift(start,-r.rows.length),shift(start,-1));
  const look=date=>{setDate(date);go('daily');};
  const rate=r.eligible?Math.round(r.goals*100/r.eligible):0;
@@ -89,14 +93,16 @@ export function Analytics({docs,prefs,today,setDate,go}) {
   const lines=r.rows.map(row=>[row.date,row.count,row.target,row.reading,row.seva,Number(row.arati),num(row.day.hearing),row.study].join(','));
   download('sadhana-'+start+'-to-'+end+'.csv','text/csv','Date,Rounds,Target,Reading minutes,Seva minutes,Arati attended,Hearing minutes,Study minutes\n'+lines.join('\n'));
  };
- return <div><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>Print / PDF</button></div>}/>
+ return <div className="v3-essential expanded-analysis"><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>{t('Print / PDF')}</button></div>}/>
  <div className="page-stack analytics-layout"><section className="report-toolbar form"><Tabs value={period} set={setPeriod} options={['Daily','Weekly','Monthly','Quarterly','Yearly','Custom']} label="Reporting period"/>
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>
- <Stats items={[[ 'Chanting rounds',r.rounds,(r.rows.length?(r.rounds/r.rows.length).toFixed(1):'0')+' per calendar day'],['Goal completion',rate+'%',r.goals+' of '+r.eligible+' scheduled days'],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/>
- <section className="panel form"><div className="row between"><h2>Daily activity</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
- <section className="panel form"><h2>Activity calendar</h2>{r.rows.length?<Heatmap rows={r.rows} prefs={prefs} inspect={look}/>:<Empty title="Choose a date range"/>}</section>
- <section className="panel form"><h2>Insights</h2><p>{r.recorded?'You reached your chanting goal on '+r.goals+' of the '+r.eligible+' scheduled days.':'Log your first practice to see insights here.'}</p>{r.recorded>0&&<p>{r.rounds} chanting rounds in this period and {previous.rounds} in the preceding period of the same length.</p>}</section>
+ <PeriodTotals report={essential} language={prefs.language} includeRest/>
+ <div className="row no-print"><button className="secondary" onClick={()=>go('analysis')}>{t('Analysis')}</button><button className="secondary" onClick={()=>go('journey')}>{t('My Journey')}</button></div>
+ <details className="v3-panel report-breakdown"><summary>{t('Detailed statistics')}</summary><Stats items={[[ 'Chanting rounds',r.rounds,(r.rows.length?(r.rounds/r.rows.length).toFixed(1):'0')+' per calendar day'],['Goal completion',rate+'%',r.goals+' of '+r.eligible+' scheduled days'],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/></details>
+ <section className="panel form"><div className="row between"><h2>{t('Daily activity')}</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
+ <section className="panel form"><h2>{t('Activity calendar')}</h2>{r.rows.length?<Heatmap rows={r.rows} prefs={prefs} inspect={look}/>:<Empty title="Choose a date range"/>}</section>
+ <section className="panel form"><h2>{t('Insights')}</h2><p>{r.recorded?t('Goal reached on {done} of {total} scheduled days.',{done:r.goals,total:r.eligible}):t('Log your first practice to see insights here.')}</p>{r.recorded>0&&<p>{t('{now} rounds this period · {previous} in the previous period',{now:r.rounds,previous:previous.rounds})}</p>}</section>
  </div></div>;
 }
 function imageCard(title,value,year) {

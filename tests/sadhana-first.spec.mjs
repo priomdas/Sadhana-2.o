@@ -8,7 +8,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
  const cloud=await mockSignedInWorkspace(context,{'prefs:main':{name:'Mira',interfaceMode:'simple',lastSeenRelease:2}},true);
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
- const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.2?'});
+ const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.3?'});
  await expect(notice.getByRole('heading')).toBeFocused();
  await expect(notice.getByText('Study Management is optional')).toBeVisible();
  await notice.getByRole('button',{name:'Got it'}).click();
@@ -29,7 +29,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
   const other=await second.newPage();
   await other.goto('/');
   await expect(other.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
-  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.2?'})).toHaveCount(0);
+  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.3?'})).toHaveCount(0);
  }finally{await second.close();}
 });
 
@@ -100,6 +100,7 @@ test('student onboarding and mode switching keep Study Management independent an
  await page.getByRole('radio',{name:/Simple Mode/}).click();
  await expect.poll(()=>cloud.get('prefs:main')?.value.interfaceMode).toBe('simple');
  await page.reload();
+ await expect(page.getByRole('radio',{name:/Simple Mode/})).toBeChecked();
  await page.goto('/#me/manage');
  await expect(study).toBeChecked();
  await nav.getByRole('link',{name:'Sadhana'}).click();
@@ -253,4 +254,22 @@ test('compact Home shares rounds, undo and goals with Analysis',async({page,cont
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'CSV',exact:true}).click();
  expect((await download).suggestedFilename()).toContain('2026-12-19');
+});
+
+test('active timer and one shared round survive switching both ways',async({page,context})=>{
+ const cloud=await mockSignedInWorkspace(context,{'prefs:main':{interfaceMode:'simple',goal:24,theme:'Mayapur',modules:{study:false}}});
+ await page.goto('/#home');
+ await page.getByRole('button',{name:'Add a round',exact:true}).click();
+ await page.goto('/#focus');
+ await page.getByRole('button',{name:'Start session'}).click();
+ await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+ for(const [mode,label] of [['advanced',/Advanced Mode/],['simple',/Simple Mode/]]){
+  await page.goto('/#me/experience');
+  await page.getByRole('radio',{name:label}).click();
+  await expect.poll(()=>cloud.get('prefs:main').value).toMatchObject({interfaceMode:mode,goal:24,theme:'Mayapur',modules:{study:false}});
+  await page.goto('/#home');
+  await expect(page.locator('.v3-progress-rounds')).toContainText('1 / 24');
+  await page.goto('/#focus');
+  await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+ }
 });

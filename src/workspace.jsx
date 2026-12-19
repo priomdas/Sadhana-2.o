@@ -319,7 +319,7 @@ function SignedInWorkspace({storage}) {
  const customized=prefs.profile!=='Beginner Devotee';
  const navOrder=key=>key==='home'?-1:priorities.includes(key)?priorities.indexOf(key):priorities.length;
  const simpleKeys=['home','analysis',...(student?['study']:[]),'calendar','me'];
- const mobile=simple?simpleKeys:student?['home','daily','study','journey']:['home','daily','journey','resources'];
+ const mobile=simple?simpleKeys:student?['home','daily','study','journey','me']:['home','daily','journey','calendar','me'];
  const immersive=page==='focus'&&Boolean(docs['timer:active']);
  const noticeDue=ready&&Object.keys(docs).length>0&&Number(basePrefs.lastSeenRelease||0)<release.revision;
  const showNotice=ready&&(modal==='release-notice'||noticeDue&&!modal&&!immersive&&status!=='Ready to sync');
@@ -328,7 +328,7 @@ function SignedInWorkspace({storage}) {
    close();
  }
  const sidebarToggleLabel=translate(prefs.language,collapsed?'Expand navigation':'Collapse navigation');
- const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey',sadhana:'daily',analysis:'journey'})[page]||'more';
+ const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey',sadhana:'daily',analysis:'journey',account:'me',settings:'me',privacy:'me','account-settings':'me',mentor:'me',admin:'me',notifications:'me'})[page]||'more';
  const navTitle=key=>translate(prefs.language,({home:simple?'Sadhana':'Home',daily:'Sadhana',study:'Study',journey:'Journey'})[key]||byKey[key].label);
  const available=key=>(key!=='admin'||canAdmin)&&(!Object.hasOwn(moduleForRoute,key)||experience.modules[key]);
  const pick=(key)=>event=>{
@@ -347,6 +347,7 @@ function SignedInWorkspace({storage}) {
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
     <div className="mobile-brand"><a className="wordmark" href="#home" onClick={pick('home')}><span className="brand-mark"><Lotus size={27}/></span>Sadhana</a></div>
     <div className="toolbar"><span className="sync-chip" role="status">{translate(prefs.language,storage.saveStatus)}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
+      {!simple&&<button className={'icon-btn tool-menu '+(mobileActive==='more'?'active':'')} onClick={()=>setModal('more')} aria-label={translate(prefs.language,'More')} aria-expanded={modal==='more'}><Ellipsis size={20}/></button>}
       <button ref={notificationButton} className="icon-btn notify-btn" aria-label={translate(prefs.language,'Notifications')} aria-haspopup="dialog" aria-expanded={modal==='notifications'} aria-describedby={unread>0?'notification-count':undefined} onClick={()=>{setModal('notifications');void refreshInbox();}}><Bell size={17} aria-hidden="true"/>{unread>0&&<i className="notification-counter" aria-hidden="true">{unread>99?'99+':unread}</i>}</button>
       {unread>0&&<span id="notification-count" hidden>{translate(prefs.language,'{count} unread',{count:unread})}</span>}
       <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
@@ -355,7 +356,7 @@ function SignedInWorkspace({storage}) {
     {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
    </main>
    </div>
-   <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}{!simple&&<button className={mobileActive==='more'?'active':''} onClick={()=>setModal('more')} aria-expanded={modal==='more'}><Ellipsis/>{translate(prefs.language,'More')}</button>}</nav>
+   <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}</nav>
    {modal==='notifications'&&<NotificationPopup {...props} close={()=>{setModal('');requestAnimationFrame(()=>notificationButton.current?.focus({preventScroll:true}));}}/>}
    {showNotice&&<ReleaseNotice close={dismissNotice} openAccount={()=>{dismissNotice();go('me');}}/>}
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>

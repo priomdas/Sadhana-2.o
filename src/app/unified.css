@@ -1,0 +1,53 @@
+.expanded-home,.expanded-home .dashboard-later{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.expanded-home>.v3-essential{margin:0}
+.expanded-home .v3-dayhead{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.expanded-home .v3-dayhead .icon-btn{flex:none;width:44px}
+.expanded-home .v3-dayhead h1{font-size:clamp(1.8rem,4vw,3rem)}
+.tool-directory .v3-section-head{flex-wrap:wrap;gap:6px}
+.tool-directory .v3-section-head span{color:var(--muted);font-size:.88rem}
+.tool-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));gap:4px 14px;margin-top:10px}
+.tool-links button{display:flex;align-items:center;gap:9px;text-align:start;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);padding:9px 4px;font:inherit;font-weight:600;min-height:52px}
+.tool-links svg{color:var(--accent);flex:none}
+.tool-links button:hover,.tool-links button:focus-visible{background:var(--active);border-radius:10px}
+.expanded-home .activity-section summary,.report-breakdown summary{display:list-item;cursor:pointer;min-height:44px;padding-block:11px;font-size:1rem;color:var(--accent);font-weight:700}
+.expanded-home .activity-section{border-block:1px solid var(--line)}
+.expanded-home .student-overview{background:var(--surface);border-radius:18px}
+.expanded-home .student-title h2{color:var(--ink)}
+.expanded-analysis .period-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+.expanded-analysis .report-breakdown{padding-block:5px}
+.app-shell .toolbar .tool-menu{display:none}
+.content:is([data-view=study],[data-view=focus],[data-view=library],[data-view=journal],[data-view=journey],[data-view=community],[data-view=achievements],[data-view=wellbeing],[data-view=planner],[data-view=japa],[data-view=daily],[data-view=analytics]){--tool-radius:17px}
+.content[data-view]:not([data-view=me]) .panel{border-radius:var(--tool-radius,16px);box-shadow:var(--shadow)}
+.app-shell .content:not([data-view=me]) .page-top h1{font-size:clamp(1.9rem,4vw,3rem)}
+.content[data-view=study] .panel h2{color:var(--ink)}
+.content:is([data-view=study],[data-view=focus],[data-view=library],[data-view=journal],[data-view=journey],[data-view=community],[data-view=achievements],[data-view=wellbeing],[data-view=planner],[data-view=japa],[data-view=daily],[data-view=analytics]) :is(.primary,.secondary,.icon-btn,.tabs button,.field input,.field select){min-height:44px}
+.content[data-view=study] .page-top{border-bottom-color:color-mix(in srgb,var(--academic) 32%,var(--line))}
+.content[data-view=study] .secondary:hover{background:var(--active)}
+@media(max-width:900px){
+ .app-shell .toolbar .tool-menu{display:inline-flex;min-width:44px;min-height:44px}
+ .app-shell[data-experience=advanced] .mobile-nav a{font-size:.8rem;padding-inline:1px;gap:4px;min-height:54px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+ .app-shell[data-experience=advanced] .mobile-nav a svg{width:21px;height:21px}
+ .app-shell[data-experience=advanced] .mobile-nav a.active{font-weight:750}
+ .app-shell[data-experience=advanced] .content{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+ .expanded-analysis .period-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tool-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+ .tool-links button{font-size:.91rem;overflow-wrap:anywhere}
+ .expanded-home .v3-dayhead{flex-wrap:nowrap}
+ .expanded-home .v3-dayhead>div{min-width:0}
+ .expanded-home .v3-dayhead button{width:44px}
+}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=false]) .tool-links button{transition:background .15s,transform .15s}html:not([data-motion=false]) .tool-links button:active{transform:scale(.98)}}
+
+.expanded-analysis .plot-day[data-missing=true] .plot-track>span{height:0!important;min-height:0;border-bottom:2px dashed var(--muted);background:transparent!important}
+.study-hub .study-directory>div{background:var(--surface);border:1px solid var(--line);border-radius:17px;gap:0;padding:6px}
+.study-hub .study-directory button{border:0;box-shadow:none;border-radius:12px;min-height:74px;font-size:.91rem;line-height:1.35;padding:9px 5px}
+.study-hub .study-directory button svg,.study-hub .study-agenda button>svg:first-child{color:var(--academic)}
+.study-hub .study-today progress{accent-color:var(--academic);height:12px}
+.study-hub .study-directory button:hover{background:var(--active)}
+.study-hub .study-directory h2{font-size:1.32rem}
+.study-hub .study-agenda button{min-height:46px}
+@media(max-width:420px){.study-hub .study-directory>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.tool-links{grid-template-columns:1fr}.expanded-analysis .period-totals{gap:12px}}
+.app-shell .toolbar .tool-menu{justify-content:center;align-items:center}

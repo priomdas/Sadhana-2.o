@@ -70,7 +70,7 @@ test('the saved visibility preference hides or restores notes across the workspa
  await expect(notes).toHaveCount(0);
 
  await page.goto('/#home');
- await expect(page.getByRole('heading', { name: 'Today’s Sadhana' })).toBeVisible();
+ await expect(page.locator('.v3-dayhead h1')).toBeVisible();
  await expect(notes).toHaveCount(0);
  await page.goto('/#library');
  await page.reload();

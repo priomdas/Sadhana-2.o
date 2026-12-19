@@ -200,7 +200,7 @@ test('reduced motion applies the dark dashboard palette without inherited color 
  await page.getByRole('combobox',{name:'Theme',exact:true}).selectOption('Divine Night');
  await page.getByRole('button',{name:'Save preferences'}).click();
  await page.getByRole('link',{name:'Home',exact:true}).click();
- const heading=page.getByRole('heading',{name:'Today’s Sadhana',exact:true});
+ const heading=page.locator('.v3-dayhead h1');
  await expect(heading).toHaveCSS('transition-property','none');
  await expect(heading).toHaveCSS('color','rgb(237, 241, 235)');
 });

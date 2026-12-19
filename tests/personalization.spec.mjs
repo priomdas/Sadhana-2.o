@@ -33,6 +33,7 @@ test('guided setup persists goals, routine, theme and reminders without rewritin
  await page.reload();
  await expect(page.getByRole('heading',{name:'Hare Krishna, Mira.'})).toBeVisible();
  await expect(page.locator('html')).toHaveAttribute('data-theme','mayapur');
+ await page.locator('.activity-section > details > summary').click();
  await expect(page.getByRole('button',{name:/Spiritual lecture hearing/})).toBeVisible();
  await expect(page.getByText('Verse of the day',{exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:/Japa Chanting/})).toContainText('1 / 16');

@@ -118,9 +118,9 @@ export default function EssentialDay(props) {
   </details>}
  </div>;
  return <div className="v3-essential">
-  <header className="v3-dayhead"><div><p>{prefs.name?t('Hare Krishna, {name}',{name:prefs.spiritual||prefs.name}):t('Hare Krishna')}</p><h1>{t(date===today&&props.route==='home'?'Today’s Sadhana':'Daily Sadhana')}</h1></div>
+  {props.welcome||<header className="v3-dayhead"><div><p>{prefs.name?t('Hare Krishna, {name}',{name:prefs.spiritual||prefs.name}):t('Hare Krishna')}</p><h1>{t(date===today&&props.route==='home'?'Today’s Sadhana':'Daily Sadhana')}</h1></div>
    <DateNav date={date} set={setDate} lang={prefs.language}/>
-  </header>
+  </header>}
   <section className="v3-progress" aria-label={t('Daily progress')}>
    <Ring value={goals.length?100*done/goals.length:0} size={68} color="#f1c582" label={progressLabel}><Lotus size={30}/></Ring>
    <div className="goal-count">
@@ -181,7 +181,7 @@ export default function EssentialDay(props) {
   <div className="v3-save"><p role="status">{!pending&&status==='Synced'?<Check size={16} aria-hidden="true"/>:<Cloud size={16} aria-hidden="true"/>}{t(props.saveStatus)}</p>
    {/retry|conflict|unavailable/i.test(status)&&<button className="secondary" onClick={()=>status.includes('conflict')?go('notifications',{section:'Sync conflicts'}):sync()}>{t(status.includes('conflict')?'Review sync conflicts':'Retry sync')}</button>}
   </div>
-  <WeeklySummary docs={docs} prefs={prefs} today={today} go={go}/>
+  {!props.welcome&&<WeeklySummary docs={docs} prefs={prefs} today={today} go={go}/>}
   {experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('daily',{date})}>{t('Detailed Daily Sadhana')}<ArrowUpRight size={15} aria-hidden="true"/></button>}
   {sheet&&['bed','wake','actual','tonight'].includes(sheet.kind)&&<TimeLog {...props} key={sheet.kind+date} date={sheet.kind==='tonight'?tonightDate:date} kind={sheet.kind} close={close}/>}
   {sheet?.kind==='attendance'&&<AttendanceLog {...props} entry={sheet} close={close}/>}

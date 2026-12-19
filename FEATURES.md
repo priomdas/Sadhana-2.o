@@ -76,3 +76,15 @@ Coverage is mapped to the numbered sections in the supplied brief. The workspace
 - [ ] Physical-device assistive-technology and installed-PWA checks.
 
 See qa/sadhana-3.2-account-refinement/REPORT.md for evidence, routes and limitations.
+
+
+## SADHANA 3.3 local review
+
+- [x] Shared daily logging, Japa, rest and progress on both Home screens.
+- [x] Advanced tool directory, mobile account access and preserved optional dashboard widgets.
+- [x] Shared analysis summary with detailed report disclosure and sleep averages.
+- [x] Study directory, mobile sizing, typography and Bengali/Hindi label improvements.
+- [x] Local build, 60 browser tests, 21 data/logic tests and visual comparisons.
+- [ ] Physical device and hosted verification, owner review and deployment.
+
+See [3.3 evidence](qa/sadhana-3.3-unified-experience/REPORT.md).

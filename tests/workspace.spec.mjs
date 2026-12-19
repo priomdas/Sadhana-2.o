@@ -9,6 +9,7 @@ test('dashboard logging charges real records and persists on reload',async({page
  await expect(page.getByRole('heading',{name:'Hare Krishna, friend.'})).toBeVisible();
  await page.getByRole('button',{name:'Add a round',exact:true}).click();
  await expect(page.getByText('One round added.')).toBeVisible();
+ await page.locator('.activity-section > details > summary').click();
  await page.getByRole('button',{name:/Mangal Arati Morning/}).click();
  await page.getByRole('dialog',{name:'Mangal Arati'}).getByRole('combobox',{name:'Attendance'}).selectOption('Attended at home');
  await page.getByRole('button',{name:'Save attendance'}).click();
@@ -182,7 +183,7 @@ test('reading sessions flow into analytics and CSV export',async({page})=>{
  await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.locator('.record-list').getByText(/25 min/)).toBeVisible();
  await page.getByRole('link',{name:'Analytics',exact:true}).click();
- await expect(page.getByText('25 min',{exact:true})).toBeVisible();
+ await expect(page.locator('.period-totals').getByText('25 min',{exact:true})).toBeVisible();
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'CSV',exact:true}).click();
  expect((await download).suggestedFilename()).toMatch(/^sadhana-.*\.csv$/);

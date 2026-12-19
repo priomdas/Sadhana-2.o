@@ -93,3 +93,8 @@ See the [visual and interaction audit](qa/DESIGN-AUDIT.md) for responsive screen
 SADHANA 3.2 organizes My Account into dedicated settings destinations. Open My Account to find Spiritual goals, Organize activities, My features, Appearance & language and Accessibility. Manage features is inside My features. Existing optional-module preferences and records use the same persistence architecture.
 
 Implementation and local QA are documented in qa/sadhana-3.2-account-refinement/REPORT.md. This development branch has not been deployed.
+
+
+## SADHANA 3.3 local preview
+
+Use My Account → App experience to switch modes. Advanced Home keeps daily logging at the top and adds shortcuts, optional study information, weekly review and dashboard widgets. Open the ellipsis in the mobile toolbar for all enabled pages. Use Analytics for longer periods and detailed exports. [Review the comparison screenshots and checks](qa/sadhana-3.3-unified-experience/REPORT.md).
