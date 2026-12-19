@@ -1,0 +1,233 @@
+[
+  {
+    "label": "home-390",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "quick-round",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "japa",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "arati",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "weekly",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "japa-entry",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "bedtime",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "wake",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "hearing",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "reading",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "account",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "analysis-390",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "history",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-320",
+    "width": 320,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "analysis-320",
+    "width": 320,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-360",
+    "width": 360,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-375",
+    "width": 375,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-412",
+    "width": 412,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-430",
+    "width": 430,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-768",
+    "width": 768,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-1024",
+    "width": 1024,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "home-1440",
+    "width": 1440,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "analysis-1440",
+    "width": 1440,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "bn-light",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "student-simple",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "advanced-study",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "advanced",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "bn-dark",
+    "width": 390,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "large-hi",
+    "width": 320,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "large-hi-analysis",
+    "width": 320,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "large-bn",
+    "width": 360,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "large-bn-analysis",
+    "width": 360,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "label": "landscape",
+    "width": 844,
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  }
+]

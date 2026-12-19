@@ -69,7 +69,7 @@ export default function ExperienceAccount({prefs,experience,savePrefs,go,open,no
   <section className="v3-panel">
    <div className="v3-section-head"><div><h2>{t('Optional features')}</h2><p>{t('Turning a feature off hides its tools and keeps its records.')}</p></div></div>
    <ul className="v3-account-list">{optionalModules.map(([key,label,description])=><li key={key}>
-    <label className="v3-toggle"><span><strong>{t(label)}</strong><small>{t(description)}</small></span><input type="checkbox" role="switch" checked={experience.modules[key]} onChange={event=>savePrefs({modules:{...experience.modules,[key]:event.target.checked}})}/></label>
+    <label className="v3-toggle"><span><strong>{t(label)}</strong><small>{t(key==='study'&&prefs.profile==='Student Devotee'?'Optional for students · subjects, tasks and exams':description)}</small></span><input type="checkbox" role="switch" checked={experience.modules[key]} onChange={event=>savePrefs({modules:{...experience.modules,[key]:event.target.checked}})}/></label>
     {experience.modules[key]&&<button type="button" className="secondary" aria-label={t('Open {feature}',{feature:t(label)})} onClick={()=>go(key)}>{t('Open')}<ChevronRight size={15} aria-hidden="true"/></button>}
    </li>)}</ul>
   </section>
@@ -101,7 +101,7 @@ export default function ExperienceAccount({prefs,experience,savePrefs,go,open,no
     if(!activity)return null;
     const [,label]=activity;
     const shown=!prefs.hidden.includes(key)&&(baseKeys.includes(key)||extraKeys.has(key)||prefs.custom.some(item=>item[0]===key));
-    return <li key={key}><label className="v3-toggle"><span><strong>{t(label)}</strong>{prefs.customGoals[key]&&<small>{prefs.customGoals[key]}</small>}</span><input type="checkbox" checked={shown} onChange={event=>toggleActivity(key,event.target.checked)}/></label>
+    return <li key={key}><label className="v3-toggle"><span><strong>{t(label)}</strong>{prefs.customGoals[key]&&<small>{prefs.customGoals[key]}</small>}</span><input type="checkbox" role="switch" checked={shown} onChange={event=>toggleActivity(key,event.target.checked)}/></label>
      <div className="row"><button type="button" className="icon-btn" disabled={index===0} aria-label={t('Move {activity} up',{activity:t(label)})} onClick={()=>move(key,-1)}><ArrowUp size={16} aria-hidden="true"/></button>
       <button type="button" className="icon-btn" disabled={index===order.length-1} aria-label={t('Move {activity} down',{activity:t(label)})} onClick={()=>move(key,1)}><ArrowDown size={16} aria-hidden="true"/></button></div>
     </li>;

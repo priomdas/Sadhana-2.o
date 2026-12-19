@@ -332,7 +332,7 @@ function SignedInWorkspace({storage}) {
    <div className="app-body"><header className="topbar">
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
     <div className="mobile-brand"><a className="wordmark" href="#home" onClick={pick('home')}><span className="brand-mark"><Lotus size={27}/></span>Sadhana</a></div>
-    <div className="toolbar"><span className="sync-chip" role="status">{status}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
+    <div className="toolbar"><span className="sync-chip" role="status">{translate(prefs.language,storage.saveStatus)}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
       <button ref={notificationButton} className="icon-btn notify-btn" aria-label={translate(prefs.language,'Notifications')} aria-haspopup="dialog" aria-expanded={modal==='notifications'} aria-describedby={unread>0?'notification-count':undefined} onClick={()=>{setModal('notifications');void refreshInbox();}}><Bell size={17} aria-hidden="true"/>{unread>0&&<i className="notification-counter" aria-hidden="true">{unread>99?'99+':unread}</i>}</button>
       {unread>0&&<span id="notification-count" hidden>{translate(prefs.language,'{count} unread',{count:unread})}</span>}
       <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
@@ -356,6 +356,6 @@ function SignedInWorkspace({storage}) {
    {modal==='onboarding'&&ready&&(simple&&!basePrefs.onboarded?<SimpleSetup {...props} prefs={{...basePrefs,name}} openAdvancedSetup={()=>setModal('detailed-setup')}/>:<Onboarding {...props} prefs={{...basePrefs,name}}/>)}
    {modal==='detailed-setup'&&ready&&<Onboarding {...props} prefs={{...basePrefs,name}}/>}
    {modal==='reset'&&<PasswordReset {...props}/>}
-   {toast&&<div className="toast" role="status"><Check size={17}/>{toast.text}{toast.undo&&<button onClick={toast.undo}>Undo</button>}<button aria-label="Dismiss message" onClick={()=>setToast(null)}><X size={14}/></button></div>}
+   {toast&&<div className="toast" role="status"><Check size={17}/>{toast.text}{toast.undo&&<button onClick={toast.undo}>{translate(prefs.language,'Undo')}</button>}<button aria-label={translate(prefs.language,'Dismiss message')} onClick={()=>setToast(null)}><X size={14}/></button></div>}
  </div></SectionGuidesVisible.Provider></Language.Provider>;
 }

@@ -116,11 +116,11 @@ test('historical chanting, multiple hearing sessions and overnight rest use shar
  await dialog.getByLabel('Wake-up time',{exact:true}).fill('05:30');
  await dialog.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.getByText('Estimated rest interval').locator('..')).toContainText('7 hr');
- await page.getByRole('button',{name:'Add chanting time'}).click();
+ await page.getByRole('button',{name:'Add rounds & time'}).click();
  await dialog.getByLabel('Rounds',{exact:true}).fill('8');
  await dialog.getByLabel('Exact chanting time').fill('06:15');
  await dialog.getByRole('button',{name:'Add rounds'}).click();
- await page.getByRole('button',{name:'Add chanting time'}).click();
+ await page.getByRole('button',{name:'Add rounds & time'}).click();
  await dialog.getByLabel('Rounds',{exact:true}).fill('4');
  await dialog.getByLabel('Chanting period').selectOption('Afternoon');
  await dialog.getByRole('button',{name:'Add rounds'}).click();
@@ -132,7 +132,8 @@ test('historical chanting, multiple hearing sessions and overnight rest use shar
  await expect.poll(()=>cloud.get('wellbeing:'+date)?.value.rest.wakeTime).toBe('05:30');
  await page.goto('/#analysis');
  await page.getByRole('button',{name:'Today',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Japa summary'}).locator('..')).toContainText('12');
+ await expect(page.locator('.period-totals')).toContainText('12');
+ await page.getByText('Goals and chanting times',{exact:true}).click();
  await expect(page.locator('.v3-bands').getByText('Before 7 AM',{exact:true}).locator('..')).toContainText('8');
  await expect(page.getByRole('heading',{name:'Sleep and wake-up',exact:true}).locator('../..')).toContainText('7 hr');
  await page.getByLabel('Choose a date',{exact:true}).fill('2026-12-18');
@@ -205,4 +206,41 @@ test('bedtime reminders use the existing reminder store and Simple logs queue of
  await expect(page.getByRole('heading',{name:'Japa summary'})).toBeVisible();
  await context.setOffline(false);
  await expect.poll(()=>[...cloud.keys()].filter(key=>key.startsWith('round:')).length).toBe(1);
+});
+
+test('compact Home shares rounds, undo and goals with Analysis',async({page,context})=>{
+ const cloud=await mockSignedInWorkspace(context,{
+  'prefs:main':{interfaceMode:'simple',goal:5,zone:'Asia/Dhaka'},
+  'day:2026-12-18':{target:8,arati:'Missed'},
+ },true);
+ await page.setViewportSize({width:320,height:700});
+ await page.clock.setFixedTime(fixed);
+ await page.goto('/');
+ const quick=page.getByRole('button',{name:'Add a round',exact:true});
+ await expect(quick).toBeInViewport({ratio:1});
+ const beads=page.locator('.round-beads');
+ await expect(beads.locator('i')).toHaveCount(5);
+ await quick.click();
+ await expect(beads).toHaveAttribute('aria-valuenow','1');
+ await page.getByRole('button',{name:'Undo',exact:true}).click();
+ await expect(beads).toHaveAttribute('aria-valuenow','0');
+ const start=performance.now();
+ await quick.click();
+ await page.getByRole('button',{name:'Mark Mangal Arati attended'}).click();
+ for(const [name,minutes] of [['Lecture hearing',10],['Grantha Adhyayan',15],['Seva',5]]){
+  await page.getByRole('button',{name:'Log '+name,exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:minutes+' min',exact:true}).click();
+ }
+ console.log('Eight daily logging actions in '+Math.round(performance.now()-start)+' ms');
+ await expect.poll(()=>cloud.get('day:'+date)?.value.hearing).toBe(10);
+ await page.locator('.mobile-nav a[href="#analysis"]').click();
+ await expect(page.locator('.chart-days button')).toHaveCount(7);
+ await expect(page.locator('.chart-days button').last()).toHaveAccessibleName(/1 round.*Goal 5/);
+ await expect(page.locator('.chart-days button').nth(5)).toHaveAccessibleName(/0 rounds.*Goal 8/);
+ await expect(page.locator('.chart-days button').first()).toHaveAccessibleName(/No record/);
+ await expect(page.locator('.period-totals')).toContainText('15 min');
+ await page.getByText('Export',{exact:true}).click();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'CSV',exact:true}).click();
+ expect((await download).suggestedFilename()).toContain('2026-12-19');
 });

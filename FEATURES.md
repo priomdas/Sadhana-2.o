@@ -1,5 +1,14 @@
 # Feature checklist
 
+## SADHANA 3.1 local review
+
+- [x] One-tap Japa from Home, shared undo, round beads, period totals and direct counter access.
+- [x] Moon-to-sun rest timeline, optional recorded sleep, quick attendance and clearer session entry.
+- [x] Period overview, seven-day chart with historical targets, selectable dates, compact history and grouped exports.
+- [x] Module switches, reading-size checks, Bengali and Hindi copy and local save feedback.
+- [x] Isolated production build, 21 Node and database tests, 56 browser tests and 33 rendered states. [Screenshots and verification](qa/sadhana-3.1-polish/REPORT.md)
+- [ ] Physical keyboards, assistive technology, hosted authentication and real cross-device sync for 3.1.
+
 ## SADHANA 3.0 review branch
 
 | Area | Implemented in the review branch | Verification boundary |

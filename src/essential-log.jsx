@@ -98,7 +98,7 @@ export function JapaLog({entry,date,prefs,addRound,update,notify,close}) {
  </Modal>;
 }
 
-export function DurationLog({kind,label,entry,date,docs,prefs,saveDay,update,notify,close}) {
+export function DurationLog({kind,label,total,entry,date,docs,prefs,saveDay,update,notify,close}) {
  const t=useText();
  const [minutes,setMinutes]=useState(entry?.minutes??'');
  const [book,setBook]=useState(entry?.ref||(kind==='reading'&&entry?.title?'other':''));
@@ -128,15 +128,16 @@ export function DurationLog({kind,label,entry,date,docs,prefs,saveDay,update,not
  }
  return <Modal title={entry?'Edit session':actionTitles[kind]||label} description={dateLabel(date,prefs.language)} className="mobile-sheet" close={close} focusHeading>
   <form className="form" onSubmit={event=>{event.preventDefault();save(Number(minutes));}}>
+   {!entry&&Object.hasOwn(actionTitles,kind)&&<p className="session-total">{t('New session · {total} min already logged',{total:new Intl.NumberFormat(prefs.language).format(total)})}</p>}
    {kind==='reading'&&<Field label="Scripture" optional><select value={book} onChange={event=>setBook(event.target.value)}><option value="">{t('Choose a book')}</option>{shelf.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}<option value="other">{t('Other')}</option></select></Field>}
    {kind==='reading'&&book==='other'&&<Field label="Scripture name" optional><input value={title} maxLength={120} onChange={event=>setTitle(event.target.value)}/></Field>}
    {!entry&&<fieldset className="quick-duration"><legend>{t('Save a duration')}</legend><div className="quick-presets">{presets.map(value=><button type="button" className="secondary" key={value} onClick={()=>save(value)}>{new Intl.NumberFormat(prefs.language).format(value)} {t('min')}</button>)}</div></fieldset>}
-   <Field label="Custom duration (minutes)"><input required type="number" inputMode="numeric" min="1" max="1440" value={minutes} onChange={event=>setMinutes(event.target.value)}/></Field>
+   <Field label="Custom duration (minutes)" required={false}><input required type="number" inputMode="numeric" min="1" max="1440" value={minutes} onChange={event=>setMinutes(event.target.value)}/></Field>
    {Object.hasOwn(actionTitles,kind)&&<details className="setup-details"><summary>{t('Session details')}</summary><div className="form">
     {kind==='hearing'&&<><Field label="Lecture title" optional><input maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></Field><Field label="Speaker" optional><input maxLength={100} value={speaker} onChange={event=>setSpeaker(event.target.value)}/></Field><Field label="Source" optional><input maxLength={160} value={source} onChange={event=>setSource(event.target.value)}/></Field></>}
     {kind==='seva'&&<Field label="Activity name" optional><input maxLength={120} value={title} onChange={event=>setTitle(event.target.value)}/></Field>}
     <Field label="Session time" optional><input type="time" value={time} onChange={event=>setTime(event.target.value)}/></Field>
-    <Field label="Notes" optional><textarea rows={2} maxLength={500} value={notes} onChange={event=>setNotes(event.target.value)}/></Field>
+    <Field label={kind==='reading'?'Chapter, verse, pages or notes':'Notes'} optional><textarea rows={2} maxLength={500} value={notes} onChange={event=>setNotes(event.target.value)}/></Field>
    </div></details>}
    <footer><button className="primary"><Check size={16}/>{t('Save activity')}</button></footer>
   </form>

@@ -57,7 +57,7 @@ try{
   await open(session,'home');
   await capture(session,'home-'+width);
   if(width===390){
-   await session.page.getByRole('button',{name:'Add chanting time',exact:true}).click();
+   await session.page.getByRole('button',{name:'Add rounds & time',exact:true}).click();
    await capture(session,'japa-entry',true);
    await session.page.getByRole('button',{name:'Close',exact:true}).click();
    await session.page.getByRole('button',{name:/Previous bedtime/}).click();

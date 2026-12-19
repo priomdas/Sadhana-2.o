@@ -14,6 +14,7 @@ export default function useWorkspace() {
  const [ready,setReady]=useState(false);
  const [hydrated,setHydrated]=useState(false);
  const [status,setStatus]=useState('Opening workspace');
+ const [localPending,setLocalPending]=useState(null);
  const current=useRef(empty);
  const workspace=useRef(null);
  const busy=useRef(false);
@@ -34,6 +35,7 @@ export default function useWorkspace() {
    }
    persist.current=persist.current.catch(()=>{}).then(async()=>{
      await writeWorkspace(key,next);
+     if(workspace.current===key&&current.current.pending===next.pending)setLocalPending(next.pending);
      if (checkpoint && localStorage.getItem(journalKey(key))===checkpoint) localStorage.removeItem(journalKey(key));
    }).catch(()=>setStatus('Browser storage unavailable'));
  },[]);
@@ -171,5 +173,11 @@ export default function useWorkspace() {
    const wait=setTimeout(sync,550);
    return ()=>clearTimeout(wait);
  },[data.pending,account?.user,ready,sync]);
- return {docs:data.docs,account,ready,hydrated,status,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending:Object.keys(data.pending).length};
+ const pending=Object.keys(data.pending).length;
+ let saveStatus=status;
+ if(pending&&['Synced','Pending sync','Offline · pending sync'].includes(status)){
+   if(localPending!==data.pending)saveStatus='Saving on this device…';
+   else saveStatus=status==='Offline · pending sync'?'Offline · saved on this device · pending sync':'Saved on this device · pending sync';
+ }
+ return {docs:data.docs,account,ready,hydrated,status,saveStatus,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending};
 }

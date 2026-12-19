@@ -1,10 +1,43 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, Download, Printer } from 'lucide-react';
+import { ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 import { dateLabel, formatTime, shift } from './model.mjs';
 import { aratiLabels, chantingBands, essentialReport } from './essential-model.mjs';
-import { durationText, WeeklySummary } from './essential';
-import { ErrorMessage, Field, PageTop, Tabs, download, useText } from './ui';
+import { durationText } from './essential';
+import { ErrorMessage, Field, Lotus, PageTop, Tabs, download, useText } from './ui';
+
+function DailyChart({rows,go,language}) {
+ const [offset,setOffset]=useState(0);
+ const t=useText();
+ const end=rows.length-offset;
+ const days=rows.slice(Math.max(0,end-7),end);
+ const max=Math.max(1,...days.map(row=>Math.max(row.target||0,row.count)));
+ const n=new Intl.NumberFormat(language).format;
+ const label=date=>dateLabel(date,language,{day:'numeric',month:'short'});
+ return <div className="chant-chart">
+  {rows.length>7&&<div className="chart-pager">
+   <button className="icon-btn" disabled={end<=7} aria-label={t('Earlier days')} onClick={()=>setOffset(offset+7)}><ChevronLeft/></button>
+   <span aria-live="polite">{label(days[0].date)} – {label(days.at(-1).date)}</span>
+   <button className="icon-btn" disabled={!offset} aria-label={t('Later days')} onClick={()=>setOffset(offset-7)}><ChevronRight/></button>
+  </div>}
+  <div className="chart-days" role="group" aria-label={t('Daily chanting chart')}>
+   {days.map(row=>{
+    const target=row.day.rest?null:row.target;
+    const value=row.logged?n(row.count):'—';
+    const description=[dateLabel(row.date,language),row.logged?value+' '+t(row.count===1?'round':'rounds'):t('No record'),target?t('Goal')+' '+n(target):''].filter(Boolean).join(', ');
+    return <button key={row.date} aria-label={description} title={description} onClick={()=>go('daily',{date:row.date})}>
+     <b>{value}</b>
+     <span className="bar-track" aria-hidden="true">
+      <i style={{height:100*row.count/max+'%'}}/>
+      {target>0&&<em style={{bottom:100*target/max+'%'}}/>}
+     </span>
+     <time dateTime={row.date}>{dateLabel(row.date,language,{weekday:'short'})}<br/>{n(Number(row.date.slice(8)))}</time>
+    </button>;
+   })}
+  </div>
+  <p className="chart-key"><span>{t('Goal')}</span> — {t('No record')}</p>
+ </div>;
+}
 
 export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  const t=useText();
@@ -20,7 +53,15 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  const rest=report.rest;
  const time=value=>formatTime(value,prefs.language)||'—';
  const duration=value=>durationText(value,prefs.language,t);
- const maxCount=Math.max(1,...report.rows.map(row=>row.count));
+ const mangal=report.arati.arati;
+ const attendance=mangal.attended+mangal.missed;
+ const longest=Math.max(1,...Object.values(report.durations).map(item=>item.total));
+ const totals=[
+  [Lotus,'Japa rounds',report.entered?n(report.rounds):'—'],
+  [Flame,'Mangal Arati',attendance?n(mangal.attended)+' / '+n(attendance):'—'],
+  [Headphones,'Lecture hearing',duration(report.durations.hearing.days?report.durations.hearing.total:null)],
+  [BookOpen,'Grantha Adhyayan',duration(report.durations.reading.days?report.durations.reading.total:null)],
+ ];
  const first=history.slice(0,7)+'-01';
  const monthEnd=shift(new Date(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),1,12)).toISOString().slice(0,10),-1);
  const last=monthEnd>today?today:monthEnd;
@@ -40,13 +81,13 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  }
  function exportCsv() {
   const header='Date,Japa rounds,Chanting target,Mangal Arati,Tulasi Arati,Guru Puja,Evening Arati,Hearing minutes,Reading minutes,Seva minutes,Bedtime,Wake-up,Estimated rest minutes,Actual sleep minutes';
-  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest})=>
-   [date,count,target,day.arati,day.tulasi,day.guru,day.sandhya,hearing,reading,seva,rest.bedTime,rest.wakeTime,rest.duration,rest.actual]
+  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest,logged})=>
+   [date,logged?count:null,target,day.arati,day.tulasi,day.guru,day.sandhya,logged?hearing:null,logged?reading:null,logged?seva:null,rest.bedTime,rest.wakeTime,rest.duration,rest.actual]
     .map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(','));
   download('sadhana-'+from+'-'+to+'.csv','text/csv',[header,...rows].join('\r\n'));
  }
  return <div className="v3-essential v3-analysis">
-  <PageTop title="Analysis" action={<div className="row no-print"><button className="secondary" onClick={()=>window.print()}><Printer size={16} aria-hidden="true"/>{t('Print / PDF')}</button><button className="secondary" onClick={exportCsv}><Download size={16} aria-hidden="true"/>{t('CSV')}</button></div>}/>
+  <PageTop title="Analysis" action={<details className="report-menu no-print"><summary><Download size={16}/>{t('Export')}</summary><div><button className="secondary" onClick={()=>window.print()}><Printer size={16} aria-hidden="true"/>{t('Print / PDF')}</button><button className="secondary" onClick={exportCsv}><Download size={16} aria-hidden="true"/>{t('CSV')}</button></div></details>}/>
   <div className="v3-analysis-toolbar no-print">
    <Tabs value={period} set={value=>{setPeriod(value);setError('');}} options={['Today','Last 7 days','Last 30 days','Custom period']}/>
    {period==='Custom period'&&<form className="row" onSubmit={applyPeriod}>
@@ -58,18 +99,21 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
   </div>
   <p className="v3-report-range">{labelDate(from)} – {labelDate(to)}</p>
   {!report.entered&&<p className="v3-empty" role="status">{t('No practice recorded in this period.')}</p>}
+  <dl className="period-totals">{totals.map(([Icon,label,value])=><div key={label}>
+   <dt><Icon size={18} aria-hidden="true"/>{t(label)}</dt><dd>{value}</dd>
+  </div>)}</dl>
   <div className="v3-analysis-grid">
    <section className="v3-panel">
-    <div className="v3-section-head"><h2>{t('Japa summary')}</h2><strong className="v3-feature-number">{n(report.rounds)} <small>{t('rounds')}</small></strong></div>
+    <div className="v3-section-head"><h2>{t('Japa summary')}</h2><span className="muted">{t('{count} days with records',{count:n(report.entered)})}</span></div>
+    <DailyChart key={from+to} rows={report.rows} go={go} language={prefs.language}/>
+    <details className="v3-subdetails chart-details"><summary>{t('Goals and chanting times')}</summary>
     <dl className="v3-metrics">
-     <div><dt>{t('Average per calendar day')}</dt><dd>{n(report.rounds/report.rows.length)}</dd></div>
+     <div><dt>{t('Average per calendar day')}</dt><dd>{report.entered?n(report.rounds/report.rows.length):'—'}</dd></div>
      <div><dt>{t('Daily targets reached')}</dt><dd>{report.eligible?n(report.goals)+' / '+n(report.eligible):'—'}</dd></div>
      <div><dt>{t('Rounds on days with a known goal')}</dt><dd>{report.eligible?n(report.targetRounds)+' / '+n(report.target):'—'}</dd></div>
     </dl>
     <p className="muted">{t('Target totals use days with a saved goal and exclude rest days.')}</p>
     <ul className="v3-bands" aria-label={t('Chanting period')}>{chantingBands.map(band=><li key={band}><span>{t(band)}</span><strong>{n(report.timings[band])}</strong><progress max={Math.max(1,report.rounds)} value={report.timings[band]} aria-label={t(band)}/></li>)}</ul>
-    <details className="v3-subdetails"><summary>{t('Daily chanting chart')}</summary>
-     <ul className="v3-trends">{report.rows.map(row=><li key={row.date}><button type="button" onClick={()=>go('daily',{date:row.date})}><time dateTime={row.date}>{labelDate(row.date,{month:'short',day:'numeric'})}</time><span aria-hidden="true" style={{'--bar':100*row.count/maxCount+'%'}}></span><strong>{n(row.count)} {t('rounds')}</strong></button></li>)}</ul>
     </details>
    </section>
    <section className="v3-panel">
@@ -77,11 +121,11 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
     <dl className="v3-metrics">{Object.entries(aratiLabels).map(([key,label])=>{
      const metric=report.arati[key];
      const recorded=metric.attended+metric.missed;
-     return <div key={key}><dt>{t(label)}</dt><dd>{recorded?n(metric.attended)+' / '+n(recorded):'—'}</dd></div>;
+     return <div key={key}><dt>{t(label)}{recorded>0&&<progress aria-label={t(label)} max={recorded} value={metric.attended}/>}</dt><dd>{recorded?n(metric.attended)+' / '+n(recorded):'—'}</dd></div>;
     })}</dl>
     <p className="muted">{t('Attendance counts days marked attended or missed.')}</p>
     <h3>{t('Hearing, reading and Seva')}</h3>
-    <dl className="v3-metrics">{Object.entries(report.durations).map(([key,data])=><div key={key}><dt>{t({hearing:'Lecture hearing',reading:'Grantha Adhyayan',seva:'Seva'}[key])}<small>{data.days?t('{count} logged days · {average} per logged day',{count:n(data.days),average:duration(data.total/data.days)}):t('No record')}</small></dt><dd>{duration(data.days?data.total:null)}</dd></div>)}</dl>
+    <dl className="v3-metrics">{Object.entries(report.durations).map(([key,data])=><div key={key}><dt>{t({hearing:'Lecture hearing',reading:'Grantha Adhyayan',seva:'Seva'}[key])}<small>{data.days?t('{count} logged days · {average} per logged day',{count:n(data.days),average:duration(data.total/data.days)}):t('No record')}</small>{data.days>0&&<progress aria-label={t({hearing:'Lecture hearing',reading:'Grantha Adhyayan',seva:'Seva'}[key])} value={data.total} max={longest}/>}</dt><dd>{duration(data.days?data.total:null)}</dd></div>)}</dl>
    </section>
    <section className="v3-panel">
     <div className="v3-section-head"><h2>{t('Sleep and wake-up')}</h2></div>
@@ -96,6 +140,7 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
    <section className="v3-panel v3-history no-print">
     <div className="v3-section-head"><h2>{t('Sadhana history')}</h2></div>
     <Field label="Choose a date"><input type="date" max={today} value={history} onChange={event=>{if(event.target.value&&event.target.value<=today)setHistory(event.target.value);}}/></Field>
+    <details className="v3-subdetails"><summary>{t('Calendar')}</summary>
     <p>{labelDate(first,{month:'long',year:'numeric'})}</p>
     <div className="v3-history-grid">
      {Array.from({length:7},(_,index)=><small key={index}>{weekday.format(new Date(Date.UTC(2026,0,4+index)))}</small>)}
@@ -103,10 +148,11 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
      {month.rows.map(row=><button key={row.date} className="secondary" aria-pressed={row.date===history} data-record={recorded(row)} aria-label={labelDate(row.date)+' · '+t(recorded(row))} onClick={()=>setHistory(row.date)}>{n(Number(row.date.slice(8)))}{row.logged&&<span aria-hidden="true">{recorded(row)==='Recorded day'?'✓':'•'}</span>}</button>)}
     </div>
     <p className="muted">✓ {t('Recorded day')} · • {t('Partial record')}</p>
+    </details>
     <button className="primary" onClick={()=>go('daily',{date:history})}>{t('Open selected day')}</button>
    </section>
   </div>
-  <WeeklySummary docs={docs} prefs={prefs} today={today}/>
+
   {experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('analytics')}>{t('Detailed analytics')}<ArrowUpRight size={16} aria-hidden="true"/></button>}
  </div>;
 }
