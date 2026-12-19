@@ -17,7 +17,8 @@ test('dashboard logging charges real records and persists on reload',async({page
  await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
  await page.reload();
  await expect(page.getByRole('img',{name:'1 of 16 rounds completed'})).toBeVisible();
- await page.getByRole('link',{name:'Analytics',exact:true}).click();
+ await page.getByRole('link',{name:'Sadhana Analysis',exact:true}).click();
+ await page.getByRole('link',{name:'Detailed analysis',exact:true}).click();
  await expect(page.getByRole('button',{name:/\d{4}-\d{2}-\d{2} · 1$/})).toBeVisible();
 });
 test('focus timer pauses, survives a reload and saves a session',async({page})=>{
@@ -182,7 +183,8 @@ test('reading sessions flow into analytics and CSV export',async({page})=>{
  await page.getByLabel('Minutes',{exact:true}).fill('25');
  await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.locator('.record-list').getByText(/25 min/)).toBeVisible();
- await page.getByRole('link',{name:'Analytics',exact:true}).click();
+ await page.getByRole('link',{name:'Sadhana Analysis',exact:true}).click();
+ await page.getByRole('link',{name:'Detailed analysis',exact:true}).click();
  await expect(page.locator('.period-totals').getByText('25 min',{exact:true})).toBeVisible();
  const download=page.waitForEvent('download');
  await page.getByRole('button',{name:'CSV',exact:true}).click();

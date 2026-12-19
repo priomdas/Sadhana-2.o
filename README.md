@@ -2,6 +2,14 @@
 
 Sadhana is a devotional workspace for daily practice, study, service, and reflection. New workspaces begin with the daily chart in Simple Mode. Manage interface mode and optional features in **My Account**. Study Management works in either mode, with any lifestyle profile.
 
+## SADHANA 3.4 local review
+
+Advanced Home offers essential logs and **View full Sadhana**. Open **Sadhana Analysis** for the overview, then select **Detailed analysis** or **My Bhakti Journey**. Simple Mode keeps the daily chart. Study remains optional in both modes.
+
+Review [calculation rules, screenshots and release checks](qa/sadhana-3.4/REPORT.md). Existing installations through migration 008 need [migration 009](supabase/migrations/202612200009_practice_accuracy.sql) for mentor and admin report parity. Test in staging before an approved release.
+
+To reproduce the visual review, start a local production build and run `node scripts/maturity-audit.mjs http://127.0.0.1:3000 after` with the local server URL. Use `before` only against the baseline. These commands overwrite the corresponding screenshot set.
+
 ## Run locally
 
 Use Node.js 24 and npm. Configure Supabase as described below, then create a verified email account or sign in with Google when its provider is enabled. The workspace opens after the server verifies the account session.

@@ -51,3 +51,39 @@
 @media(max-width:420px){.study-hub .study-directory>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:370px){.tool-links{grid-template-columns:1fr}.expanded-analysis .period-totals{gap:12px}}
 .app-shell .toolbar .tool-menu{justify-content:center;align-items:center}
+
+@media(min-width:901px){
+ .expanded-home .v3-daygrid{align-items:stretch}
+ .expanded-home .v3-rest{display:flex;flex-direction:column;justify-content:center;gap:10px}
+}
+@media(max-width:370px){
+ .student-overview .student-today>div{grid-template-columns:1fr}
+}
+/* Compact Advanced Home. Keep text outside the progress indicators. */
+.home-rounds{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;border-top:1px solid #ffffff42;padding-top:12px;font-size:.88rem;color:#fff5db}
+.home-rounds .round-beads{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px;flex:1 1 125px;max-width:200px;margin:0}
+.home-rounds .round-beads i{width:10px;height:10px;background:transparent;border:1px solid #fff7dfaa;box-shadow:none}
+.home-rounds .round-beads .filled{background:#f4cc8a;border-color:#ffe3aa}
+.home-log .v3-log-row{padding-block:8px;border-bottom:1px solid var(--line)}
+.home-log .clean-link{margin-top:6px}
+.expanded-home .student-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
+.student-overview .student-title,.study-meters label{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+.study-meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:16px 28px}
+.study-meters progress{flex:1 0 100%;width:100%;height:10px;accent-color:var(--accent)}
+.study-meters small{display:block;color:var(--muted);margin-top:4px}
+.student-overview .student-today{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+.student-overview .student-today>div{min-width:0;display:grid;gap:4px;align-content:start}
+.weekly-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:14px}
+.weekly-overview .v3-week{margin:0}
+.v3-week dd,.period-totals dd{overflow-wrap:anywhere}
+.v3-metrics .attendance-line{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.v3-metrics .attendance-line dd{display:flex;flex-wrap:wrap;gap:4px 14px;font:inherit;font-size:.91rem;text-align:start;white-space:normal}
+.analysis-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.analysis-tabs a{padding:10px 12px;min-height:44px;font-weight:600;color:var(--muted);text-decoration:none}
+.analysis-tabs a[aria-current],.analysis-tabs a:hover{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+html:lang(bn) .app-shell :is(h1,h2,h3,.v3-week dd,.nav-item){line-height:1.38;letter-spacing:normal}
+@media(max-width:900px){
+ html:lang(bn) .app-shell .mobile-nav a{line-height:1.4;letter-spacing:normal;white-space:nowrap;padding-inline:0;overflow-wrap:normal;font-size:clamp(.78rem,3.6vw,.92rem)}
+ html:lang(bn) .app-shell[data-experience=advanced] .mobile-nav:has(a[href="#study"]){grid-template-columns:.85fr 1fr 1fr 1.24fr .91fr}
+ html:lang(bn) .app-shell[data-experience=simple] .mobile-nav:has(a[href="#study"]){grid-template-columns:1fr .94fr 1.24fr .95fr .87fr}
+}

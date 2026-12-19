@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Moon, Sunrise, ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 import { dateLabel, formatTime, shift } from './model.mjs';
-import { aratiLabels, chantingBands, essentialReport } from './essential-model.mjs';
+import { attendanceSummary, aratiLabels, chantingBands, essentialReport } from './essential-model.mjs';
 import { durationText } from './essential';
 import { ErrorMessage, Field, Lotus, PageTop, Tabs, download, useText } from './ui';
 
@@ -23,8 +23,8 @@ function DailyChart({rows,go,language}) {
   <div className="chart-days" role="group" aria-label={t('Daily chanting chart')}>
    {days.map(row=>{
     const target=row.day.rest?null:row.target;
-    const value=row.logged?n(row.count):'—';
-    const description=[dateLabel(row.date,language),row.logged?value+' '+t(row.count===1?'round':'rounds'):t('No record'),target?t('Goal')+' '+n(target):''].filter(Boolean).join(', ');
+    const value=row.japaLogged?n(row.count):'—';
+    const description=[dateLabel(row.date,language),row.japaLogged?value+' '+t(row.count===1?'round':'rounds'):t('No record'),target?t('Goal')+' '+n(target):''].filter(Boolean).join(', ');
     return <button key={row.date} aria-label={description} title={description} onClick={()=>go('daily',{date:row.date})}>
      <b>{value}</b>
      <span className="bar-track" aria-hidden="true">
@@ -43,11 +43,9 @@ export function PeriodTotals({report,language,includeRest=false}){
  const t=useText();
  const n=new Intl.NumberFormat(language).format;
  const duration=value=>durationText(value,language,t);
- const attendance=report.arati.arati.attended+report.arati.arati.missed;
- const mangal=report.arati.arati;
  const totals=[
-  [Lotus,'Japa rounds',report.entered?n(report.rounds):'—'],
-  [Flame,'Mangal Arati',attendance?n(mangal.attended)+' / '+n(attendance):'—'],
+  [Lotus,'Japa rounds',report.japaDays?n(report.rounds):'—'],
+  [Flame,'Mangal Arati',attendanceSummary(report.arati.arati,n,t)],
   [Headphones,'Lecture hearing',duration(report.durations.hearing.days?report.durations.hearing.total:null)],
   [BookOpen,'Grantha Adhyayan',duration(report.durations.reading.days?report.durations.reading.total:null)],
  ];
@@ -70,8 +68,6 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  const rest=report.rest;
  const time=value=>formatTime(value,prefs.language)||'—';
  const duration=value=>durationText(value,prefs.language,t);
- const mangal=report.arati.arati;
- const attendance=mangal.attended+mangal.missed;
  const longest=Math.max(1,...Object.values(report.durations).map(item=>item.total));
  const first=history.slice(0,7)+'-01';
  const monthEnd=shift(new Date(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),1,12)).toISOString().slice(0,10),-1);
@@ -92,8 +88,8 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
  }
  function exportCsv() {
   const header='Date,Japa rounds,Chanting target,Mangal Arati,Tulasi Arati,Guru Puja,Evening Arati,Hearing minutes,Reading minutes,Seva minutes,Bedtime,Wake-up,Estimated rest minutes,Actual sleep minutes';
-  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest,logged})=>
-   [date,logged?count:null,target,day.arati,day.tulasi,day.guru,day.sandhya,logged?hearing:null,logged?reading:null,logged?seva:null,rest.bedTime,rest.wakeTime,rest.duration,rest.actual]
+  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest,japaLogged})=>
+   [date,japaLogged?count:null,target,day.arati,day.tulasi,day.guru,day.sandhya,hearing||null,reading||null,seva||null,rest.bedTime,rest.wakeTime,rest.duration,rest.actual]
     .map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(','));
   download('sadhana-'+from+'-'+to+'.csv','text/csv',[header,...rows].join('\r\n'));
  }
@@ -117,11 +113,11 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
     <DailyChart key={from+to} rows={report.rows} go={go} language={prefs.language}/>
     <details className="v3-subdetails chart-details"><summary>{t('Goals and chanting times')}</summary>
     <dl className="v3-metrics">
-     <div><dt>{t('Average per calendar day')}</dt><dd>{report.entered?n(report.rounds/report.rows.length):'—'}</dd></div>
+     <div><dt>{t('Average per recorded Japa day')}</dt><dd>{report.japaDays?n(report.rounds/report.japaDays):'—'}</dd></div>
      <div><dt>{t('Daily targets reached')}</dt><dd>{report.eligible?n(report.goals)+' / '+n(report.eligible):'—'}</dd></div>
      <div><dt>{t('Rounds on days with a known goal')}</dt><dd>{report.eligible?n(report.targetRounds)+' / '+n(report.target):'—'}</dd></div>
     </dl>
-    <p className="muted">{t('Target totals use days with a saved goal and exclude rest days.')}</p>
+    <p className="muted">{t('Only days with a Japa entry and known goal count. Rest days are excluded.')}</p>
     <ul className="v3-bands" aria-label={t('Chanting period')}>{chantingBands.map(band=><li key={band}><span>{t(band)}</span><strong>{n(report.timings[band])}</strong><progress max={Math.max(1,report.rounds)} value={report.timings[band]} aria-label={t(band)}/></li>)}</ul>
     </details>
    </section>
@@ -129,10 +125,10 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
     <div className="v3-section-head"><h2>{t('Arati attendance')}</h2></div>
     <dl className="v3-metrics">{Object.entries(aratiLabels).map(([key,label])=>{
      const metric=report.arati[key];
-     const recorded=metric.attended+metric.missed;
-     return <div key={key}><dt>{t(label)}{recorded>0&&<progress aria-label={t(label)} max={recorded} value={metric.attended}/>}</dt><dd>{recorded?n(metric.attended)+' / '+n(recorded):'—'}</dd></div>;
+     const statuses=[['attended','Attended'],['missed','Missed'],['partial','Partially attended'],['missing','Not recorded'],['unscheduled','Not scheduled'],['exempt','Not applicable']];
+     return <div key={key} className="attendance-line"><dt>{t(label)}</dt><dd>{statuses.filter(([id])=>metric[id]||['attended','missed','missing'].includes(id)).map(([id,status])=><span key={id}>{t(status)} <b>{n(metric[id])}</b></span>)}</dd></div>;
     })}</dl>
-    <p className="muted">{t('Attendance counts days marked attended or missed.')}</p>
+    <p className="muted">{t('Unrecorded days do not count as missed.')}</p>
     <h3>{t('Hearing, reading and Seva')}</h3>
     <dl className="v3-metrics">{Object.entries(report.durations).map(([key,data])=><div key={key}><dt>{t({hearing:'Lecture hearing',reading:'Grantha Adhyayan',seva:'Seva'}[key])}<small>{data.days?t('{count} logged days · {average} per logged day',{count:n(data.days),average:duration(data.total/data.days)}):t('No record')}</small>{data.days>0&&<progress aria-label={t({hearing:'Lecture hearing',reading:'Grantha Adhyayan',seva:'Seva'}[key])} value={data.total} max={longest}/>}</dt><dd>{duration(data.days?data.total:null)}</dd></div>)}</dl>
    </section>
@@ -162,6 +158,5 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
    </section>
   </div>
 
-  {experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('analytics')}>{t('Detailed analytics')}<ArrowUpRight size={16} aria-hidden="true"/></button>}
  </div>;
 }

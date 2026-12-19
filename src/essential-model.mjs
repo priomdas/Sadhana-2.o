@@ -1,4 +1,4 @@
-import { num, summary, indexPractice, totalDates, list, doc, chantingPeriod, attendance } from './model.mjs';
+import { num, practiceOn, indexPractice, totalDates, list, historicalGoal, chantingPeriod, isAttended } from './model.mjs';
 import { restFor, meanClock, meetsClockGoal, validTime } from './rest.mjs';
 
 export const aratiLabels={arati:'Mangal Arati',tulasi:'Tulasi Arati',guru:'Guru Puja',sandhya:'Evening Arati'};
@@ -7,7 +7,16 @@ export const essentialActivities=[
  ['kirtan','Kirtan','minutes'],['offering','Offering food to Krishna','check'],['prasadam','Honouring Prasadam','check'],
  ['association','Vaishnava association','minutes'],['class','Srimad Bhagavatam class','minutes'],
 ];
-export const isAttended=value=>value==='Complete'||value==='Attended'||attendance.slice(0,4).includes(value);
+export { isAttended };
+export function attendanceSummary(metric,n,t) {
+ return t('{attended} attended · {recorded} of {total} recorded',{attended:n(metric.attended),recorded:n(metric.total-metric.missing),total:n(metric.total)});
+}
+
+export function dailyGoals(current,prefs) {
+ const goals=[['arati',current.arati],['japa',current.completed],['reading',current.reading>=prefs.reading],
+  ...(prefs.hearingGoal?[['hearing',num(current.day.hearing)>=prefs.hearingGoal]]:[])].filter(([key])=>!prefs.hidden.includes(key)&&(key!=='japa'||current.target!==null));
+ return {goals,done:goals.filter(([,completed])=>completed).length};
+}
 export const chantingBands=['Before 7 AM','Morning after 7 AM','Afternoon','Evening and night','Time not recorded'];
 
 export function chantingBand(record) {
@@ -25,30 +34,33 @@ export function hearingChange(day,sessions) {
  return {hearingSessions:sessions,hearing:hearingBase(day)+sessions.reduce((sum,session)=>sum+num(session.minutes),0)};
 }
 
-export function historicalGoal(docs,prefs,date,today,history=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id))) {
- return num(doc(docs,'day',date).target)||num(history.find(entry=>entry.id<=date)?.goal)||(date===today?prefs.goal:null);
-}
+export { historicalGoal };
 
 export function essentialReport(docs,prefs,from,to,today) {
  const goalHistory=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id));
  const index=indexPractice(docs);
  const rows=totalDates(from,to).map(date=>{
-  const data=summary(docs,date,prefs,index);
+  const data=practiceOn(docs,date,prefs,today,index,goalHistory);
   const rest=restFor(docs,date,prefs.zone);
   const day=data.day;
-  const target=historicalGoal(docs,prefs,date,today,goalHistory);
   const hearing=num(day.hearing);
   const logged=data.rounds.length||data.reading||hearing||data.seva||rest.recorded||
-   ['arati','tulasi','guru','sandhya','reflection','hearingStatus','readingStatus','sevaStatus'].some(key=>day[key])||
+   [...essentialActivities.map(([key])=>key),'reflection','hearingStatus','readingStatus','sevaStatus'].some(key=>day[key])||
    (prefs.custom||[]).some(([key])=>day[key]);
-  return {...data,date,target,rest,hearing,logged:Boolean(logged)};
+  const japaLogged=data.rounds.length>0;
+  return {...data,date,rest,hearing,japaLogged,logged:Boolean(logged)};
  });
  const sum=fn=>rows.reduce((n,row)=>n+fn(row),0);
- const eligible=rows.filter(row=>row.target&&!row.day.rest);
+ const eligible=rows.filter(row=>row.japaLogged&&row.target&&!row.day.rest);
  const timings=Object.fromEntries(chantingBands.map(band=>[band,0]));
  for(const row of rows)for(const round of row.rounds)timings[chantingBand(round)]+=num(round.count);
  const arati=Object.fromEntries(Object.keys(aratiLabels).map(key=>[key,{
   attended:sum(row=>Number(isAttended(row.day[key]))),
+  total:rows.length,
+  missing:sum(row=>Number(!row.day[key])),
+  partial:sum(row=>Number(row.day[key]==='Partially attended')),
+  unscheduled:sum(row=>Number(row.day[key]==='Not scheduled')),
+  exempt:sum(row=>Number(row.day[key]==='Not applicable')),
   missed:sum(row=>Number(row.day[key]==='Missed')),
  }]));
  const durations=Object.fromEntries(['hearing','reading','seva'].map(key=>[key,{
@@ -60,7 +72,7 @@ export function essentialReport(docs,prefs,from,to,today) {
  const wakes=rests.map(rest=>rest.wakeTime).filter(Boolean);
  const intervals=rests.map(rest=>rest.duration).filter(value=>value!==null);
  const measured=rests.map(rest=>rest.actual).filter(value=>value!==null);
- return {rows,arati,durations,timings,rounds:sum(row=>row.count),entered:sum(row=>Number(row.logged)),
+ return {rows,japaDays:sum(row=>Number(row.japaLogged)),arati,durations,timings,rounds:sum(row=>row.count),entered:sum(row=>Number(row.logged)),
   target:eligible.reduce((n,row)=>n+row.target,0),eligible:eligible.length,
   targetRounds:eligible.reduce((n,row)=>n+row.count,0),
   goals:eligible.filter(row=>row.count>=row.target).length,

@@ -1,5 +1,13 @@
 # Feature checklist
 
+## SADHANA 3.4 local review
+
+- [x] Compact Advanced Home, up to six quick actions, configurable weekly review and responsive Study Today.
+- [x] One devotional progress indicator, scoped Japa averages and attendance coverage, effective historical targets and isolated SQL checks.
+- [x] Unified Advanced analysis navigation, Japa default, existing routes and Bengali small-screen labels.
+- [x] Local build, 23 model/database tests, 67 browser tests and [responsive comparisons](qa/sadhana-3.4/REPORT.md).
+- [ ] Hosted staging checks, physical devices, [voluntary pilot](qa/sadhana-3.4/PILOT-TESTING.md), owner approval and production release.
+
 ## SADHANA 3.1 local review
 
 - [x] One-tap Japa from Home, shared undo, round beads, period totals and direct counter access.

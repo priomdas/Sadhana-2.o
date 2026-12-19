@@ -1,25 +1,24 @@
 'use client';
 import { PeriodTotals } from './basic-analysis';
-import { essentialReport } from './essential-model.mjs';
+import { chantingBand, chantingBands, essentialReport } from './essential-model.mjs';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
-import { dateLabel, formatTime, id, list, num, range, shift, streak, summary, totalDates } from './model.mjs';
+import { dateLabel, formatTime, id, list, num, range, shift, streak, practiceOn, totalDates } from './model.mjs';
 import { Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Tabs, download, useText } from './ui';
 import { calendarCities, importVaishnavaCalendar } from './vaishnava-calendar.mjs';
-import { activityMetrics, detailsFor } from './personalization.mjs';
+import { activityMetrics } from './personalization.mjs';
 import { dateField, field, minsField, notesField, RecordEditor, Records, Stats, titleField, useRemove } from './practice';
-export function report(docs,prefs,from,to) {
- const rows=totalDates(from,to,366).map(date=>{
-  const row=summary(docs,date,prefs);
-  return {...row,date,rest:row.day.rest,hearing:num(row.day.hearing),
-   morning:row.rounds.filter(x=>x.period==='Morning').reduce((n,x)=>n+x.count,0),
+export function report(docs,prefs,from,to,today=to,period=essentialReport(docs,prefs,from,to,today)) {
+ const rows=period.rows.map(row=>{
+  return {...row,rest:row.day.rest,recorded:row.logged||row.study>0,
+   morning:row.rounds.filter(x=>chantingBands.slice(0,2).includes(chantingBand(x))).reduce((n,x)=>n+x.count,0),
    chanting:row.rounds.reduce((n,x)=>n+num(x.duration)*x.count,0)/60000};
  });
- return summarizePractice(rows);
+ return {...summarizePractice(rows),eligible:period.eligible,goals:period.goals};
 }
 export function summarizePractice(rows) {
  const total=fn=>rows.reduce((n,r)=>n+fn(r),0);
- return {rows,rounds:total(r=>r.count),chanting:total(r=>r.chanting),morning:total(r=>r.morning),reading:total(r=>r.reading),seva:total(r=>r.seva),study:total(r=>r.study),hearing:total(r=>r.hearing),goals:total(r=>Number(r.completed)),arati:total(r=>Number(r.arati)),recorded:total(r=>Number(r.recorded)),eligible:total(r=>Number(!r.rest||r.completed))};
+ return {rows,rounds:total(r=>r.count),chanting:total(r=>r.chanting),morning:total(r=>r.morning),reading:total(r=>r.reading),seva:total(r=>r.seva),study:total(r=>r.study),hearing:total(r=>r.hearing),goals:total(r=>Number(r.completed)),arati:total(r=>Number(r.arati)),recorded:total(r=>Number(r.recorded)),eligible:total(r=>Number(Boolean(r.count&&r.target&&!r.rest)))};
 }
 const levels=[
  ['No record',''],['Recorded','·'],['Partial','◐'],['Goal reached','✓'],['Rest','–'],
@@ -40,8 +39,8 @@ function Heatmap({rows,prefs,inspect}) {
  const active=rows.some(row=>row.date===focus)?focus:rows.at(-1)?.date;
  return <><ul className="heatmap-key" aria-label="Calendar key">{levels.map(([name,mark])=><li key={name}><span data-level={name} aria-hidden="true">{mark}</span>{name}</li>)}</ul>
   <div className="heatmap" role="group" aria-label="Daily activity calendar" onKeyDown={event=>chartKeyDown(event,getComputedStyle(event.currentTarget).gridTemplateColumns.split(' ').length)}>{rows.map(r=>{
-   const level=r.completed?'Goal reached':r.day.rest?'Rest':r.count?'Partial':r.recorded?'Recorded':'No record';
-   const label=dateLabel(r.date,prefs.language)+' · '+level+' · '+r.count+' rounds';
+   const level=r.day.rest?'Rest':r.completed?'Goal reached':r.count&&r.target?'Partial':r.recorded?'Recorded':'No record';
+   const label=dateLabel(r.date,prefs.language)+' · '+level+(r.count?' · '+r.count+' '+(r.count===1?'round':'rounds'):'');
    return <button data-level={level} key={r.date} aria-label={label} title={label} tabIndex={r.date===active?0:-1} onFocus={()=>setFocus(r.date)} onClick={()=>inspect(r.date)}><span>{Number(r.date.slice(-2))}</span><small aria-hidden="true">{levels.find(([name])=>name===level)?.[1]}</small></button>;
   })}</div></>;
 }
@@ -61,8 +60,9 @@ export function ActivityChart({rows,metric,inspect,lang}) {
     const value=num(row[metric]);
     const short=dateLabel(row.date,lang,rows.length<=7?{weekday:'short'}:{month:'short',day:'numeric'});
     const showLabel=rows.length<=7||index%7===0||index===rows.length-1;
-    const label=(showLabel?short+' · ':'')+row.date+' · '+(row.recorded===false&&!value?t('No record'):value);
-    return <button key={row.date} className="plot-day" data-missing={row.recorded===false&&!value} aria-label={label} title={label} tabIndex={row.date===active?0:-1} data-last={index===rows.length-1} onFocus={()=>setFocus(row.date)} onClick={()=>inspect(row.date)}>
+    const missing=metric==='count'?!value&&row.japaLogged!==true:!value&&row.recorded===false;
+    const label=(showLabel?short+' · ':'')+row.date+' · '+(missing?t('No record'):value);
+    return <button key={row.date} className="plot-day" data-missing={missing} aria-label={label} title={label} tabIndex={row.date===active?0:-1} data-last={index===rows.length-1} onFocus={()=>setFocus(row.date)} onClick={()=>inspect(row.date)}>
      <span className="plot-track"><span data-empty={!value} style={{height:value/cap*100+'%'}}/></span>
      <span aria-hidden="true" className="plot-label">{showLabel?short:'\u00a0'}</span>
     </button>;
@@ -78,19 +78,19 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  const [to,setTo]=useState('');
  const [selectedMetric,setMetric]=useState('');
  const hasStudy=prefs.enabledModules?.study!==false;
- const requested=selectedMetric||detailsFor(prefs.profile).metric;
+ const requested=selectedMetric||'count';
  const metric=!hasStudy&&requested==='study'?'count':requested;
  const t=useText();
  const lengths={Daily:1,Weekly:7,Monthly:30,Quarterly:90,Yearly:365};
  const start=period==='Custom'?(from||shift(today,-6)):shift(today,1-lengths[period]);
  const end=period==='Custom'?(to||today):today;
- const r=report(docs,prefs,start,end);
  const essential=essentialReport(docs,prefs,start,end,today);
- const previous=report(docs,prefs,shift(start,-r.rows.length),shift(start,-1));
+ const r=report(docs,prefs,start,end,today,essential);
+ const previous=report(docs,prefs,shift(start,-r.rows.length),shift(start,-1),today);
  const look=date=>{setDate(date);go('daily');};
  const rate=r.eligible?Math.round(r.goals*100/r.eligible):0;
  const exportCsv=()=>{
-  const lines=r.rows.map(row=>[row.date,row.count,row.target,row.reading,row.seva,Number(row.arati),num(row.day.hearing),row.study].join(','));
+  const lines=r.rows.map(row=>[row.date,row.japaLogged?row.count:null,row.target,row.reading||null,row.seva||null,row.day.arati?Number(row.arati):null,row.hearing||null,row.study||null].join(','));
   download('sadhana-'+start+'-to-'+end+'.csv','text/csv','Date,Rounds,Target,Reading minutes,Seva minutes,Arati attended,Hearing minutes,Study minutes\n'+lines.join('\n'));
  };
  return <div className="v3-essential expanded-analysis"><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>{t('Print / PDF')}</button></div>}/>
@@ -98,11 +98,10 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>
  <PeriodTotals report={essential} language={prefs.language} includeRest/>
- <div className="row no-print"><button className="secondary" onClick={()=>go('analysis')}>{t('Analysis')}</button><button className="secondary" onClick={()=>go('journey')}>{t('My Journey')}</button></div>
- <details className="v3-panel report-breakdown"><summary>{t('Detailed statistics')}</summary><Stats items={[[ 'Chanting rounds',r.rounds,(r.rows.length?(r.rounds/r.rows.length).toFixed(1):'0')+' per calendar day'],['Goal completion',rate+'%',r.goals+' of '+r.eligible+' scheduled days'],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/></details>
+ <details className="v3-panel report-breakdown"><summary>{t('Detailed statistics')}</summary><Stats items={[[ 'Chanting rounds',r.rounds,essential.japaDays?(r.rounds/essential.japaDays).toFixed(1)+' '+t('Average per recorded Japa day'):t('No record')],['Goal completion',r.eligible?rate+'%':'—',t('Only days with a Japa entry and known goal count. Rest days are excluded.')],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/></details>
  <section className="panel form"><div className="row between"><h2>{t('Daily activity')}</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
  <section className="panel form"><h2>{t('Activity calendar')}</h2>{r.rows.length?<Heatmap rows={r.rows} prefs={prefs} inspect={look}/>:<Empty title="Choose a date range"/>}</section>
- <section className="panel form"><h2>{t('Insights')}</h2><p>{r.recorded?t('Goal reached on {done} of {total} scheduled days.',{done:r.goals,total:r.eligible}):t('Log your first practice to see insights here.')}</p>{r.recorded>0&&<p>{t('{now} rounds this period · {previous} in the previous period',{now:r.rounds,previous:previous.rounds})}</p>}</section>
+ <section className="panel form"><h2>{t('Insights')}</h2><p>{r.eligible?t('Japa goal reached on {done} of {total} recorded goal days.',{done:r.goals,total:r.eligible}):t('Only days with a Japa entry and known goal count. Rest days are excluded.')}</p>{r.recorded>0&&<p>{t('{now} rounds this period · {previous} in the previous period',{now:r.rounds,previous:previous.rounds})}</p>}</section>
  </div></div>;
 }
 function imageCard(title,value,year) {
@@ -124,7 +123,7 @@ export function Journey({docs,prefs,today,go}) {
  const [story,setStory]=useState(false);
  const [academic,setAcademic]=useState(false);
  const year=yearValue||thisYear;
- const r=report(docs,prefs,year+'-01-01',year===thisYear?today:year+'-12-31');
+ const r=report(docs,prefs,year+'-01-01',year===thisYear?today:year+'-12-31',today);
  const slideItems=[['Chanting rounds',r.rounds],['Grantha reading',Math.round(r.reading)+' min'],['Devotional service',Math.round(r.seva)+' min'],['Arati attendance',r.arati+' days'],['Lecture hearing',Math.round(r.hearing)+' min']];
  if(academic)slideItems.push(['Study sessions',Math.round(r.study)+' min'],['Assignments completed',list(docs,'assignments').filter(a=>a.status==='Done'&&a.completedAt?.startsWith(String(year))).length],['Examinations tracked',list(docs,'exams').filter(a=>a.date.startsWith(String(year))).length]);
  const current=slide%slideItems.length;
@@ -177,7 +176,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
  const fastBreak=nextFast&&upcoming.find(item=>/parana/i.test(item.category||item.title)&&item.date>=nextFast.date&&item.date<=shift(nextFast.date,2));
  const soon=[...new Set([...upcoming.filter(item=>item.date===today).slice(0,3),nextFast,fastBreak,...upcoming])].filter(Boolean).slice(0,5);
  const festivals=filter==='Personal'?[]:importedEvents;
- const practice=summary(docs,date,prefs);
+ const practice=practiceOn(docs,date,prefs,today);
  const remove=useRemove(update,notify,'calendar');
  function move(value){setMonth(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+value,1,12)).toISOString().slice(0,7));}
  function saveCalendar(city,zone,years) {
@@ -244,7 +243,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
  </section>}
  <div className="calendar-layout"><section className="panel form calendar-month"><div className="row between"><h2 aria-live="polite">{dateLabel(first,prefs.language,{month:'long',year:'numeric'})}</h2><div className="row"><button className="icon-btn" aria-label="Previous month" onClick={()=>move(-1)}><ArrowLeft size={16}/></button><button className="icon-btn" aria-label="Next month" onClick={()=>move(1)}><ArrowRight size={16}/></button></div></div>
  <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'short'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
-  const data=summary(docs,key,prefs);
+  const data=practiceOn(docs,key,prefs,today);
   const events=visible.filter(x=>x.date===key);
   const festival=festivals.find(item=>item.date===key);
   const detail=festival?.title||events[0]?.title||(data.recorded?data.count+' rounds':'');
@@ -258,7 +257,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
  {source&&<ul className="record-list">{festivals.filter(item=>item.date===date).map((item,index)=><li key={index}><div><strong>{item.title}</strong><small>{[item.category,item.time&&[item.time,item.end].filter(Boolean).join('–'),item.notes].filter(Boolean).join(' · ')}</small></div></li>)}</ul>}
  </section>}
  <Records items={visible.filter(x=>x.date===date)} empty="No personal entries for this selection" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>
- <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{prefs.enabledModules?.study?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
+ <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target||'—'} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{prefs.enabledModules?.study?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
  <button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button></section></div>
  {showImport&&<Modal title="Import Vaishnava calendar" close={()=>setShowImport(false)}><form className="form" onSubmit={importCalendar}>
  <p>Export an iCalendar file for your location from <a href="https://github.com/gopaladasa/GCAL-for-Windows" target="_blank" rel="noreferrer">GCal</a>, or download a <a href="https://www.vaisnavacalendar.info/calendar-file-downloads/ics-ical-calendar-files" target="_blank" rel="noreferrer">city calendar file</a>. Enter the city and time zone used for the file.</p>

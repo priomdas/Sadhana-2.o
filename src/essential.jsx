@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { ArrowUpRight, Flame, Leaf, Flower2, Cloud, BookOpen, Check, ChevronRight, CircleHelp, HandHeart, Headphones, Minus, Moon, Plus, Sunrise, Timer } from 'lucide-react';
-import { dateLabel, doc, formatTime, list, num, shift, summary } from './model.mjs';
-import { aratiLabels, chantingBand, chantingBands, essentialActivities, essentialReport, hearingChange, isAttended } from './essential-model.mjs';
+import { dateLabel, doc, formatTime, list, num, shift, practiceOn } from './model.mjs';
+import { dailyGoals, attendanceSummary, aratiLabels, chantingBand, chantingBands, essentialActivities, essentialReport, hearingChange, isAttended } from './essential-model.mjs';
 import { restFor } from './rest.mjs';
 import { AttendanceLog, DurationLog, JapaLog, TimeLog, recordLine } from './essential-log';
-import { DateNav, Field, Lotus, Modal, Ring, useText } from './ui';
+import { DateNav, Field, Lotus, Modal, Ring, SectionNote, useText } from './ui';
 
 export function durationText(minutes,lang,t) {
  if(minutes===null)return '—';
@@ -22,8 +22,8 @@ export function WeeklySummary({docs,prefs,today,go}) {
  const n=new Intl.NumberFormat(prefs.language).format;
  const arati=week.arati.arati;
  const figures=[
-  ['Japa',n(week.rounds)+' '+t('rounds')],['Before 7 AM',n(week.timings['Before 7 AM'])+' '+t('rounds')],
-  ['Mangal Arati',arati.attended+arati.missed?n(arati.attended)+' / '+n(arati.attended+arati.missed):'—'],
+  ['Japa',week.japaDays?n(week.rounds)+' '+t(week.rounds===1?'round':'rounds'):'—'],['Before 7 AM',week.japaDays?n(week.timings['Before 7 AM'])+' '+t(week.timings['Before 7 AM']===1?'round':'rounds'):'—'],
+  ['Mangal Arati',attendanceSummary(arati,n,t)],
   ['Grantha Adhyayan',durationText(week.durations.reading.days?week.durations.reading.total:null,prefs.language,t)],
   ['Lecture hearing',durationText(week.durations.hearing.days?week.durations.hearing.total:null,prefs.language,t)],
   ['Seva',durationText(week.durations.seva.days?week.durations.seva.total:null,prefs.language,t)],
@@ -54,21 +54,24 @@ function WorshipRow({name,activity,value,details,mark}) {
 export default function EssentialDay(props) {
  const {docs,prefs,today,date,setDate,go,update,saveDay,notify,addRound,status,pending,sync,experience}=props;
  const t=useText();
+ const compact=Boolean(props.welcome);
  const [sheet,setSheet]=useState(null);
  const close=()=>setSheet(null);
- const current=summary(docs,date,prefs);
+ const current=practiceOn(docs,date,prefs,today);
  const day=current.day;
  const rest=restFor(docs,date,prefs.zone);
  const tonightDate=shift(date,1);
  const tonight=restFor(docs,tonightDate,prefs.zone);
  const n=new Intl.NumberFormat(prefs.language).format;
  const visible=key=>!prefs.hidden.includes(key);
- const goals=[['arati',current.arati],['japa',current.completed],['reading',current.reading>=prefs.reading],
-  ...(prefs.hearingGoal?[['hearing',num(day.hearing)>=prefs.hearingGoal]]:[])].filter(([key])=>visible(key));
- const done=goals.filter(([,completed])=>completed).length;
+ const {goals,done}=dailyGoals(current,prefs);
  const addOne=()=>addRound(1,date,0,undefined,date===today?undefined:{time:''});
  const bands=Object.fromEntries(chantingBands.map(label=>[label,0]));
  for(const round of current.rounds)bands[chantingBand(round)]+=num(round.count);
+ const beads=current.target?<div className="round-beads" role="progressbar" aria-label={t('Japa rounds')} aria-valuemin={0} aria-valuemax={current.target} aria-valuenow={Math.min(current.count,current.target)}
+     style={{'--columns':Math.min(current.target,current.target>32?12:8)}}>
+     {Array.from({length:Math.min(108,current.target)},(_,index)=><i key={index} className={index<current.count?'filled':''}/>)}
+    </div>:null;
  const remaining=goals.length-done;
  const progressLabel=t('{done} of {total} goals completed',{done:n(done),total:n(goals.length)});
  const displayTime=(value)=>formatTime(value,prefs.language)||t('Not recorded');
@@ -110,7 +113,7 @@ export default function EssentialDay(props) {
  }
  const durationRow=([kind,label,Icon,minutes,sessions])=>visible(kind)&&<div className="v3-duration-row" key={kind}>
   <div className="v3-log-row"><span className="v3-symbol"><Icon size={18} aria-hidden="true"/></span><div><strong>{t(label)}</strong><small>{minutes?durationText(minutes,prefs.language,t):t(day[kind+'Status']||'Not recorded')}</small></div><button type="button" className="secondary" aria-label={t('Log {activity}',{activity:t(label)})} onClick={()=>setSheet({kind:'duration',activity:kind,label,minutes})}>{t('Log')}</button></div>
-  {(sessions.length>0||!minutes)&&<details className="v3-subdetails"><summary>{t(sessions.length?'Session history':'Other options')}</summary>
+  {!compact&&(sessions.length>0||!minutes)&&<details className="v3-subdetails"><summary>{t(sessions.length?'Session history':'Other options')}</summary>
    {sessions.length?<ul className="record-list">{sessions.map(entry=><li key={entry.id}><div><strong>{durationText(entry.minutes,prefs.language,t)}</strong><small>{recordLine(entry,prefs.language)}</small></div><div className="row">
     <button className="secondary" onClick={()=>setSheet({kind:'duration',activity:kind,label,entry})}>{t('Edit')}</button>
     <button className="secondary" onClick={()=>removeSession(kind,entry)}>{t('Remove')}</button>
@@ -130,10 +133,12 @@ export default function EssentialDay(props) {
    </div>
    <div className="v3-progress-rounds" aria-live="polite">
     <small>{t('Japa rounds')}</small>
-    <strong key={current.count}>{n(current.count)} / {n(current.target)}</strong>
+    <strong key={current.count}>{n(current.count)} / {current.target?n(current.target):'—'}</strong>
     <button type="button" onClick={addOne}><Plus size={17} aria-hidden="true"/>{t('Add a round')}</button>
    </div>
+   {compact&&visible('japa')&&<div className="home-rounds">{beads}<span>{!current.target?t('No saved goal'):t('{count} rounds remaining',{count:n(Math.max(0,current.target-current.count))})}</span></div>}
   </section>
+  {compact&&<SectionNote guide="homeGoals"/>}
   <div className="v3-daygrid">
    <section className="v3-panel v3-rest">
     <h2>{t('Nidra & Jagaran')}</h2>
@@ -144,23 +149,26 @@ export default function EssentialDay(props) {
     {rest.invalidOrder&&<p className="muted">{t('Bedtime is after the wake-up time. Check the dates and times.')}</p>}
     <button className="clean-link" onClick={()=>setSheet({kind:'actual'})}>{rest.actual===null?t('Add actual sleep (optional)'):t('Actual sleep')+' · '+durationText(rest.actual,prefs.language,t)}</button>
    </section>
+   {compact?<section className="v3-panel home-log">
+    <h2>{t('Daily practice')}</h2>
+    {visible('arati')&&<div className="v3-log-row"><span className="v3-symbol"><Flame size={18}/></span><div><strong>{t('Mangal Arati')}</strong><small>{t(day.arati||'Not recorded')}</small></div><button className="secondary" aria-label={t('Mark Arati')} onClick={()=>props.quick('arati')}>{t('Mark')}</button></div>}
+    {durationItems.map(([key,label,Icon,minutes,sessions])=>key==='hearing'?durationRow([key,label,Icon,minutes,sessions]):visible(key)&&<div key={key} className="v3-log-row"><span className="v3-symbol"><Icon size={18}/></span><div><strong>{t(label)}</strong><small>{minutes?durationText(minutes,prefs.language,t):t(day[key+'Status']||'Not recorded')}</small></div><button className="secondary" aria-label={t(key==='reading'?'Log reading':'Add seva')} onClick={()=>props.quick(key)}>{t(key==='reading'?'Log':'Add')}</button></div>)}
+    <button className="clean-link" onClick={()=>go('daily',{date})}>{t('View full Sadhana')}<ArrowUpRight size={16}/></button>
+   </section>:<>
    <section className="v3-panel v3-morning"><div className="v3-section-head"><h2>{t('Morning Sadhana')}</h2><Sunrise size={20} aria-hidden="true"/></div>
     <ul className="v3-worship">{['arati','tulasi','guru'].filter(visible).sort((a,b)=>orderOf(a)-orderOf(b)).map(worship)}</ul>
     <button className="clean-link" onClick={()=>go('me',{section:'activities'})}>{t('Organize activities')}<ChevronRight size={15} aria-hidden="true"/></button>
    </section>
    <section className="v3-panel v3-japa"><div className="v3-section-head"><h2>{t('Japa')}</h2><Lotus size={25}/></div>
-    <div className="v3-japa-count"><strong>{n(current.count)} <small>/ {n(current.target)}</small></strong><p>{t('{count} rounds remaining',{count:n(Math.max(0,current.target-current.count))})}</p></div>
-    <div className="round-beads" role="progressbar" aria-label={t('Japa rounds')} aria-valuemin={0} aria-valuemax={current.target} aria-valuenow={Math.min(current.count,current.target)}
-     style={{'--columns':Math.min(current.target,current.target>32?12:8)}}>
-     {Array.from({length:Math.min(108,current.target)},(_,index)=><i key={index} className={index<current.count?'filled':''}/>)}
-    </div>
+    <div className="v3-japa-count"><strong>{n(current.count)} <small>/ {current.target?n(current.target):'—'}</small></strong><p>{!current.target?t('No saved goal'):t('{count} rounds remaining',{count:n(Math.max(0,current.target-current.count))})}</p></div>
+    {beads}
     <dl className="round-times">{chantingBands.filter(label=>bands[label]>0).map(label=><div key={label}><dt>{t(label)}</dt><dd>{n(bands[label])}</dd></div>)}</dl>
     <div className="v3-japa-actions"><button className="secondary" aria-label={t('Remove one round')} onClick={removeRound} disabled={!current.rounds.length}><Minus size={18} aria-hidden="true"/></button>
      <button className="primary" onClick={addOne}><Plus size={18} aria-hidden="true"/>{t('Add one more round')}</button>
      <button className="secondary" onClick={()=>setSheet({kind:'japa'})}>{t('Add rounds & time')}</button></div>
     <button type="button" className="clean-link counter-link" onClick={()=>go('japa',{date})}>{t('Open Japa Counter')}<ArrowUpRight size={16} aria-hidden="true"/></button>
     <details className="v3-subdetails"><summary>{t('Chanting history and tools')}</summary>
-     {current.rounds.length>0&&<ul className="record-list">{[...current.rounds].reverse().map(round=><li key={round.id}><div><strong>{n(round.count)} {t('rounds')}</strong><small>{round.time?formatTime(round.time,prefs.language):t(chantingBand(round))}</small></div><button className="secondary" onClick={()=>setSheet({kind:'japa',entry:round})}>{t('Edit')}</button></li>)}</ul>}
+     {current.rounds.length>0&&<ul className="record-list">{[...current.rounds].reverse().map(round=><li key={round.id}><div><strong>{n(round.count)} {t(round.count===1?'round':'rounds')}</strong><small>{round.time?formatTime(round.time,prefs.language):t(chantingBand(round))}</small></div><button className="secondary" onClick={()=>setSheet({kind:'japa',entry:round})}>{t('Edit')}</button></li>)}</ul>}
      <div className="row"><button className="secondary" onClick={()=>{go('focus');props.open({focus:'japa'});}}><Timer size={16} aria-hidden="true"/>{t('Start Japa Timer')}</button></div>
     </details>
    </section>
@@ -177,12 +185,13 @@ export default function EssentialDay(props) {
     <div className="v3-log-row"><span className="v3-symbol"><Moon size={17} aria-hidden="true"/></span><div><strong>{t('Tonight’s bedtime')}</strong><small>{displayTime(tonight.bedTime)}</small></div><button type="button" className="secondary" onClick={()=>setSheet({kind:'tonight'})}>{t('Edit bedtime')}</button></div>
     <div className="v3-log-row"><span className="v3-symbol"><BookOpen size={17} aria-hidden="true"/></span><div><strong>{t('Daily reflection')}</strong><small>{day.reflection?t('Recorded'):t('Optional')}</small></div><button type="button" className="secondary" onClick={()=>setSheet({kind:'reflection'})}>{t('Edit reflection')}</button></div>
    </section>
+   </>}
   </div>
   <div className="v3-save"><p role="status">{!pending&&status==='Synced'?<Check size={16} aria-hidden="true"/>:<Cloud size={16} aria-hidden="true"/>}{t(props.saveStatus)}</p>
    {/retry|conflict|unavailable/i.test(status)&&<button className="secondary" onClick={()=>status.includes('conflict')?go('notifications',{section:'Sync conflicts'}):sync()}>{t(status.includes('conflict')?'Review sync conflicts':'Retry sync')}</button>}
   </div>
   {!props.welcome&&<WeeklySummary docs={docs} prefs={prefs} today={today} go={go}/>}
-  {experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('daily',{date})}>{t('Detailed Daily Sadhana')}<ArrowUpRight size={15} aria-hidden="true"/></button>}
+  {!compact&&experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('daily',{date})}>{t('Detailed Daily Sadhana')}<ArrowUpRight size={15} aria-hidden="true"/></button>}
   {sheet&&['bed','wake','actual','tonight'].includes(sheet.kind)&&<TimeLog {...props} key={sheet.kind+date} date={sheet.kind==='tonight'?tonightDate:date} kind={sheet.kind} close={close}/>}
   {sheet?.kind==='attendance'&&<AttendanceLog {...props} entry={sheet} close={close}/>}
   {sheet?.kind==='japa'&&<JapaLog {...props} entry={sheet.entry} close={close}/>}

@@ -247,7 +247,7 @@ test('compact Home shares rounds, undo and goals with Analysis',async({page,cont
  await page.locator('.mobile-nav a[href="#analysis"]').click();
  await expect(page.locator('.chart-days button')).toHaveCount(7);
  await expect(page.locator('.chart-days button').last()).toHaveAccessibleName(/1 round.*Goal 5/);
- await expect(page.locator('.chart-days button').nth(5)).toHaveAccessibleName(/0 rounds.*Goal 8/);
+ await expect(page.locator('.chart-days button').nth(5)).toHaveAccessibleName(/No record.*Goal 8/);
  await expect(page.locator('.chart-days button').first()).toHaveAccessibleName(/No record/);
  await expect(page.locator('.period-totals')).toContainText('15 min');
  await page.getByText('Export',{exact:true}).click();

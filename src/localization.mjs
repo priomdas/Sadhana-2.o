@@ -477,6 +477,40 @@ entries.push(
  ["Water and exercise","পানি ও ব্যায়াম","पानी और व्यायाम"],
 );
 
+entries.push(
+ ["Sadhana Analysis","সাধনার হিসাব","साधना विश्लेषण"],
+ ["Detailed analysis","বিস্তারিত হিসাব","विस्तृत विश्लेषण"],
+ ["My Bhakti Journey","আমার ভক্তির যাত্রা","मेरी भक्ति यात्रा"],
+ ["Connections","সংযোগ","संपर्क"],
+ ["Personal practice goals","ব্যক্তিগত সাধনার লক্ষ্য","व्यक्तिगत साधना लक्ष्य"],
+ ["Daily practice","দৈনিক সাধনা","दैनिक साधना"],
+ ["View full Sadhana","সম্পূর্ণ সাধনা দেখুন","पूरी साधना देखें"],
+ ["Mark","লিখুন","दर्ज करें"],
+ ["{attended} attended · {recorded} of {total} recorded","উপস্থিত ছিলেন {attended} দিন · {total} দিনের মধ্যে {recorded} দিনের তথ্য আছে","{attended} दिन उपस्थित · {total} में से {recorded} दिन दर्ज"],
+ ["Unrecorded days do not count as missed.","তথ্য না দিলে অনুপস্থিত ধরা হয় না।","बिना प्रविष्टि के दिन अनुपस्थिति में नहीं गिने जाते।"],
+ ["Only days with a Japa entry and known goal count. Rest days are excluded.","জপ ও লক্ষ্য দুটোই লেখা আছে এমন দিন গোনা হয়েছে। বিশ্রামের দিন বাদ।","केवल जप और लक्ष्य वाले दिन गिने गए हैं। विश्राम के दिन शामिल नहीं हैं।"],
+ ["Average per recorded Japa day","জপ লেখা দিনের গড়","दर्ज जप दिनों का औसत"],
+ ["Japa goal reached on {done} of {total} recorded goal days.","তথ্য থাকা {total} দিনের মধ্যে {done} দিন জপের লক্ষ্য পূরণ হয়েছে।","दर्ज {total} दिनों में {done} दिन जप का लक्ष्य पूरा हुआ।"],
+);
+
+entries.push(
+ ["No saved goal","লক্ষ্য লেখা নেই","लक्ष्य दर्ज नहीं है"],
+ ["Academic","পড়াশোনা","पढ़ाई"],
+ ["Open Study Hub","স্টাডি হাব খুলুন","स्टडी हब खोलें"],
+ ["Pending assignments","বাকি অ্যাসাইনমেন্ট","बाकी असाइनमेंट"],
+ ["Overview","সারাংশ","सारांश"],
+ ["Progress","অগ্রগতি","प्रगति"],
+ ["Personal tools","ব্যক্তিগত সুবিধা","व्यक्तिगत साधन"],
+ ["Study","পড়াশোনা","पढ़ाई"],
+ ["Community","সমাজ","समुदाय"],
+ ["Add","যোগ করুন","जोड़ें"],
+ ["day chanting streak","দিন একটানা জপ","दिन लगातार जप"],
+ ["Not scheduled","নির্ধারিত ছিল না","निर्धारित नहीं था"],
+ ["Not applicable","প্রযোজ্য নয়","लागू नहीं"],
+ ["Partially attended","আংশিক উপস্থিতি","आंशिक उपस्थिति"],
+ ["{count} rounds","{count} মালা","{count} माला"],
+);
+
 const translations = {
   bn: Object.fromEntries(entries.map(([key, bn]) => [key, bn])),
   hi: Object.fromEntries(entries.map(([key, , hi]) => [key, hi])),
@@ -484,5 +518,11 @@ const translations = {
 
 export function translate(lang, text, values = {}) {
   if (typeof text !== 'string') return text;
+  if(lang==='en'&&Number(values.count)===1)text=({
+    '{count} days with records':'{count} day with records',
+    '{count} logged days':'{count} logged day',
+    '{count} logged days · {average} per logged day':'{count} logged day · {average} per logged day',
+    '{count} rounds remaining':'{count} round remaining',
+  })[text]||text;
   return (translations[lang]?.[text] ?? tr(lang, text)).replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 }

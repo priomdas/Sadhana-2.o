@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { experienceFor } from '../src/experience.mjs';
 import { defaultPrefs } from '../src/model.mjs';
-import { essentialReport, hearingBase, hearingChange } from '../src/essential-model.mjs';
+import { dailyGoals, essentialReport, hearingBase, hearingChange } from '../src/essential-model.mjs';
 import { clockInstants, meanClock, restChanges, restFor } from '../src/rest.mjs';
 
 test('legacy accounts retain tools while an explicit Study setting stays independent of mode and lifestyle',()=>{
@@ -76,5 +76,29 @@ test('essential reports retain historical goals and do not multiply durations or
  assert.deepEqual(report.durations.hearing,{total:35,days:1});
  assert.deepEqual(report.durations.reading,{total:20,days:1});
  assert.deepEqual(report.durations.seva,{total:0,days:0});
- assert.deepEqual(report.arati.arati,{attended:1,missed:0});
+ assert.deepEqual(report.arati.arati,{attended:1,missed:0,total:3,partial:0,missing:2,unscheduled:0,exempt:0});
+});
+
+test('seven attendance outcomes remain separate from Japa eligibility across a month',()=>{
+ const docs={'goal-target:2026-11-01':{goal:8},'goal-target:2026-11-05':{goal:16}};
+ ['Attended at home','Missed','Partially attended','Not scheduled','Not applicable','Attended online'].forEach((arati,i)=>{
+  docs['day:2026-11-0'+(i+1)]={arati,rest:i===3};
+ });
+ for(const day of [1,4,5])docs['round:'+day]={date:'2026-11-0'+day,count:8};
+ const week=essentialReport(docs,defaultPrefs,'2026-11-01','2026-11-07','2026-11-30');
+ assert.deepEqual(week.arati.arati,{total:7,attended:2,missed:1,partial:1,unscheduled:1,exempt:1,missing:1});
+ const month=essentialReport(docs,defaultPrefs,'2026-11-01','2026-11-30','2026-11-30');
+ assert.equal(month.arati.arati.missing,24);
+ assert.deepEqual([month.japaDays,month.rounds,month.target,month.targetRounds,month.eligible,month.goals],[3,24,24,16,2,1]);
+ assert.equal(month.rows[2].arati,false);
+ assert.equal(month.rows[0].completed,true);
+ assert.equal(month.rows[4].completed,false);
+});
+
+test('daily goals use visible practices only and respect optional hearing',()=>{
+ const row={arati:true,completed:false,reading:10,day:{hearing:20}};
+ const base=dailyGoals(row,defaultPrefs);
+ assert.deepEqual([base.done,base.goals.length],[1,3]);
+ const custom=dailyGoals(row,{...defaultPrefs,hidden:['reading','japa'],hearingGoal:20});
+ assert.deepEqual([custom.done,custom.goals.length],[2,2]);
 });

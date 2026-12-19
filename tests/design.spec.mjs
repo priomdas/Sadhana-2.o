@@ -62,7 +62,7 @@ test('mobile Home preserves saved dashboard widget order and visibility',async({
  await expect(widgets).toHaveCount(3);
  await expect(widgets.nth(0)).toContainText('Verse of the day');
  await expect(widgets.nth(1)).toContainText('Upcoming routine');
- await expect(widgets.nth(2)).toContainText('Today’s Sadhana');
+ await expect(widgets.nth(2)).toContainText('Personal practice goals');
 });
 
 test('mobile notifications open in a sheet and keep reminder controls easy to reach',async({page,context})=>{

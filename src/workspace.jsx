@@ -32,15 +32,18 @@ const ExperienceAccount=dynamic(()=>import('./experience-account'),{loading:Load
 const SimpleSetup=dynamic(()=>import('./simple-setup'),{loading:Loading});
 
 const groups=[
- ['Practice',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['planner','Routine Planner',CalendarDays]]],
- ['Journey',[['journey','My Journey',Compass],['analysis','Analysis',ChartNoAxesColumnIncreasing],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journal','Journal',NotebookPen],['achievements','Achievements',Trophy]]],
- ['Explore',[['calendar','Calendar',CalendarDays],['resources','Resources',BookOpen],['seva','Seva',HandHeart],['community','Community',Users],['mentor','Mentor Connect',Heart]]],
- ['Student',[['study','Study Hub',GraduationCap],['focus','Focus Mode',Timer],['wellbeing','Wellbeing',Heart]]],
+ ['Sadhana',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['seva','Seva',HandHeart],['calendar','Calendar',CalendarDays]]],
+ ['Progress',[['analysis','Sadhana Analysis',ChartNoAxesColumnIncreasing],['achievements','Achievements',Trophy]]],
+ ['Personal tools',[['planner','Routine Planner',CalendarDays],['focus','Focus Mode',Timer],['journal','Journal',NotebookPen],['wellbeing','Wellbeing',Heart],['resources','Resources',BookOpen]]],
+ ['Study',[['study','Study Hub',GraduationCap]]],
+ ['Connections',[['mentor','Mentor Connect',Heart],['community','Community',Users]]],
 ];
-const all=[...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analysis','Analysis',ChartNoAxesColumnIncreasing],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
+const compactBengali={daily:'সাধনা',analysis:'হিসাব',study:'পড়াশোনা',calendar:'পঞ্জিকা',me:'আমার'};
+const analysisTabs=[['analysis','Overview'],['analytics','Detailed analysis'],['journey','My Bhakti Journey']];
+const all=[...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journey','My Journey',Compass],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
 const mobileGroups=[
  ['Daily Practice',['sadhana','japa','library','seva','planner','focus']],
- ['Progress',['analysis','analytics','journal','achievements','journey']],
+ ['Progress',['analysis','journal','achievements']],
  ['Explore',['resources','calendar','community','mentor']],
  ['Personal',['me','study','wellbeing','account','settings','notifications','privacy','admin']],
 ];
@@ -319,7 +322,7 @@ function SignedInWorkspace({storage}) {
  const customized=prefs.profile!=='Beginner Devotee';
  const navOrder=key=>key==='home'?-1:priorities.includes(key)?priorities.indexOf(key):priorities.length;
  const simpleKeys=['home','analysis',...(student?['study']:[]),'calendar','me'];
- const mobile=simple?simpleKeys:student?['home','daily','study','journey','me']:['home','daily','journey','calendar','me'];
+ const mobile=simple?simpleKeys:student?['home','daily','analysis','study','me']:['home','daily','analysis','calendar','me'];
  const immersive=page==='focus'&&Boolean(docs['timer:active']);
  const noticeDue=ready&&Object.keys(docs).length>0&&Number(basePrefs.lastSeenRelease||0)<release.revision;
  const showNotice=ready&&(modal==='release-notice'||noticeDue&&!modal&&!immersive&&status!=='Ready to sync');
@@ -328,8 +331,8 @@ function SignedInWorkspace({storage}) {
    close();
  }
  const sidebarToggleLabel=translate(prefs.language,collapsed?'Expand navigation':'Collapse navigation');
- const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'journey',journal:'journey',achievements:'journey',sadhana:'daily',analysis:'journey',account:'me',settings:'me',privacy:'me','account-settings':'me',mentor:'me',admin:'me',notifications:'me'})[page]||'more';
- const navTitle=key=>translate(prefs.language,({home:simple?'Sadhana':'Home',daily:'Sadhana',study:'Study',journey:'Journey'})[key]||byKey[key].label);
+ const mobileActive=mobile.includes(page)?page:simple?({sadhana:'home',daily:'home',japa:'home',library:'home',seva:'home',focus:'home',analytics:'analysis',journey:'analysis'})[page]||'me':({japa:'daily',library:'daily',seva:'daily',analytics:'analysis',journal:'more',achievements:'analysis',sadhana:'daily',journey:'analysis',account:'me',settings:'me',privacy:'me','account-settings':'me',mentor:'me',admin:'me',notifications:'me'})[page]||'more';
+ const navTitle=key=>translate(prefs.language,({home:simple?'Sadhana':'Home',daily:'Sadhana',study:'Study',analysis:'Analysis',journey:'Journey'})[key]||byKey[key].label);
  const available=key=>(key!=='admin'||canAdmin)&&(!Object.hasOwn(moduleForRoute,key)||experience.modules[key]);
  const pick=(key)=>event=>{
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -340,7 +343,7 @@ function SignedInWorkspace({storage}) {
    <a href="#main-content" className="skip" onClick={event=>{event.preventDefault();document.getElementById('main-content').focus();}}>Skip to content</a>
    <aside className="sidebar" aria-label="Desktop navigation">
     <div className="brand"><a className="wordmark" href="#home" onClick={pick('home')} aria-label={collapsed?'Sadhana home':undefined}><span className="brand-mark"><Lotus size={31}/></span><span className="wordmark-text">Sadhana<small>DAILY SPIRITUAL JOURNEY</small></span></a><button type="button" className="collapse" aria-controls="main-navigation" aria-expanded={!collapsed} aria-label={sidebarToggleLabel} title={sidebarToggleLabel} onClick={()=>setCollapsed(value=>!value)}>{collapsed?<PanelLeftOpen size={16} aria-hidden="true"/>:<PanelLeftClose size={16} aria-hidden="true"/>}</button></div>
-    <nav id="main-navigation" aria-label="Main menu">{simple?<div className="nav-group v3-primary-nav">{simpleKeys.map(key=>{const Icon=byKey[key].Icon;return <a key={key} className={'nav-item'+(mobileActive===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={mobileActive===key?'page':undefined} title={navTitle(key)}><Icon size={18} aria-hidden="true"/><span>{navTitle(key)}</span></a>;})}</div>:groups.map(([label,entries])=><div className="nav-group" key={label}><h2>{tr(prefs.language,label==='Student'&&!student?'Tools':label)}</h2>{(customized?[...entries].sort((a,b)=>navOrder(a[0])-navOrder(b[0])):entries).filter(([key])=>available(key)).map(([key,title,Icon])=><a key={key} className={'nav-item'+(page===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined} aria-label={tr(prefs.language,title)} title={tr(prefs.language,title)}><Icon size={17}/><span>{tr(prefs.language,title)}</span></a>)}</div>)}</nav>
+    <nav id="main-navigation" aria-label="Main menu">{simple?<div className="nav-group v3-primary-nav">{simpleKeys.map(key=>{const Icon=byKey[key].Icon;return <a key={key} className={'nav-item'+(mobileActive===key?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={mobileActive===key?'page':undefined} title={navTitle(key)}><Icon size={18} aria-hidden="true"/><span>{navTitle(key)}</span></a>;})}</div>:groups.filter(([,entries])=>entries.some(([key])=>available(key))).map(([label,entries])=><div className="nav-group" key={label}><h2>{translate(prefs.language,label)}</h2>{(customized?[...entries].sort((a,b)=>navOrder(a[0])-navOrder(b[0])):entries).filter(([key])=>available(key)).map(([key,title,Icon])=><a key={key} className={'nav-item'+(page===key||key==='analysis'&&['analytics','journey'].includes(page)?' active':'')} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined} aria-label={translate(prefs.language,title)} title={translate(prefs.language,title)}><Icon size={17}/><span>{translate(prefs.language,title)}</span></a>)}</div>)}</nav>
     <div className="sidebar-foot">{canAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}{!simple&&<><a href="#me" onClick={pick('me')} className={'nav-item'+(page==='me'?' active':'')} title={navTitle('me')}><UserRound size={17}/><span>{navTitle('me')}</span></a><a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a></>}<Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
    </aside>
    <div className="app-body"><header className="topbar">
@@ -353,10 +356,10 @@ function SignedInWorkspace({storage}) {
       <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
+    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}{!simple&&analysisTabs.some(([key])=>key===page)&&<nav className="analysis-tabs no-print" aria-label={translate(prefs.language,'Sadhana Analysis')}>{analysisTabs.map(([key,label])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}>{translate(prefs.language,label)}</a>)}</nav>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
    </main>
    </div>
-   <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{navTitle(key)}</a>;})}</nav>
+   <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{prefs.language==='bn'?(key==='home'?(simple?'সাধনা':'হোম'):compactBengali[key]):navTitle(key)}</a>;})}</nav>
    {modal==='notifications'&&<NotificationPopup {...props} close={()=>{setModal('');requestAnimationFrame(()=>notificationButton.current?.focus({preventScroll:true}));}}/>}
    {showNotice&&<ReleaseNotice close={dismissNotice} openAccount={()=>{dismissNotice();go('me');}}/>}
    {modal==='more'&&<Modal title="Explore Sadhana" close={close} className="navigation-sheet" focusHeading>

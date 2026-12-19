@@ -1,6 +1,7 @@
 export const profiles = ['Student Devotee', 'Temple Devotee', 'Working Professional', 'Household Devotee', 'Beginner Devotee', 'Custom Profile'];
 export const themes = ['Vrindavan', 'Mayapur', 'Divine Night'];
 export const modes = ['Regular College', 'Exam Preparation', 'Exam Day', 'Exam Emergency', 'Vacation', 'Weekend', 'Festival', 'Recovery', 'Hostel', 'Custom'];
+export const isAttended=value=>['Complete','Attended','Attended at temple','Attended at home','Attended online'].includes(value);
 export const attendance = ['Attended at temple','Attended at home','Attended online','Partially attended','Missed','Not scheduled','Not applicable','Attended'];
 export const activities = [
  ['wake','Wake-up time','time'], ['arati','Mangal Arati','attendance'], ['tulasi','Tulasi Arati','check'],
@@ -107,12 +108,23 @@ export function summary(docs, date, prefs, index) {
   const study = sessions.filter(s=>s.kind==='study').reduce((n,s)=>n+num(s.minutes),0);
   const seva = num(day.seva)+services.reduce((n,s)=>n+num(s.minutes),0);
   const target = day.target || prefs.goal;
-  return { day, rounds, count, reading, study, seva, target, sessions, arati:day.arati==='Attended'||attendance.slice(0,4).includes(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
+  return { day, rounds, count, reading, study, seva, target, sessions, arati:isAttended(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
 }
+export function historicalGoal(docs,prefs,date,today,history=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id))) {
+ return num(doc(docs,'day',date).target)||num(history.find(entry=>entry.id<=date)?.goal)||(date===today?prefs.goal:null);
+}
+export function practiceOn(docs,date,prefs,today,index,history) {
+ const row=summary(docs,date,prefs,index);
+ const target=historicalGoal(docs,prefs,date,today,history);
+ return {...row,target,completed:Boolean(target&&row.count>=target)};
+}
+
 export function streak(docs, today, prefs) {
-  let date=summary(docs,today,prefs).completed?today:shift(today,-1);
+  const history=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id));
+  const reached=date=>practiceOn(docs,date,prefs,today,undefined,history).completed;
+  let date=reached(today)?today:shift(today,-1);
   let n=0;
-  while (summary(docs,date,prefs).completed) { n++; date=shift(date,-1); }
+  while (reached(date)) { n++; date=shift(date,-1); }
   return n;
 }
 export function interval(timer, now = Date.now()) {

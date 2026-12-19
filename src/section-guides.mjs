@@ -1,9 +1,9 @@
 // Each note is provided in English, Bengali, and Hindi.
 export const sectionGuides = {
  home: [
-  'Use the shortcuts below to add a round or log an activity. You can start in this browser with the default goals and settings.',
-  'নিচের শর্টকাট দিয়ে জপের রাউন্ড যোগ করুন বা সাধনার হিসাব লিখুন। আগে থেকে দেওয়া লক্ষ্য ও সেটিংস নিয়েই এই ব্রাউজারে শুরু করতে পারেন।',
-  'नीचे के शॉर्टकट से एक माला या गतिविधि दर्ज करें। इसी ब्राउज़र में पहले से तय लक्ष्य और सेटिंग के साथ शुरू करें।',
+  'Use the shortcuts below for chanting, reading and focus. Open My features for more tools.',
+  'জপ, পাঠ আর মনোযোগের জন্য নিচের শর্টকাট ব্যবহার করুন। অন্য সুবিধাগুলো আমার ফিচারে পাবেন।',
+  'जप, पठन और एकाग्रता के लिए नीचे के शॉर्टकट चुनें। बाकी साधन मेरी सुविधाओं में हैं।',
  ],
  homeActivities: [
   'Select an activity to see its record, or open View chart to log several activities for today.',
@@ -26,9 +26,9 @@ export const sectionGuides = {
   'समय जोड़ने या बदलने के लिए प्लानर खोलें। भरा हुआ बिंदु दिखाता है कि गतिविधि पूरी दर्ज है।',
  ],
  homeStudent: [
-  'See today’s practice, study, and wellbeing together. Open Study Hub to manage classes and deadlines.',
-  'আজকের সাধনা, পড়াশোনা ও সুস্থতার অগ্রগতি একসঙ্গে দেখুন। ক্লাস ও জমা দেওয়ার তারিখ সামলাতে স্টাডি হাব খুলুন।',
-  'आज की साधना, पढ़ाई और सेहत की प्रगति साथ देखें। कक्षाएँ और समय-सीमाएँ सँभालने के लिए स्टडी हब खोलें।',
+  'Open Study Hub to manage classes and deadlines.',
+  'ক্লাস ও জমা দেওয়ার তারিখ সামলাতে স্টাডি হাব খুলুন।',
+  'कक्षाएँ और समय-सीमाएँ सँभालने के लिए स्टडी हब खोलें।',
  ],
  daily: [
   'Choose a date and record the practices you did. Leave unused activities and notes blank. Use Save draft if you plan to return to the entry.',

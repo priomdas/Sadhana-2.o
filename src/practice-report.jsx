@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
-import { attendance, dateLabel } from './model.mjs';
+import { isAttended, dateLabel } from './model.mjs';
 import { Stats } from './practice';
 import { ActivityChart, summarizePractice } from './reports';
 import { Empty, ErrorMessage, Field, Loading, Lotus, Modal, Tabs } from './ui';
@@ -15,7 +15,7 @@ const additional=[['Morning Japa','morning'],['Afternoon Japa','afternoon'],['Ev
  ['Kirtan (min)','kirtan'],['Vaishnava association (min)','association'],['Tulasi Arati','tulasi'],['Guru Puja','guru'],['Evening Arati','sandhya']];
 const valueFor=(row,key)=>typeof row[key]==='number'?minutes(row[key]):row[key]||'—';
 const rowStatus=row=>row.completed?'Goal reached':row.rest?'Rest day':row.recorded?'Recorded':'No record';
-const columns=[['Japa / goal',row=>`${row.count} / ${row.target}`],['Mangal Arati',row=>row.aratiStatus||'—'],
+const columns=[['Japa / goal',row=>`${row.count||'—'} / ${row.target||'—'}`],['Mangal Arati',row=>row.aratiStatus||'—'],
  ['Grantha (min)',row=>minutes(row.reading)],['Study (min)',row=>minutes(row.study)],['Hearing (min)',row=>minutes(row.hearing)],
  ['Seva (min)',row=>minutes(row.seva)],['Status',rowStatus]];
 
@@ -50,13 +50,13 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
   return ()=>{current=false;};
  },[load,userId,action,id,days,zone,end,requestKey]);
  const dateRange=data?`${dateLabel(data.from,lang)} – ${dateLabel(data.to,lang)}`:'';
- const rows=data?.rows?.map(row=>({...row,completed:row.count>=row.target,arati:row.aratiStatus==='Attended'||attendance.slice(0,4).includes(row.aratiStatus)}));
+ const rows=data?.rows?.map(row=>({...row,completed:Boolean(!row.rest&&row.target&&row.count>=row.target),arati:isAttended(row.aratiStatus)}));
  const totals=rows?summarizePractice(rows):null;
  const activeRow=rows?.find(row=>row.date===selected)||rows?.findLast(row=>row.recorded)||rows?.at(-1);
  const stats=totals?[
   ['Japa rounds',totals.rounds,`${totals.morning} in the morning`],
-  ['Goal completion',`${totals.goals} / ${totals.eligible}`,'Scheduled days'],
-  ['Mangal Arati',totals.arati,'Days attended'],['Grantha reading',`${minutes(totals.reading)} min`],
+  ['Goal completion',totals.eligible?`${totals.goals} / ${totals.eligible}`:'—','Japa days with a known goal, excluding rest days'],
+  ['Mangal Arati',totals.arati,rows.filter(row=>row.aratiStatus).length+' of '+rows.length+' days recorded'],['Grantha reading',`${minutes(totals.reading)} min`],
   ['Study',`${minutes(totals.study)} min`],['Lecture hearing',`${minutes(totals.hearing)} min`],
   ['Seva',`${minutes(totals.seva)} min`],['Recorded days',totals.recorded],
  ]:null;

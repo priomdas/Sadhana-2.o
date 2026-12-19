@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
-import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, summary, verse } from './model.mjs';
+import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, practiceOn, verse } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
 import { chantingBand, hearingBase, historicalGoal } from './essential-model.mjs';
 import { restChanges, restFor } from './rest.mjs';
@@ -48,11 +48,11 @@ export function Stats({items}) {
  return <div className="stats">{items.map(([label,value,detail])=><div className="panel stat" key={label}><small>{label}</small><strong>{value}</strong>{detail&&<span>{detail}</span>}</div>)}</div>;
 }
 export function Daily(props){return <DailyForm key={props.date+':'+props.ready} {...props}/>;}
-function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,ready,status,update}) {
+function DailyForm({docs,prefs,date,today,setDate,saveDay,savePrefs,notify,go,open,ready,status,update}) {
  const baseline=doc(docs,'day',date);
  const [custom,setCustom]=useState(false);
  const [organize,setOrganize]=useState(false);
- const chart=summary(docs,date,prefs);
+ const chart=practiceOn(docs,date,prefs,today);
  const trackedChanting=dailyChantingFields(chart.rounds);
  const schema=[...activities,...prefs.custom];
  const order=[...new Set([...prefs.order,...schema.map(item=>item[0])])];
@@ -72,7 +72,7 @@ function DailyForm({docs,prefs,date,setDate,saveDay,savePrefs,notify,go,open,rea
  const t=useText();
  const quickRows=[
   ['arati','Mangal Arati',Sun,baseline.arati||'Not recorded',chart.arati],
-  ['japa','Japa chanting',Lotus,chart.count+' / '+chart.target+' '+t('rounds'),chart.completed],
+  ['japa','Japa chanting',Lotus,chart.count+' / '+(chart.target||'—')+' '+t('rounds'),chart.completed],
   ['reading','Grantha Adhyayan',BookOpen,chart.reading+' / '+prefs.reading+' min',chart.reading>=prefs.reading],
   ['hearing','Spiritual lecture hearing',Headphones,baseline.hearing?baseline.hearing+' min':'Not recorded',num(baseline.hearing)>0],
   ['seva','Devotional service',HandHeart,chart.seva?chart.seva+' min':'Not recorded',chart.seva>0],
@@ -162,10 +162,10 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
 
 export function Japa({docs,prefs,date,today,setDate,go,open,update,addRound,notify,savePrefs,ready,conflicts}) {
  const [dialog,setDialog]=useState(null);
- const data=summary(docs,date,prefs);
+ const data=practiceOn(docs,date,prefs,today);
  const history=list(docs,'round').sort((a,b)=>b.at-a.at);
  const rm=useRemove(update,notify,'round');
- const percent=Math.round(data.count*100/data.target);
+ const percent=data.target?Math.round(data.count*100/data.target):null;
  const last=data.rounds.at(-1);
  const morning=data.rounds.filter(row=>row.time?row.time<prefs.deadline:row.before7&&prefs.deadline>='07:00').reduce((n,row)=>n+row.count,0);
  function saveChanting(values) {
@@ -187,8 +187,8 @@ export function Japa({docs,prefs,date,today,setDate,go,open,update,addRound,noti
  <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go} motion={prefs.motion}/>
  <div className="page-stack"><section className={'panel japa-main'+(data.completed&&prefs.motion?' celebrate':'')}>
  <span className="eyebrow"><Lotus size={23}/> Daily chanting</span>
- <Mala count={data.count} target={data.target} percent={percent}/>
- <p className="muted" role="status">{percent}% of daily target · {Math.max(0,data.target-data.count)} remaining</p>{data.completed&&<p>Hare Krishna! Your chanting goal for this day is complete.</p>}
+ {data.target?<><Mala count={data.count} target={data.target} percent={percent}/>
+ <p className="muted" role="status">{percent}% of daily target · {Math.max(0,data.target-data.count)} remaining</p></>:<p role="status">{data.count} rounds · No saved goal</p>}{data.completed&&<p>Hare Krishna! Your chanting goal for this day is complete.</p>}
  <div className="japa-actions"><button className="icon-btn" aria-label="Remove one round" title="Remove one round" disabled={!last} onClick={()=>last.count>1?update({['round:'+last.id]:{...last,count:last.count-1}}):rm(last)}><Minus size={17}/></button><button className="primary" disabled={!ready} onClick={()=>addRound(1,date)}><Plus size={17}/>Add a round</button><button className="secondary" onClick={()=>setDialog({date,count:1})}>Add multiple</button></div>
  </section>
  <section className="japa-invitation"><h2>Japa Focus</h2><button className="hero-button" onClick={()=>{go('focus');open({focus:'japa'});}}><Timer size={16}/>Open focus timer</button></section>
