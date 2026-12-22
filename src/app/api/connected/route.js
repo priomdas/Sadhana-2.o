@@ -28,5 +28,11 @@ export async function POST(request) {
     ?await mentorView(client)
     :await client.rpc('sadhana_connected',{action:body.action,args:body.args||{}});
  if(result.error)return json({error:result.error.code==='42501'?'This action requires permission.':'The request could not be completed.'},result.error.code==='42501'?403:400);
+ if(['mentor-practice-report','admin-practice-report'].includes(body.action)&&result.data?.from&&result.data.to){
+  const {data:shared,error:denied}=await client.rpc('sadhana_digital',{action:'report',args:{
+   id:body.args?.id,kind:body.action.startsWith('mentor')?'mentor':'admin',from:result.data.from,to:result.data.to
+  }});
+  if(!denied&&shared)return json({...result.data,digital:shared});
+ }
  return json(result.data);
 }

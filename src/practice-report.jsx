@@ -1,4 +1,5 @@
 'use client';
+import { DigitalReport } from './digital-report';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
@@ -74,7 +75,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
    {error?<ErrorMessage action={<button className="secondary" onClick={()=>setRetry(value=>value+1)}>Try again</button>}>{error}</ErrorMessage>:!data?<Loading label="Loading practice progress…"/>:<>
     <p className="muted">{dateRange}</p>
     {rows?<>
-     <Stats items={stats}/>
+     <Stats items={stats}/><DigitalReport data={data.digital} lang={lang}/>
      {totals.recorded===0?<Empty title="No synced practice records in this period" description="Choose an earlier end date or check again after the user’s records sync."/>:<>
       <section className="panel form"><div className="row between"><h3>Daily activity</h3><Field label="Chart metric"><select value={metric} onChange={event=>setMetric(event.target.value)}>
        {Object.entries(chartMetrics).map(([key,label])=><option key={key} value={key}>{label}</option>)}
@@ -86,7 +87,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
      </>}
      {createPortal(<article className="practice-report-print">
       <header><div className="practice-print-brand"><Lotus size={22}/> SADHANA</div><h1>{reportTitle}</h1><p>{name} · {dateRange}</p></header>
-      <Stats items={stats}/>
+      <Stats items={stats}/><DigitalReport data={data.digital} lang={lang}/>
       {totals.recorded===0?<p>No synced practice records in this period.</p>:<>
        <section className="practice-print-chart"><h2>{chartMetrics[metric]} by day</h2><ActivityChart rows={rows} metric={metric} inspect={setSelected} lang={lang}/></section>
        <h2>Daily practice log</h2><PracticeTable rows={rows} fields={columns} lang={lang} label="Daily practice log"/>
@@ -94,7 +95,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
       </>}
      </article>,document.body)}
     </>:<><Stats items={[[ 'Japa rounds',data.rounds],['Mangal Arati days',data.arati],['Study minutes',data.study]]}/>
-     <p className="muted">This connection shares weekly totals. The devotee can enable detailed weekly and monthly reports in Mentor Connect.</p></>}
+     <DigitalReport data={data.digital} lang={lang}/><p className="muted">This connection shares weekly totals. The devotee can enable detailed weekly and monthly reports in Mentor Connect.</p></>}
    </>}
   </div>
  </Modal>;

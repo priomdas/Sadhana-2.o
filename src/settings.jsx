@@ -25,6 +25,7 @@ export function Preferences({prefs,docs,update,savePrefs,open,notify,install,set
  }
  return <div>{route==='settings'?<><PageTop eyebrow="Your workspace" title="Settings" action={<div className="row"><button className="secondary" onClick={()=>go('me',{section:'experience'})}>{t('App experience')}</button><button className="secondary" onClick={()=>open({modal:'onboarding'})}><UserRound size={16}/>{t('Guided setup')}</button></div>}/>
  <Tabs value={pane} set={setPane} options={Object.keys(preferenceGuides)}/></>:<PageTop title={route==='privacy'?'Data & privacy':'Account management'}/>}
+ {route==='privacy'&&<button className="secondary" onClick={()=>go('digital-privacy',{fromHub:true})}>{t('Digital Wellbeing Privacy')}</button>}
  <SectionNote guide={preferenceGuides[pane]}/>
  {pane==='Account'?<AccountSettings user={user} pending={pending} endSession={endSession}/>:pane==='Lifestyle modes'?<section className="panel form"><div className="row between"><div><h2>{prefs.mode}</h2><p className="muted">Lifestyle modes preserve your committed chanting target.</p></div><NewButton onClick={()=>setMode({mode:prefs.mode,start:today,reading:prefs.reading,study:prefs.study})}>Switch mode</NewButton></div>
  <Records items={list(docs,'mode').sort((a,b)=>b.start.localeCompare(a.start))} render={r=><div><strong>{r.mode}</strong><small>{r.start}{r.end?' – '+r.end:''} · {r.study} study min · {r.reading} reading min</small></div>}/>

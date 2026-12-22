@@ -18,6 +18,12 @@ const sections=[
    <li><strong>Connections.</strong> Group membership, mentor requests, sharing choices, feedback and notifications support the community features you use.</li>
   </ul>
  </>],
+ ['digital','Optional Digital Wellbeing',<>
+  <p>Digital Wellbeing starts off. The browser and installed web app cannot monitor your phone. There is no manual usage log. A future Android app would need your device permission to collect usage. Cloud sync is a separate choice.</p>
+  <p>When you opt in, Supabase can store your goals, device labels, device identifiers, dates, time zones, coverage, sync times and device-reported daily totals. These may include interactive screen time, morning and bedtime usage, unlocks, app opens, app names, package identifiers, foreground minutes and categories. This feature does not request messages, URLs, searches or the content you view.</p>
+  <p>Reports are private unless you have verified adult eligibility and explicitly share selected fields for a device and period with a particular connected mentor or administrator. Existing practice access does not grant digital access. Review the preview before granting one opening or rolling access. Printed and saved copies cannot be recalled.</p>
+  <p>Use My Account → Data &amp; privacy → Digital Wellbeing Privacy to revoke access, stop uploads, disconnect or erase. Stopping sync retains reports and permissions. Turning the module off keeps saved data and revokes sharing. Erasing digital data removes device history, goals and grants. Account deletion also removes associated access and consent logs. These logs contain account identifiers, actions and times. Data on disconnected devices and copies outside Sadhana may remain.</p>
+ </>],
  ['storage','Storage and devices',<>
   <p>Vercel hosts the web app. Supabase handles authentication and stores synced records in PostgreSQL. These services process requests and may keep technical logs, including IP addresses and request times. Sadhana uses cookies for your session and sign-in preference.</p>
   <p>Your browser stores workspace data in IndexedDB and keeps recovery data locally. An open workspace can queue changes while offline and send them when you reconnect. The app also caches files for faster loading. Signing out can leave local data on the device. On a shared device, sync first, sign out and clear site data.</p>

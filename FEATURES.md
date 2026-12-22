@@ -1,5 +1,13 @@
 # Feature checklist
 
+## SADHANA 3.5 · Digital Wellbeing local review
+
+- [x] Optional account feature in Simple and Advanced, off by default, no Home tab or manual time entry. Browser and PWA availability states, optional goals, cloud controls and deletion.
+- [x] Private schema, revisioned per-device aggregate RPC, account isolation, adult eligibility gate, dated and one-opening permissions, recipient-specific application selection, projection, revocation and access audit. Exercised locally in PGlite.
+- [x] Daily, 7-day and 30-day views, app categories and targets, Digital & Spiritual Balance and authorized report/print integration. UI checked with isolated fixtures in English, Bengali and Hindi.
+- [ ] Hosted migration 010, verified eligibility provisioning, staging checks with authenticated users and a privacy review.
+- [ ] Android collection, real Usage Access, native offline queue, metric reliability and physical device tests. See [Android handoff](docs/DIGITAL-WELLBEING-ANDROID.md) and [QA report](qa/sadhana-3.5-digital-wellbeing/REPORT.md).
+
 ## SADHANA 3.4 local review
 
 - [x] Compact Advanced Home, up to six quick actions, configurable weekly review and responsive Study Today.

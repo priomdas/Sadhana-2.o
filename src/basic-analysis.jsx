@@ -1,4 +1,5 @@
 'use client';
+import { PersonalDigital } from './digital-report';
 import { useState } from 'react';
 import { Moon, Sunrise, ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
 import { dateLabel, formatTime, shift } from './model.mjs';
@@ -54,7 +55,7 @@ export function PeriodTotals({report,language,includeRest=false}){
    <dt><Icon size={18} aria-hidden="true"/>{t(label)}</dt><dd>{value}</dd>
   </div>)}</dl>);
 }
-export default function BasicAnalysis({docs,prefs,today,go,experience}) {
+export default function BasicAnalysis({user,docs,prefs,today,go,experience}) {
  const t=useText();
  const [period,setPeriod]=useState('Last 7 days');
  const [custom,setCustom]=useState({from:shift(today,-6),to:today});
@@ -107,6 +108,7 @@ export default function BasicAnalysis({docs,prefs,today,go,experience}) {
   <p className="v3-report-range">{labelDate(from)} – {labelDate(to)}</p>
   {!report.entered&&<p className="v3-empty" role="status">{t('No practice recorded in this period.')}</p>}
   <PeriodTotals report={report} language={prefs.language}/>
+ <PersonalDigital user={user.id} lang={prefs.language} from={from} to={to}/>
   <div className="v3-analysis-grid">
    <section className="v3-panel">
     <div className="v3-section-head"><h2>{t('Japa summary')}</h2><span className="muted">{t('{count} days with records',{count:n(report.entered)})}</span></div>

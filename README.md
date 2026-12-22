@@ -2,6 +2,12 @@
 
 Sadhana is a devotional workspace for daily practice, study, service, and reflection. New workspaces begin with the daily chart in Simple Mode. Manage interface mode and optional features in **My Account**. Study Management works in either mode, with any lifestyle profile.
 
+## SADHANA 3.5 · Local Digital Wellbeing review
+
+My Account → My features → Manage features → Digital Wellbeing. Cloud sync and recipient sharing start off. Manage access from Data & privacy → Digital Wellbeing Privacy. Web and PWA users cannot capture device usage. The future Android app is required to populate real reports.
+
+[Migration 010](supabase/migrations/202612220010_digital_wellbeing.sql) follows 009 and requires review and authorization for hosted use. Read [security controls](SECURITY.md), [Android handoff](docs/DIGITAL-WELLBEING-ANDROID.md) and [local verification](qa/sadhana-3.5-digital-wellbeing/REPORT.md) before rollout.
+
 ## SADHANA 3.4 local review
 
 Advanced Home offers essential logs and **View full Sadhana**. Open **Sadhana Analysis** for the overview, then select **Detailed analysis** or **My Bhakti Journey**. Simple Mode keeps the daily chart. Study remains optional in both modes.

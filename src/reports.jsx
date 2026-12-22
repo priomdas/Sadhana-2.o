@@ -1,4 +1,5 @@
 'use client';
+import { PersonalDigital } from './digital-report';
 import { PeriodTotals } from './basic-analysis';
 import { chantingBand, chantingBands, essentialReport } from './essential-model.mjs';
 import { useEffect, useState } from 'react';
@@ -72,7 +73,7 @@ export function ActivityChart({rows,metric,inspect,lang}) {
   {!top&&<p className="plot-empty">No activity recorded for this metric in this period.</p>}
  </div>;
 }
-export function Analytics({docs,prefs,today,setDate,go}) {
+export function Analytics({user,docs,prefs,today,setDate,go}) {
  const [period,setPeriod]=useState('Weekly');
  const [from,setFrom]=useState('');
  const [to,setTo]=useState('');
@@ -98,6 +99,7 @@ export function Analytics({docs,prefs,today,setDate,go}) {
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>
  <PeriodTotals report={essential} language={prefs.language} includeRest/>
+ <PersonalDigital user={user.id} lang={prefs.language} from={start} to={end}/>
  <details className="v3-panel report-breakdown"><summary>{t('Detailed statistics')}</summary><Stats items={[[ 'Chanting rounds',r.rounds,essential.japaDays?(r.rounds/essential.japaDays).toFixed(1)+' '+t('Average per recorded Japa day'):t('No record')],['Goal completion',r.eligible?rate+'%':'—',t('Only days with a Japa entry and known goal count. Rest days are excluded.')],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/></details>
  <section className="panel form"><div className="row between"><h2>{t('Daily activity')}</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
  <section className="panel form"><h2>{t('Activity calendar')}</h2>{r.rows.length?<Heatmap rows={r.rows} prefs={prefs} inspect={look}/>:<Empty title="Choose a date range"/>}</section>

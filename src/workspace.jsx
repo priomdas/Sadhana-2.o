@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
+import { Leaf, Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
 import { attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
 import { translate } from './localization.mjs';
 import { Field, Language, Loading, Lotus, Modal, SectionGuidesVisible } from './ui';
@@ -31,6 +31,7 @@ const Study=dynamic(()=>import('./student').then(module=>module.Study),{loading:
 const ExperienceAccount=dynamic(()=>import('./experience-account'),{loading:Loading});
 const SimpleSetup=dynamic(()=>import('./simple-setup'),{loading:Loading});
 
+const Digital=dynamic(()=>import('./digital'),{loading:Loading});
 const groups=[
  ['Sadhana',[['home','Home',House],['daily','Daily Sadhana',LayoutGrid],['japa','Japa Tracker',Lotus],['library','Grantha Adhyayan',BookOpen],['seva','Seva',HandHeart],['calendar','Calendar',CalendarDays]]],
  ['Progress',[['analysis','Sadhana Analysis',ChartNoAxesColumnIncreasing],['achievements','Achievements',Trophy]]],
@@ -40,7 +41,7 @@ const groups=[
 ];
 const compactBengali={daily:'সাধনা',analysis:'হিসাব',study:'পড়াশোনা',calendar:'পঞ্জিকা',me:'আমার'};
 const analysisTabs=[['analysis','Overview'],['analytics','Detailed analysis'],['journey','My Bhakti Journey']];
-const all=[...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journey','My Journey',Compass],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
+const all=[['digital','Digital Wellbeing',Leaf],['digital-privacy','Digital Wellbeing Privacy',ShieldCheck],...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journey','My Journey',Compass],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
 const mobileGroups=[
  ['Daily Practice',['sadhana','japa','library','seva','planner','focus']],
  ['Progress',['analysis','journal','achievements']],
@@ -48,7 +49,7 @@ const mobileGroups=[
  ['Personal',['me','study','wellbeing','account','settings','notifications','privacy','admin']],
 ];
 const byKey=Object.fromEntries(all.map(([key,label,Icon])=>[key,{label,Icon}]));
-const views={daily:Daily,sadhana:EssentialDay,analysis:BasicAnalysis,me:ExperienceAccount,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
+const views={digital:Digital,'digital-privacy':Digital,daily:Daily,sadhana:EssentialDay,analysis:BasicAnalysis,me:ExperienceAccount,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
 const special=['reset','onboarding'];
 const widgetKeys=Object.keys(widgetLabels);
 
@@ -347,7 +348,7 @@ function SignedInWorkspace({storage}) {
     <div className="sidebar-foot">{canAdmin&&<a href="#admin" onClick={pick('admin')} className={'nav-item'+(page==='admin'?' active':'')} aria-current={page==='admin'?'page':undefined} title="Administration"><ShieldCheck size={17}/><span>{tr(prefs.language,'Administration')}</span></a>}{!simple&&<><a href="#me" onClick={pick('me')} className={'nav-item'+(page==='me'?' active':'')} title={navTitle('me')}><UserRound size={17}/><span>{navTitle('me')}</span></a><a href="#settings" onClick={pick('settings')} className={'nav-item'+(page==='settings'?' active':'')} title="Settings"><Settings2 size={17}/><span>{tr(prefs.language,'Settings')}</span></a></>}<Link href="/welcome" className="nav-item" title="About Sadhana"><CircleHelp size={17}/><span>About Sadhana</span></Link></div>
    </aside>
    <div className="app-body"><header className="topbar">
-    <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{tr(prefs.language,byKey[page]?.label||'Home')}</strong></div>
+    <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{translate(prefs.language,byKey[page]?.label||'Home')}</strong></div>
     <div className="mobile-brand"><a className="wordmark" href="#home" onClick={pick('home')}><span className="brand-mark"><Lotus size={27}/></span>Sadhana</a></div>
     <div className="toolbar"><span className="sync-chip" role="status">{translate(prefs.language,storage.saveStatus)}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
       {!simple&&<button className={'icon-btn tool-menu '+(mobileActive==='more'?'active':'')} onClick={()=>setModal('more')} aria-label={translate(prefs.language,'More')} aria-expanded={modal==='more'}><Ellipsis size={20}/></button>}

@@ -1,4 +1,6 @@
 'use client';
+import { useDigitalFlag } from './digital-client';
+import { Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Bell, Accessibility, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, GraduationCap, LayoutGrid, Leaf, ListOrdered, NotebookPen, Palette, Pencil, SlidersHorizontal, Trophy, Users, Compass, Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { SignOut } from './account';
@@ -42,7 +44,9 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
  const [dirty,setDirty]=useState(false);
  const section=Object.hasOwn(titles,accountSection)?accountSection:'';
  const visit=section=>go('me',{section});
+ const digital=useDigitalFlag(user.id);
  const enabled=optionalModules.filter(([key])=>experience.modules[key]);
+ if(digital.on)enabled.push(['digital','Digital Wellbeing','Device reports and digital goals']);
  const number=value=>Number(value).toLocaleString(prefs.language);
  const toggle=(key,label)=><label className="v3-toggle"><strong>{t(label)}</strong><input type="checkbox" role="switch" checked={Boolean(prefs[key])} onChange={event=>savePrefs({[key]:event.target.checked})}/></label>;
  const manage=<Row icon={SlidersHorizontal} label="Manage features" onClick={()=>visit('manage')}/>;
@@ -128,7 +132,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    <p className="muted">{t('Switch modes anytime. Your goals, tools and records stay the same.')}</p>
   </>}
   {section==='features'&&<div className="hub-list">
-   {enabled.length?enabled.map(([key,label,description])=><Row key={key} icon={tools[key]} label={label} detail={t(description)} onClick={()=>go(key)}/>):<div className="hub-empty"><Lotus size={60}/><h2>{t('Choose your tools')}</h2><p>{t('Add optional tools here when you need them.')}</p></div>}
+   {enabled.length?enabled.map(([key,label,description])=><Row key={key} icon={key==="digital"?Smartphone:tools[key]} label={label} detail={t(description)} onClick={()=>go(key)}/>):<div className="hub-empty"><Lotus size={60}/><h2>{t('Choose your tools')}</h2><p>{t('Add optional tools here when you need them.')}</p></div>}
    {manage}
   </div>}
   {section==='manage'&&<>
@@ -139,7 +143,12 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
       <span><strong>{t(label)}</strong><small>{t(key==='study'&&prefs.profile==='Student Devotee'?'Optional for students · subjects, tasks and exams':description)}</small></span>
       <input type="checkbox" role="switch" checked={experience.modules[key]} onChange={event=>savePrefs({modules:{...experience.modules,[key]:event.target.checked}})}/>
     </label></li>;
-   })}</ul>
+   })}
+    <li><label className="v3-toggle"><span className="hub-mark"><Smartphone size={19}/></span>
+     <span><strong>{t('Digital Wellbeing')}</strong><small>{t('Requires Android for tracking. Turning off stops sync and revokes sharing. Saved records stay private.')}</small></span>
+     <input type="checkbox" role="switch" checked={digital.on} disabled={digital.busy} onChange={e=>digital.toggle(e.target.checked)}/>
+    </label>{digital.failed&&<button className="clean-link" onClick={digital.retry}>{t('Unavailable · Retry')}</button>}</li>
+   </ul>
   </>}
   {section==='accessibility'&&<div className="hub-list">
    {toggle('largeText','Comfortable reading size')}
