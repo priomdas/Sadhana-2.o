@@ -1,3 +1,4 @@
+import {release} from '../release.mjs';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/playfair-display';
 import './styles.css';
@@ -10,7 +11,9 @@ import './account-hub.css';
 import './unified.css';
 import './digital.css';
 import './public-info.css';
+import './refinement.css';
 export const metadata = {
+  other:{'sadhana-version':release.version},
   title: 'Sadhana — Your Daily Spiritual Journey',
   description: 'A quiet space for your daily devotional practice, study, and reflection.',
   manifest: '/manifest.webmanifest',

@@ -1,4 +1,5 @@
 'use client';
+import {buildLabel} from './release.mjs';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LockKeyhole } from 'lucide-react';
@@ -93,7 +94,7 @@ export function AccountEntry({account,refresh}) {
      <p className="muted">{t(account.unavailable?'Connect to the internet and try again to sign in.':'Account service requires a Supabase configuration.')}</p>
      {account.unavailable&&<button type="button" className="secondary" disabled={retrying} onClick={async()=>{setRetrying(true);await refresh();setRetrying(false);}}>{t('Try again')}</button>}
     </div>}
-   <PublicLinks/>
+   <PublicLinks/><small className="build-label">{buildLabel}</small>
   </section>
  </main>;
 }

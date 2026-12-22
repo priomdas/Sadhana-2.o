@@ -66,3 +66,7 @@ Production build passed. All 30 Node tests including isolated PGlite checks and 
 - English, 1440px Vrindavan · [History](academic/1440-history-full.jpg) · [Analysis](academic/1440-report.jpg)
 
 The audit uses emulated viewports. Real device sync, hosted 011, recipient print output on physical devices and manual assistive technology checks remain unverified. No production migration, push or deployment was performed for this supplement.
+
+## Calendar, study and build labels
+
+See the [3.5 refinement report and before/after screenshots](../sadhana-3.5/calendar-and-study-refinement/REPORT.md). Local build, 32 Node checks and 88 distinct browser tests passed. Physical mobile and installed app checks remain open.

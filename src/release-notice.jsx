@@ -4,12 +4,17 @@ import { ChartNoAxesColumnIncreasing, GraduationCap } from 'lucide-react';
 import { release } from './release.mjs';
 import { Lotus, Modal, useText } from './ui';
 
-const updates=[
+const previous=[
  [Lotus,'My Account','Find goals, tools and settings in My Account.'],
  [ChartNoAxesColumnIncreasing,'Analysis and history','See your weekly or monthly summary and open past days.'],
  [GraduationCap,'Study Management is optional','Choose optional tools in My features, then Manage features.'],
 ];
 
+const updates=[
+ [GraduationCap,'Academic Study Tracking','Log hours and minutes or start a study timer.'],
+ [Lotus,'Vaishnava Calendar','Browse festivals by month or see upcoming dates.'],
+ [ChartNoAxesColumnIncreasing,'Digital Wellbeing','Review available device records and privacy controls.'],
+];
 export default function ReleaseNotice({close,openAccount}) {
  const t=useText();
  return <Modal title={t('What’s new in Sadhana {version}?',{version:release.version})} close={close} className="mobile-sheet release-notice" focusHeading>
@@ -19,6 +24,7 @@ export default function ReleaseNotice({close,openAccount}) {
     <div><strong>{t(title)}</strong><p>{t(copy)}</p></div>
    </li>)}
   </ul>
+  <details><summary>SADHANA v3.3</summary>{previous.map(([,title,copy])=><p key={title}><strong>{t(title)}</strong> · {t(copy)}</p>)}</details>
   <footer className="release-actions">
    <button type="button" className="secondary" onClick={openAccount}>{t('Open My Account')}</button>
    <button type="button" className="primary" onClick={close}>{t('Got it')}</button>

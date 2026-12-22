@@ -1,13 +1,17 @@
-const CACHE = 'sadhana-shell-v4';
+const version=new URL(self.location.href).searchParams.get('v')||'legacy';
+const CACHE='sadhana-shell-'+version;
+const compatible=html=>html.includes('name="sadhana-version" content="'+version+'"');
+
 const SHELL = ['/', '/welcome', '/vrindavan.webp', '/tulasi-japa.webp', '/app-icon-192.png', '/manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {
     await cache.addAll(SHELL);
     const shell = await cache.match('/');
     const html = await shell.text();
+    if(!compatible(html))throw new Error('Build changed during installation');
     const assets = new Set(Array.from(html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g), match => match[1]));
-    await Promise.allSettled(Array.from(assets, path => cache.add(path)));
-  }).then(() => self.skipWaiting()));
+    await Promise.all(Array.from(assets, path => cache.add(path)));
+  }));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('sadhana-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
@@ -26,7 +30,7 @@ self.addEventListener('fetch', event => {
       const cache=await caches.open(CACHE);
       try {
         const response=await fetch(request);
-        if (response.ok) await cache.put(url.pathname,response.clone()).catch(()=>{});
+        if (response.ok && compatible(await response.clone().text())) await cache.put(url.pathname,response.clone()).catch(()=>{});
         return response;
       } catch {
         return (await cache.match(url.pathname))||Response.error();

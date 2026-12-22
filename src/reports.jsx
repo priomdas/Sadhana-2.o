@@ -1,11 +1,12 @@
 'use client';
-import {tracking,studyVisible} from './model.mjs';
+import {calendarEvents,onDate,upcomingEvents} from './calendar-events.mjs';
+import {dayKey,tracking,studyVisible} from './model.mjs';
 import {AcademicSummary} from './academic';
 import { PersonalDigital } from './digital-report';
 import { PeriodTotals } from './basic-analysis';
 import { chantingBand, chantingBands, essentialReport } from './essential-model.mjs';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Flame, Printer, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Bookmark, Download, Upload, Plus, Flame, Printer, Trophy } from 'lucide-react';
 import { dateLabel, formatTime, id, list, num, range, shift, streak, practiceOn, totalDates } from './model.mjs';
 import { Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Tabs, download, useText } from './ui';
 import { calendarCities, importVaishnavaCalendar } from './vaishnava-calendar.mjs';
@@ -176,14 +177,27 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
   yearsByDate.set(item.id.slice(-4),item.events);
  }
  const importedEvents=[...(source?.events||[]).filter(item=>!yearsByDate.has(item.date.slice(0,4))),...[...yearsByDate.values()].flat()];
- const upcoming=simple?importedEvents.filter(item=>item.date>=today).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')):[];
+ const [agenda,setAgenda]=useState(false);
+ let localToday=today;
+ if(source?.zone){try{localToday=dayKey(Date.now(),source.zone)}catch{/* Retain the workspace date for unsupported legacy zones. */}}
+ const allEvents=calendarEvents(importedEvents);
+ const festivals=filter==='Personal'?[]:allEvents;
+ const upcoming=upcomingEvents(allEvents,localToday);
  const nextFast=upcoming.find(item=>/ekadashi/i.test(item.category||item.title));
  const fastBreak=nextFast&&upcoming.find(item=>/parana/i.test(item.category||item.title)&&item.date>=nextFast.date&&item.date<=shift(nextFast.date,2));
- const soon=[...new Set([...upcoming.filter(item=>item.date===today).slice(0,3),nextFast,fastBreak,...upcoming])].filter(Boolean).slice(0,5);
- const festivals=filter==='Personal'?[]:importedEvents;
+ const soon=agenda?upcoming:upcoming.filter((e,i)=>i<3||e.through||e===nextFast||e===fastBreak);
+ const selected=festivals.filter(e=>onDate(e,date));
+ const personal=visible.filter(e=>e.date===date);
+ const lang=prefs.language;
+ const n=v=>v.toLocaleString(lang);
+ const short=d=>dateLabel(d,lang,{month:'short',day:'numeric'});
+ const title=e=>e.through?t(e.title):e.title;
+ const dates=e=>e.through?short(e.date)+' – '+dateLabel(e.through,lang):dateLabel(e.date,lang);
+ const symbol=e=>e.through?'━':e.category==='Ekadashi'?'◐':'✦';
+ function selectDay(d){setDate(d);setMonth(d.slice(0,7));setAgenda(false)}
  const practice=practiceOn(docs,date,prefs,today);
  const remove=useRemove(update,notify,'calendar');
- function move(value){setMonth(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+value,1,12)).toISOString().slice(0,7));}
+ function move(value){selectDay(new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth()+value,1,12)).toISOString().slice(0,7)+"-01");}
  function saveCalendar(city,zone,years) {
   const sameCity=source?.city.toLowerCase()===city.toLowerCase()&&source?.zone===zone;
   const location=calendarCities.find(item=>item.city.toLowerCase()===city.toLowerCase()&&item.zone===zone);
@@ -195,7 +209,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
   update(changes);
   const events=years.flatMap(item=>item.events);
   const focus=events.find(item=>item.date>=today)||events.at(-1);
-  setDate(focus.date);setMonth(focus.date.slice(0,7));setFilter('All events');
+  selectDay(focus.date);setFilter('All events');
  }
  async function loadCity(id) {
   if(!id||loadingCity)return;
@@ -229,41 +243,53 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
   } catch(error){setImportError(error instanceof RangeError?'Enter a valid time zone, such as Asia/Dhaka.':error.message);}
   finally{setImporting(false);}
  }
- return <div className={simple?'v3-essential v3-calendar':undefined}><PageTop eyebrow={simple?undefined:'Plan ahead'} title="Calendar" guide="calendar" action={<div className="row"><button className="secondary" onClick={()=>{setImportError('');setShowImport(true);}}>{t('Import Vaishnava calendar')}</button><NewButton onClick={()=>setEntry({date,type:'Personal'})}>Add event</NewButton></div>}/>
- <section className="panel form">
-  <div className="row between"><Field label="Vaishnava calendar city"><select value={loadingCity||selectedCity?.id||''} disabled={Boolean(loadingCity)} onChange={event=>loadCity(event.target.value)}>
-   <option value="" disabled>Choose a city</option>{calendarCities.map(city=><option key={city.id} value={city.id}>{city.city}</option>)}
-  </select></Field>{selectedCity&&<button className="secondary" disabled={Boolean(loadingCity)} onClick={()=>loadCity(selectedCity.id)}>Refresh dates</button>}</div>
+ return <div className={'sacred-calendar page-stack '+(simple?'v3-essential v3-calendar':'')}><PageTop title="Vaishnava Calendar" guide="calendar" action={<div className="row"><button className="icon-btn" aria-label={t('Import Vaishnava calendar')} title={t('Import Vaishnava calendar')} onClick={()=>{setImportError('');setShowImport(true);}}><Upload size={17}/></button><button className="primary" aria-label={t('Add event')} title={t('Add event')} onClick={()=>setEntry({date,type:'Personal'})}><Plus size={18}/></button></div>}/>
+ <section className="calendar-location">
+  <div className="row"><Field label="Vaishnava calendar city"><select value={loadingCity||selectedCity?.id||''} disabled={Boolean(loadingCity)} onChange={event=>loadCity(event.target.value)}>
+   <option value="" disabled>{t('Choose a city')}</option>{calendarCities.map(city=><option key={city.id} value={city.id}>{city.city}</option>)}
+  </select></Field>{selectedCity&&<button className="secondary" disabled={Boolean(loadingCity)} onClick={()=>loadCity(selectedCity.id)}>{t('Refresh dates')}</button>}</div>
   {loadingCity&&<p role="status">Loading Vaishnava dates…</p>}
   {cityError&&<ErrorMessage>{cityError}</ErrorMessage>}
  </section>
- {simple&&<section className="v3-panel v3-observances"><div className="v3-section-head"><h2>{t('Upcoming observances')}</h2><small>{source?.city}</small></div>
-  {soon.length>0?<ul className="record-list">{soon.map((item,index)=><li key={item.date+':'+index}><div><strong>{item.title}</strong><small>
-   {[
-    item===nextFast?t('Next Ekadashi'):item.date===today?t('Today’s observances'):'',
-    dateLabel(item.date,prefs.language,{month:'short',day:'numeric'}),
-    item.time&&[formatTime(item.time,prefs.language),formatTime(item.end,prefs.language)].filter(Boolean).join('–'),
-   ].filter(Boolean).join(' · ')}
-  </small></div><button className="secondary" onClick={()=>{setDate(item.date);setMonth(item.date.slice(0,7));setFilter('All events');}}>{t('Open')}</button></li>)}</ul>:<p className="muted">{t(source?'No observances in the saved schedule for this selection.':'Choose a city to load its Vaishnava calendar.')}</p>}
- </section>}
- <div className="calendar-layout"><section className="panel form calendar-month"><div className="row between"><h2 aria-live="polite">{dateLabel(first,prefs.language,{month:'long',year:'numeric'})}</h2><div className="row"><button className="icon-btn" aria-label="Previous month" onClick={()=>move(-1)}><ArrowLeft size={16}/></button><button className="icon-btn" aria-label="Next month" onClick={()=>move(1)}><ArrowRight size={16}/></button></div></div>
- <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'short'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
+ <div className="row between"><Tabs value={agenda} set={setAgenda} options={[[false,'Month'],[true,'Upcoming festivals']]}/>
+ <button className="secondary" onClick={()=>selectDay(localToday)}>{t('Today')}</button></div>
+ <div className="almanac">
+ {!agenda&&<div className="month-stack"><section className="panel form calendar-month">
+ <div className="month-nav"><button className="icon-btn" aria-label={t('Previous month')} onClick={()=>move(-1)}><ArrowLeft size={16}/></button>
+ <h2 aria-live="polite">{dateLabel(first,lang,{month:'long',year:'numeric'})}</h2>
+ <button className="icon-btn" aria-label={t('Next month')} onClick={()=>move(1)}><ArrowRight size={16}/></button></div>
+ <div className="calendar-grid">{range(7).map(i=><small key={i}>{dateLabel(shift('2026-01-04',i),prefs.language,{weekday:'narrow'})}</small>)}{range(offset).map(i=><span key={'gap-'+i}/>)}{days.map(key=>{
   const data=practiceOn(docs,key,prefs,today);
   const events=visible.filter(x=>x.date===key);
-  const festival=festivals.find(item=>item.date===key);
-  const detail=festival?.title||events[0]?.title||(data.recorded?data.count+' rounds':'');
-  const dayNumber=Number(key.slice(-2));
-  const descriptionId='calendar-date-'+key;
-  return <button className="day-cell" key={key} data-event={events.length>0||Boolean(festival)} aria-pressed={key===date} aria-current={key===today?'date':undefined} aria-describedby={descriptionId} onClick={()=>setDate(key)}><span>{dayNumber}</span>{detail&&<small className="calendar-day-detail">{detail}</small>}<span id={descriptionId} hidden>{dateLabel(key,prefs.language)}{festival?' · '+festival.title:''}</span></button>;
- })}</div><div className="calendar-key"><span>Event</span><span>Practice logged</span></div></section>
- <section className="panel form calendar-agenda"><div className="eyebrow">Selected day</div><h2>{dateLabel(date,prefs.language)}</h2><Tabs value={filter} set={setFilter} options={['All events','Personal','Festival']}/>
- {filter!=='Personal'&&<section className="form"><h3>Vaishnava calendar</h3>
- <p className="muted">{source?source.city+' · '+source.zone:'Import a GCal export for your city to see festivals, Ekadashi, and Parana.'}</p>
- {source&&<ul className="record-list">{festivals.filter(item=>item.date===date).map((item,index)=><li key={index}><div><strong>{item.title}</strong><small>{[item.category,item.time&&[item.time,item.end].filter(Boolean).join('–'),item.notes].filter(Boolean).join(' · ')}</small></div></li>)}</ul>}
- </section>}
- <Records items={visible.filter(x=>x.date===date)} empty="No personal entries for this selection" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>
+  const observances=festivals.filter(e=>onDate(e,key));
+  const marks=[...new Set(observances.map(symbol))];
+  if(events.length)marks.push('•');
+  if(data.recorded)marks.push('✓');
+  const detail=[...observances.map(title),...events.map(e=>e.title),data.recorded?t('Practice logged'):''].filter(Boolean).join(' · ');
+  return <button className="day-cell" key={key} data-date={key} aria-label={dateLabel(key,lang)+(detail?' · '+detail:'')} aria-pressed={key===date} aria-current={key===localToday?'date':undefined} onClick={()=>setDate(key)}>
+    <span>{n(Number(key.slice(-2)))}</span><span className="day-marks" aria-hidden="true">{marks.map(m=><b key={m}>{m}</b>)}</span><span hidden>{detail}</span>
+  </button>;
+ })}</div>
+ <small className="day-legend">{[['✦','Festival'],['◐','Ekadashi'],['━','Multi-day'],['•','Personal'],['✓','Practice logged']].map(([m,label])=><span key={m}>{m} {t(label)}</span>)}</small></section>
+ <section className="panel form calendar-agenda"><h2 tabIndex={-1} aria-live="polite">{dateLabel(date,lang)}</h2>
+ <Tabs value={filter} set={setFilter} options={['All events','Personal','Festival']}/>
+ <p className="muted">{source?source.city+' · '+source.zone:t('Choose a city to load its Vaishnava calendar.')}</p>
+ {selected.map(e=><article className="observance" key={e.id}><strong>{title(e)}</strong>
+ <small>{[t(e.category||'Festival'),e.time&&[e.time,e.end].filter(Boolean).join('–'),e.notes].filter(Boolean).join(' · ')}</small>
+ {e.through&&<p>{dates(e)} · {t('Day {day} of 3',{day:n(1+(Date.parse(date)-Date.parse(e.date))/86400000)})} · {t('All day')}</p>}</article>)}
+ {!selected.length&&!personal.length&&<p className="quiet-day"><Lotus size={22}/> {t('No events on this day.')}</p>}
+ {personal.length>0&&<Records items={personal} edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[t(x.type),x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>}
  <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target||'—'} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{studyVisible(prefs)?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
- <button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button></section></div>
+ <button className="secondary" onClick={()=>go('daily')}>{t('Open daily record')} <ArrowRight size={15}/></button></section></div>}
+ <section className="panel upcoming-list"><h2>{t('Upcoming festivals')}</h2>
+ {soon.map(e=><button key={e.id} type="button" onClick={()=>{
+   selectDay(e.date<localToday?localToday:e.date);setFilter('All events');
+   requestAnimationFrame(()=>document.querySelector('.calendar-agenda h2')?.focus());
+ }}><span aria-hidden="true">{symbol(e)}</span><span><small>{dates(e)}</small><strong>{title(e)}</strong>
+ <small>{[t(e===nextFast?'Next Ekadashi':e.category||'Festival'),e.time&&[e.time,e.end].filter(Boolean).join('–')].filter(Boolean).join(' • ')}</small></span><ArrowRight size={16}/></button>)}
+ {!soon.length&&<p>{t('No observances in the saved schedule for this selection.')}</p>}
+ {!agenda&&upcoming.length>soon.length&&<button className="clean-link" onClick={()=>setAgenda(true)}>{t('View all')}</button>}
+ </section></div>
  {showImport&&<Modal title="Import Vaishnava calendar" close={()=>setShowImport(false)}><form className="form" onSubmit={importCalendar}>
  <p>Export an iCalendar file for your location from <a href="https://github.com/gopaladasa/GCAL-for-Windows" target="_blank" rel="noreferrer">GCal</a>, or download a <a href="https://www.vaisnavacalendar.info/calendar-file-downloads/ics-ical-calendar-files" target="_blank" rel="noreferrer">city calendar file</a>. Enter the city and time zone used for the file.</p>
  <Field label="Calendar city" required><input name="city" required maxLength={80} defaultValue={source?.city}/></Field>
@@ -273,6 +299,6 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
  {importError&&<ErrorMessage>{importError}</ErrorMessage>}
  <footer><button className="secondary" type="button" onClick={()=>setShowImport(false)}>Cancel</button><button className="primary" disabled={importing}>{importing?'Importing…':'Import calendar'}</button></footer>
  </form></Modal>}
- {entry&&<RecordEditor title="Calendar event" description="A source or location is required for festival events." entry={entry} close={()=>setEntry(null)} fields={[titleField,dateField,field('time','Start time','time'),field('type','Category',null,{options:['Personal','Festival'],required:true}),field('source','Festival source or location','text',{optional:false}),notesField]} save={v=>{if(v.type==='Festival'&&!v.source?.trim())throw new Error('Enter the festival source or location.');update({['calendar:'+(entry.id||id())]:v});setEntry(null);setDate(v.date);setMonth(v.date.slice(0,7));notify('Event saved.');}}/>}</div>;
+ {entry&&<RecordEditor title="Calendar event" description="A source or location is required for festival events." entry={entry} close={()=>setEntry(null)} fields={[titleField,dateField,field('time','Start time','time'),field('type','Category',null,{options:['Personal','Festival'],required:true}),field('source','Festival source or location','text',{optional:false}),notesField]} save={v=>{if(v.type==='Festival'&&!v.source?.trim())throw new Error('Enter the festival source or location.');update({['calendar:'+(entry.id||id())]:v});setEntry(null);selectDay(v.date);notify('Event saved.');}}/>}</div>;
 }
 

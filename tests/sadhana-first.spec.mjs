@@ -1,3 +1,4 @@
+import {release} from '../src/release.mjs';
 import { expect, test } from '@playwright/test';
 import { mockSignedInWorkspace } from './workspace-fixture.mjs';
 
@@ -8,12 +9,12 @@ test('the update notice is acknowledged per account and can be reopened from My 
  const cloud=await mockSignedInWorkspace(context,{'prefs:main':{name:'Mira',interfaceMode:'simple',lastSeenRelease:2}},true);
  await page.setViewportSize({width:390,height:844});
  await page.goto('/');
- const notice=page.getByRole('dialog',{name:'What’s new in Sadhana 3.3?'});
+ const notice=page.getByRole('dialog',{name:'What’s new in Sadhana '+release.version+'?'});
  await expect(notice.getByRole('heading')).toBeFocused();
- await expect(notice.getByText('Study Management is optional')).toBeVisible();
+ await expect(notice.getByText('Academic Study Tracking')).toBeVisible();
  await notice.getByRole('button',{name:'Got it'}).click();
  await expect(notice).toHaveCount(0);
- await expect.poll(()=>cloud.get('prefs:main')?.value.lastSeenRelease).toBe(3);
+ await expect.poll(()=>cloud.get('prefs:main')?.value.lastSeenRelease).toBe(release.revision);
  await page.reload();
  await expect(page.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
  await expect(notice).toHaveCount(0);
@@ -29,7 +30,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
   const other=await second.newPage();
   await other.goto('/');
   await expect(other.getByRole('heading',{name:'Today’s Sadhana'})).toBeVisible();
-  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana 3.3?'})).toHaveCount(0);
+  await expect(other.getByRole('dialog',{name:'What’s new in Sadhana '+release.version+'?'})).toHaveCount(0);
  }finally{await second.close();}
 });
 
@@ -47,7 +48,7 @@ test('a new mobile devotee can log three common activities from the daily chart'
  await page.getByRole('button',{name:'Log Grantha Adhyayan',exact:true}).click();
  await page.getByRole('dialog',{name:'Log reading'}).getByRole('button',{name:'15 min',exact:true}).click();
  testInfo.annotations.push({type:'timed browser workflow',description:`${Math.round(performance.now()-start)} ms for four browser actions, excluding human reading and decision time`});
- await expect.poll(()=>cloud.get('prefs:main')?.value).toMatchObject({interfaceMode:'simple',lastSeenRelease:3});
+ await expect.poll(()=>cloud.get('prefs:main')?.value).toMatchObject({interfaceMode:'simple',lastSeenRelease:release.revision});
  await expect.poll(()=>cloud.get('day:'+date)?.value.arati).toBe('Attended');
  await expect.poll(()=>[...cloud.keys()].filter(key=>key.startsWith('round:')).length).toBe(1);
  await expect.poll(()=>[...cloud.values()].find(row=>row.value?.kind==='reading')?.value.minutes).toBe(15);

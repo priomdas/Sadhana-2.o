@@ -54,10 +54,10 @@ test('student opts in without management and corrects one entry across reloads',
  await page.getByRole('button',{name:'Add study time'}).click();
  const dialog=page.getByRole('dialog');
  await dialog.locator('input[type=date]').fill('2026-12-21');
- await dialog.locator('input[type=number]').fill('50');
+ await dialog.locator('input[name=minutes]').fill('50');
  await dialog.getByRole('button',{name:'Save'}).click();
  await page.getByRole('button',{name:'Edit',exact:true}).click();
- await dialog.locator('input[type=number]').fill('45');
+ await dialog.locator('input[name=minutes]').fill('45');
  await dialog.getByRole('button',{name:'Save'}).click();
  await expect.poll(()=>[...cloud.values()].filter(d=>d.key.startsWith('session:')).map(d=>d.value.minutes)).toEqual([45]);
  await page.reload();

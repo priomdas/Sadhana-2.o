@@ -1,4 +1,5 @@
 'use client';
+import {buildLabel} from './release.mjs';
 import { useDigitalFlag } from './digital-client';
 import {tracking,archived,withoutArchived} from './academic-model.mjs';
 import { Trash2, Smartphone } from 'lucide-react';
@@ -109,7 +110,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
      {access.admin&&<Row icon={ShieldCheck} label="Administration" detail={access.superAdmin?t('Users and roles'):null} onClick={()=>go('admin')}/>}
     </Group>}
   </div>
-  <footer className="hub-footer"><SignOut user={user} pending={pending} endSession={endSession}/><small>SADHANA 3.2</small></footer>
+  <footer className="hub-footer"><SignOut user={user} pending={pending} endSession={endSession}/><small>{buildLabel}</small></footer>
  </div>;
  const extraKeys=new Set(prefs.simpleActivities||[]);
  const baseKeys=['arati','tulasi','guru','sandhya'];
@@ -184,7 +185,13 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    <Row icon={Compass} label="Guided setup" onClick={()=>open({modal:'onboarding'})}/>
    {toggle('showSectionGuides','Show usage notes')}
    <p>{t('Open How to use on a page for instructions. Choose My features to add tools.')}</p>
-   <a className="clean-link" href="/welcome">{t('About Sadhana')} ›</a>
+   <details className="about-app"><summary>{t('About Sadhana')}</summary>
+    <strong>{buildLabel}</strong>
+    <button type="button" className="clean-link" onClick={()=>open({modal:'release-notice'})}>{t('What’s new')}</button>
+    <a href="/welcome">{t('About Sadhana')} ›</a>
+    <a href="/privacy">{t('Privacy Policy')}</a>
+    <a href="/terms">{t('Terms of Service')}</a>
+   </details>
   </div>}
   {section==='goals'&&<section className="v3-panel hub-goals">
    <form className="form" onChange={()=>setDirty(true)} onSubmit={event=>{

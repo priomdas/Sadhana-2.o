@@ -1,0 +1,68 @@
+/* Keep native date controls inside their grid track, including WebKit's date editor. */
+.field:has(input[type=date]),label:has(>input[type=date]),.form:has(input[type=date]){min-inline-size:0;max-inline-size:100%;box-sizing:border-box}
+body input[type=date]{display:block;box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:100%;min-height:44px;padding-inline:10px;font:inherit;text-align:start}
+input[type=date]::-webkit-date-and-time-value{text-align:start;min-width:0;margin:0}
+input[type=date]::-webkit-datetime-edit{padding:0;min-width:0}
+.study-page .form,.duration-sheet .form{grid-template-columns:minmax(0,1fr)}
+.study-page .academic-summary{padding:0;border:0}
+.study-bars{display:flex;align-items:end;gap:3px;height:72px;border-bottom:1px solid var(--line);padding-inline:4px}
+.study-bars div{height:100%;flex:1;display:flex;align-items:end;justify-content:center}
+.study-bars span{background:var(--accent);width:100%;max-width:24px;border-radius:5px 5px 0 0;min-height:2px}
+.study-bars span[data-logged=false]{background:var(--line)}
+.study-empty,.quiet-day{text-align:center;color:var(--muted);padding:14px 0}
+.modal.duration-sheet{height:fit-content;min-height:0;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+.duration-sheet>section{min-width:0;box-sizing:border-box;max-width:100%;height:auto;min-height:0}
+.duration-sheet .form{gap:12px}
+.duration-sheet .modal-top h2:focus{outline:none}
+.duration-sheet .modal-top button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.duration-pair,.duration-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.duration-presets{grid-template-columns:repeat(auto-fit,minmax(66px,1fr))}
+.duration-presets button{padding-inline:3px;white-space:normal}
+.duration-presets button[aria-pressed=true]{background:var(--accent);color:white}
+.duration-sheet footer .primary{width:100%;min-height:46px}
+.build-label{display:block;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.05em}
+.about-app{padding:14px}
+.about-app summary{cursor:pointer;font-weight:700}
+.about-app :is(strong,button,a){display:block;margin-top:14px}
+.sacred-calendar,.almanac,.month-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.sacred-calendar .panel{margin:0;min-width:0}
+.calendar-location .row{align-items:end}
+.calendar-location .field{min-width:0;flex:1;max-width:380px}
+.calendar-location select{width:100%;max-width:100%}
+.month-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;text-align:center}
+.month-nav h2,.upcoming-list h2{margin:0;font-size:1.35rem}
+.month-nav button{width:44px;height:44px}
+.sacred-calendar .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.sacred-calendar .calendar-grid>small{text-align:center;padding:0 0 6px}
+.sacred-calendar .day-cell{display:grid;grid-template-columns:minmax(0,1fr);justify-content:center;text-align:center;justify-items:center;align-content:center;min-height:51px;min-width:0;padding:2px 0;gap:3px;background:transparent;border:1px solid transparent;border-radius:12px;font-weight:600}
+.sacred-calendar .day-cell[aria-pressed=true],.sacred-calendar .day-cell:hover{background:var(--active);border-color:var(--accent)}
+.sacred-calendar .day-cell>span:first-child{line-height:26px;min-width:26px;border-radius:50%}
+.day-marks{display:flex;justify-content:center;flex-wrap:wrap;gap:1px;font-size:10px;min-height:11px;line-height:1;color:var(--accent)}
+.day-marks b:first-child,.upcoming-list button>span:first-child{color:var(--gold)}
+.day-legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)}
+.observance{padding-inline-start:12px;border-inline-start:3px solid var(--gold);overflow-wrap:anywhere}
+.observance small,.upcoming-list small{display:block;color:var(--muted);margin:3px 0}
+.upcoming-list button{display:grid;width:100%;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;border:0;background:none;border-bottom:1px solid var(--line);text-align:start;color:inherit;padding:14px 0;white-space:normal;overflow-wrap:anywhere}
+.upcoming-list button:hover{color:var(--accent)}
+@media(min-width:960px){.almanac:has(.month-stack){grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}}
+@media(max-width:700px){
+ body :is(.study-page,.sacred-calendar) .page-top h1{font-size:1.32rem;line-height:1.24}
+ .sacred-calendar .calendar-month{padding:12px 8px}
+ .sacred-calendar .calendar-grid{gap:1px}
+ .sacred-calendar .calendar-agenda .tabs{flex-wrap:wrap}
+ .sacred-calendar .calendar-agenda .tabs button{white-space:normal}
+ body input[type=date],.duration-sheet input{font-size:max(16px,1rem)}
+ .duration-sheet .modal-top h2{font-size:1.3rem}
+ .modal.duration-sheet{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+
+.sacred-calendar .page-top{margin:0;padding-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sacred-calendar .page-top .row{width:auto;gap:6px}
+.sacred-calendar .page-top button{width:44px;min-height:44px}
+.sacred-calendar .tabs button{min-height:44px}
+.sacred-calendar .calendar-location .field{flex:1 1 145px}
+.sacred-calendar .calendar-grid .day-cell:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.sacred-calendar .calendar-grid .day-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.sacred-calendar .calendar-agenda h2:focus{outline-offset:4px}
+.duration-sheet .modal-top h2{line-height:1.25}
+@media(max-height:500px){.duration-sheet>section{padding-block:12px}}

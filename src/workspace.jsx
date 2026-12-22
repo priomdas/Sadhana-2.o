@@ -144,7 +144,7 @@ function SignedInWorkspace({storage}) {
    const before=event=>{event.preventDefault();setInstall(event);};
    window.addEventListener('beforeinstallprompt',before);
    if ('serviceWorker' in navigator && process.env.NODE_ENV==='production') {
-     navigator.serviceWorker.register('/sw.js').then(async ()=>{
+     navigator.serviceWorker.register('/sw.js?v='+release.version,{updateViaCache:'none'}).then(async ()=>{
        const work=await navigator.serviceWorker.ready;
        const urls=[...document.querySelectorAll('script[src],link[href]')].map(e=>e.src||e.href);
        urls.push(...performance.getEntriesByType('resource').map(entry=>entry.name));
@@ -327,7 +327,7 @@ function SignedInWorkspace({storage}) {
  const mobile=simple?simpleKeys:student?['home','daily','analysis','study','me']:['home','daily','analysis','calendar','me'];
  const immersive=page==='focus'&&Boolean(docs['timer:active']);
  const noticeDue=ready&&Object.keys(docs).length>0&&Number(basePrefs.lastSeenRelease||0)<release.revision;
- const showNotice=ready&&(modal==='release-notice'||noticeDue&&!modal&&!immersive&&status!=='Ready to sync');
+ const showNotice=ready&&(modal==='release-notice'||noticeDue&&!modal&&!immersive&&!docs['timer:active']&&!storage.pending&&status!=='Ready to sync');
  function dismissNotice() {
    if(noticeDue)savePrefs({lastSeenRelease:release.revision});
    close();
