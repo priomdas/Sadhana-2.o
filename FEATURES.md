@@ -104,3 +104,10 @@ See qa/sadhana-3.2-account-refinement/REPORT.md for evidence, routes and limitat
 - [ ] Physical device and hosted verification, owner review and deployment.
 
 See [3.3 evidence](qa/sadhana-3.3-unified-experience/REPORT.md).
+
+## SADHANA 3.5 additional requirements
+
+- [x] Student opt-in, independent of Study Management, shared manual and timed sessions, goals, corrections and study history.
+- [x] Personal summaries, Digital & Spiritual Balance, scoped connected reports and print layout.
+- [x] Custom activity controls, confirmation, preserved history and stale preference protection.
+- [ ] Hosted migration 011, authenticated multi-device and print verification before rollout.

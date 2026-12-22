@@ -1,4 +1,6 @@
 'use client';
+import {tracking,studyVisible} from './model.mjs';
+import {AcademicSummary} from './academic';
 import { PersonalDigital } from './digital-report';
 import { useState } from 'react';
 import { Moon, Sunrise, ArrowUpRight, Download, Printer, Headphones, BookOpen, Flame, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -88,9 +90,9 @@ export default function BasicAnalysis({user,docs,prefs,today,go,experience}) {
   setError('');setCustom(values);
  }
  function exportCsv() {
-  const header='Date,Japa rounds,Chanting target,Mangal Arati,Tulasi Arati,Guru Puja,Evening Arati,Hearing minutes,Reading minutes,Seva minutes,Bedtime,Wake-up,Estimated rest minutes,Actual sleep minutes';
-  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest,japaLogged})=>
-   [date,japaLogged?count:null,target,day.arati,day.tulasi,day.guru,day.sandhya,hearing||null,reading||null,seva||null,rest.bedTime,rest.wakeTime,rest.duration,rest.actual]
+  const header='Date,Japa rounds,Chanting target,Mangal Arati,Tulasi Arati,Guru Puja,Evening Arati,Hearing minutes,Reading minutes,Seva minutes,Bedtime,Wake-up,Estimated rest minutes,Actual sleep minutes'+(tracking(prefs)?',Study minutes':'');
+  const rows=report.rows.map(({date,count,target,day,hearing,reading,seva,rest,japaLogged,study})=>
+   [date,japaLogged?count:null,target,day.arati,day.tulasi,day.guru,day.sandhya,hearing||null,reading||null,seva||null,rest.bedTime,rest.wakeTime,rest.duration,rest.actual,...(tracking(prefs)?[study||null]:[])]
     .map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(','));
   download('sadhana-'+from+'-'+to+'.csv','text/csv',[header,...rows].join('\r\n'));
  }
@@ -108,6 +110,7 @@ export default function BasicAnalysis({user,docs,prefs,today,go,experience}) {
   <p className="v3-report-range">{labelDate(from)} – {labelDate(to)}</p>
   {!report.entered&&<p className="v3-empty" role="status">{t('No practice recorded in this period.')}</p>}
   <PeriodTotals report={report} language={prefs.language}/>
+ {tracking(prefs)&&<AcademicSummary rows={report.rows} goal={prefs.academicGoal} lang={prefs.language}/>}
  <PersonalDigital user={user.id} lang={prefs.language} from={from} to={to}/>
   <div className="v3-analysis-grid">
    <section className="v3-panel">

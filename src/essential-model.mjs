@@ -37,6 +37,7 @@ export function hearingChange(day,sessions) {
 export { historicalGoal };
 
 export function essentialReport(docs,prefs,from,to,today) {
+ const past=list(docs,'archive-activity');
  const goalHistory=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id));
  const index=indexPractice(docs);
  const rows=totalDates(from,to).map(date=>{
@@ -46,7 +47,7 @@ export function essentialReport(docs,prefs,from,to,today) {
   const hearing=num(day.hearing);
   const logged=data.rounds.length||data.reading||hearing||data.seva||rest.recorded||
    [...essentialActivities.map(([key])=>key),'reflection','hearingStatus','readingStatus','sevaStatus'].some(key=>day[key])||
-   (prefs.custom||[]).some(([key])=>day[key]);
+   (prefs.custom||[]).some(([key])=>day[key])||past.some(({id})=>day[id]);
   const japaLogged=data.rounds.length>0;
   return {...data,date,rest,hearing,japaLogged,logged:Boolean(logged)};
  });

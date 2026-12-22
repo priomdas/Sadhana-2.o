@@ -2,7 +2,7 @@
 import {useState,useEffect} from 'react';
 import {ArrowRight,ShieldCheck,Sunrise,Moon,Smartphone,Leaf,ChartColumn,Target,Printer} from 'lucide-react';
 import {Lotus,PageTop,Ring,Tabs,useText} from './ui';
-import {dateLabel,totalDates,shift} from './model.mjs';
+import {studyVisible,dateLabel,totalDates,shift} from './model.mjs';
 import {essentialReport} from './essential-model.mjs';
 import {durationText} from './essential';
 import {digital} from './digital-client';
@@ -51,7 +51,7 @@ function Balance({docs,prefs,from,to,today,screen,time}){
  const study=sum(report.rows.map(r=>r.study).filter(Boolean));
  const sleep=sum(report.rows.map(r=>r.rest.actual).filter(Number.isFinite));
  const items=[['Timed Japa',duration],['Grantha Adhyayan',report.durations.reading.total||null],['Lecture hearing',report.durations.hearing.total||null],
-  ...(prefs.enabledModules.study&&study?[['Study',study]]:[]),['Screen time',screen],['Actual sleep',sleep]];
+  ...(studyVisible(prefs)&&study?[['Study',study]]:[]),['Screen time',screen],['Actual sleep',sleep]];
  return <section className="v3-panel dw-balance"><Lotus size={32}/><h2>{t('Digital & Spiritual Balance')}</h2>
   <dl>{items.map(([title,value])=><div key={title}><dt>{t(title)}</dt><dd>{time(value)}</dd></div>)}</dl>
   <p>{t('Activities can overlap. Phone time may include study or practice. Only timed Japa and recorded actual sleep are shown.')}</p>

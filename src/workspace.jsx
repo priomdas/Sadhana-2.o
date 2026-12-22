@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {archived,withoutArchived,tracking} from './academic-model.mjs';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Leaf, Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
@@ -41,7 +42,7 @@ const groups=[
 ];
 const compactBengali={daily:'সাধনা',analysis:'হিসাব',study:'পড়াশোনা',calendar:'পঞ্জিকা',me:'আমার'};
 const analysisTabs=[['analysis','Overview'],['analytics','Detailed analysis'],['journey','My Bhakti Journey']];
-const all=[['digital','Digital Wellbeing',Leaf],['digital-privacy','Digital Wellbeing Privacy',ShieldCheck],...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journey','My Journey',Compass],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
+const all=[['academic','Academic Study Tracking',GraduationCap],['digital','Digital Wellbeing',Leaf],['digital-privacy','Digital Wellbeing Privacy',ShieldCheck],...groups.flatMap(group=>group[1]),['sadhana','Daily Sadhana',Lotus],['analytics','Analytics',ChartNoAxesColumnIncreasing],['journey','My Journey',Compass],['me','My Account',UserRound],['settings','Settings',Settings2],['account-settings','Account settings',Settings2],['notifications','Notifications',Bell],['account','Profile',UserRound],['privacy','Privacy',ShieldCheck],['admin','Administration',ShieldCheck]];
 const mobileGroups=[
  ['Daily Practice',['sadhana','japa','library','seva','planner','focus']],
  ['Progress',['analysis','journal','achievements']],
@@ -49,7 +50,7 @@ const mobileGroups=[
  ['Personal',['me','study','wellbeing','account','settings','notifications','privacy','admin']],
 ];
 const byKey=Object.fromEntries(all.map(([key,label,Icon])=>[key,{label,Icon}]));
-const views={digital:Digital,'digital-privacy':Digital,daily:Daily,sadhana:EssentialDay,analysis:BasicAnalysis,me:ExperienceAccount,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
+const views={academic:dynamic(()=>import('./academic'),{loading:Loading}),digital:Digital,'digital-privacy':Digital,daily:Daily,sadhana:EssentialDay,analysis:BasicAnalysis,me:ExperienceAccount,japa:Japa,focus:Focus,library:Library,journal:Journal,seva:Seva,wellbeing:Wellbeing,resources:Resources,analytics:Analytics,journey:Journey,achievements:Achievements,calendar:Calendar,planner:Planner,study:Study,settings:Preferences,'account-settings':Preferences,privacy:Preferences,account:Profile,notifications:Notifications,community:Connected,mentor:Connected,admin:Connected};
 const special=['reset','onboarding'];
 const widgetKeys=Object.keys(widgetLabels);
 
@@ -62,7 +63,7 @@ export default function Workspace() {
 function SignedInWorkspace({storage}) {
  const {docs,update:writeDocs,account,status}=storage;
  const ready=storage.ready&&storage.hydrated;
- const basePrefs={...defaultPrefs,...docs['prefs:main']};
+ const basePrefs=withoutArchived({...defaultPrefs,...docs['prefs:main']},archived(docs).map(a=>a.key));
  const experience=experienceFor(docs);
  const simple=experience.mode==='simple';
  const [page,setPage]=useState(()=>{
@@ -161,7 +162,7 @@ function SignedInWorkspace({storage}) {
  },[prefs.theme,prefs.appearance,prefs.motion,prefs.language,prefs.largeText]);
  function open(options) {
    if(options.modal==='account'){go('account');return;}
-   if(options.focus) setFocus(options.focus==='study'&&!student?'japa':options.focus);
+   if(options.focus) setFocus(options.focus==='study'&&!student&&!tracking(prefs)?'japa':options.focus);
    if(options.modal==='arati'||options.modal==='quick-practice'){
      const target=options.date||today;
      setActivityDate(target);
@@ -318,7 +319,7 @@ function SignedInWorkspace({storage}) {
  const displayName=prefs.spiritual||name;
  const props={...storage,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,access,basePrefs,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const moduleHidden=Object.hasOwn(moduleForRoute,page)&&!experience.modules[page];
- const View=moduleHidden?ModuleDisabled:simple&&['home','daily'].includes(page)?EssentialDay:views[page]||Dashboard;
+ const View=page==='academic'&&!tracking(prefs)?ExperienceAccount:moduleHidden?ModuleDisabled:simple&&['home','daily'].includes(page)?EssentialDay:views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;
  const customized=prefs.profile!=='Beginner Devotee';
  const navOrder=key=>key==='home'?-1:priorities.includes(key)?priorities.indexOf(key):priorities.length;

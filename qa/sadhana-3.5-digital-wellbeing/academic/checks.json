@@ -1,0 +1,194 @@
+[
+  {
+    "name": "320-card",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-settings",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-history",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-history-full",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-report",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-balance",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-activities",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "320-confirmation",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-card",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-settings",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-history",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-history-full",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-report",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-balance",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-activities",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "390-confirmation",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-card",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-settings",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-history",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-history-full",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-report",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-balance",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-activities",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "360-confirmation",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-card",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-settings",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-history",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-history-full",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-report",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-balance",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-activities",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "1440-confirmation",
+    "overflow": false,
+    "errors": [],
+    "violations": []
+  }
+]

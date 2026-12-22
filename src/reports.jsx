@@ -1,4 +1,6 @@
 'use client';
+import {tracking,studyVisible} from './model.mjs';
+import {AcademicSummary} from './academic';
 import { PersonalDigital } from './digital-report';
 import { PeriodTotals } from './basic-analysis';
 import { chantingBand, chantingBands, essentialReport } from './essential-model.mjs';
@@ -78,7 +80,7 @@ export function Analytics({user,docs,prefs,today,setDate,go}) {
  const [from,setFrom]=useState('');
  const [to,setTo]=useState('');
  const [selectedMetric,setMetric]=useState('');
- const hasStudy=prefs.enabledModules?.study!==false;
+ const hasStudy=studyVisible(prefs);
  const requested=selectedMetric||'count';
  const metric=!hasStudy&&requested==='study'?'count':requested;
  const t=useText();
@@ -91,14 +93,15 @@ export function Analytics({user,docs,prefs,today,setDate,go}) {
  const look=date=>{setDate(date);go('daily');};
  const rate=r.eligible?Math.round(r.goals*100/r.eligible):0;
  const exportCsv=()=>{
-  const lines=r.rows.map(row=>[row.date,row.japaLogged?row.count:null,row.target,row.reading||null,row.seva||null,row.day.arati?Number(row.arati):null,row.hearing||null,row.study||null].join(','));
-  download('sadhana-'+start+'-to-'+end+'.csv','text/csv','Date,Rounds,Target,Reading minutes,Seva minutes,Arati attended,Hearing minutes,Study minutes\n'+lines.join('\n'));
+  const lines=r.rows.map(row=>[row.date,row.japaLogged?row.count:null,row.target,row.reading||null,row.seva||null,row.day.arati?Number(row.arati):null,row.hearing||null,...(hasStudy?[row.study||null]:[])].join(','));
+  download('sadhana-'+start+'-to-'+end+'.csv','text/csv','Date,Rounds,Target,Reading minutes,Seva minutes,Arati attended,Hearing minutes'+(hasStudy?',Study minutes':'')+'\n'+lines.join('\n'));
  };
  return <div className="v3-essential expanded-analysis"><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>{t('Print / PDF')}</button></div>}/>
  <div className="page-stack analytics-layout"><section className="report-toolbar form"><Tabs value={period} set={setPeriod} options={['Daily','Weekly','Monthly','Quarterly','Yearly','Custom']} label="Reporting period"/>
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>
  <PeriodTotals report={essential} language={prefs.language} includeRest/>
+ {tracking(prefs)&&<AcademicSummary rows={essential.rows} goal={prefs.academicGoal} lang={prefs.language}/>}
  <PersonalDigital user={user.id} lang={prefs.language} from={start} to={end}/>
  <details className="v3-panel report-breakdown"><summary>{t('Detailed statistics')}</summary><Stats items={[[ 'Chanting rounds',r.rounds,essential.japaDays?(r.rounds/essential.japaDays).toFixed(1)+' '+t('Average per recorded Japa day'):t('No record')],['Goal completion',r.eligible?rate+'%':'—',t('Only days with a Japa entry and known goal count. Rest days are excluded.')],['Morning rounds',r.morning,Math.round(r.chanting)+' min chanting'],['Mangal Arati',r.arati,'days attended'],['Grantha reading',Math.round(r.reading)+' min'],['Seva',Math.round(r.seva)+' min'],['Lecture hearing',Math.round(r.hearing)+' min'],['Records entered',r.recorded+' days']]}/></details>
  <section className="panel form"><div className="row between"><h2>{t('Daily activity')}</h2><Field label="Chart metric"><select value={metric} onChange={e=>setMetric(e.target.value)}>{Object.entries(activityMetrics).filter(([key])=>key!=='study'||hasStudy).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></Field></div><ActivityChart rows={r.rows} metric={metric} inspect={look} lang={prefs.language}/></section>
@@ -259,7 +262,7 @@ export function Calendar({docs,prefs,today,date,setDate,update,notify,go,experie
  {source&&<ul className="record-list">{festivals.filter(item=>item.date===date).map((item,index)=><li key={index}><div><strong>{item.title}</strong><small>{[item.category,item.time&&[item.time,item.end].filter(Boolean).join('–'),item.notes].filter(Boolean).join(' · ')}</small></div></li>)}</ul>}
  </section>}
  <Records items={visible.filter(x=>x.date===date)} empty="No personal entries for this selection" edit={setEntry} remove={remove} render={x=><div><strong>{x.title}</strong><small>{[x.type,x.time,x.source,x.notes].filter(Boolean).join(' · ')}</small></div>}/>
- <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target||'—'} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{prefs.enabledModules?.study?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
+ <h3>{t('My practice')}</h3>{practice.recorded?<p>{practice.count} / {practice.target||'—'} {t('Japa rounds')} · {t(practice.day.arati||'Arati unlogged')}{studyVisible(prefs)?' · '+practice.study+' '+t('Study minutes'):''}</p>:<p className="muted">{t('No practice recorded for this day.')}</p>}
  <button className="secondary" onClick={()=>go('daily')}>Open daily record <ArrowRight size={15}/></button></section></div>
  {showImport&&<Modal title="Import Vaishnava calendar" close={()=>setShowImport(false)}><form className="form" onSubmit={importCalendar}>
  <p>Export an iCalendar file for your location from <a href="https://github.com/gopaladasa/GCAL-for-Windows" target="_blank" rel="noreferrer">GCal</a>, or download a <a href="https://www.vaisnavacalendar.info/calendar-file-downloads/ics-ical-calendar-files" target="_blank" rel="noreferrer">city calendar file</a>. Enter the city and time zone used for the file.</p>

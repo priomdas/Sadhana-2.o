@@ -1,6 +1,7 @@
 'use client';
 import { useDigitalFlag } from './digital-client';
-import { Smartphone } from 'lucide-react';
+import {tracking,archived,withoutArchived} from './academic-model.mjs';
+import { Trash2, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Bell, Accessibility, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, GraduationCap, LayoutGrid, Leaf, ListOrdered, NotebookPen, Palette, Pencil, SlidersHorizontal, Trophy, Users, Compass, Heart, ShieldCheck, Sparkles, UserRound } from 'lucide-react';
 import { SignOut } from './account';
@@ -22,7 +23,7 @@ export function ExperienceChoices({mode,select}) {
  </fieldset>;
 }
 
-const tools={study:GraduationCap,planner:CalendarDays,journal:NotebookPen,wellbeing:Leaf,achievements:Trophy,community:Users};
+const tools={academic:GraduationCap,study:GraduationCap,planner:CalendarDays,journal:NotebookPen,wellbeing:Leaf,achievements:Trophy,community:Users};
 const titles={experience:'App experience',features:'My features',manage:'Manage features',goals:'Spiritual goals',activities:'Organize activities',appearance:'Appearance & language',accessibility:'Accessibility',help:'Help & guided setup'};
 
 function Row({icon:Icon,label,detail,onClick}) {
@@ -40,12 +41,27 @@ function Group({title,children}){
 
 export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,go,open,user,pending,endSession,access,accountSection,today,docs,saveStatus}) {
  const t=useText();
+ const [deleting,setDeleting]=useState(null);
  const [newActivity,setNewActivity]=useState(false);
  const [dirty,setDirty]=useState(false);
  const section=Object.hasOwn(titles,accountSection)?accountSection:'';
  const visit=section=>go('me',{section});
+ const past=archived(docs);
+ function archiveActivity(){
+  const [key,name,type]=deleting;
+  if(!key.startsWith('custom-')||!prefs.custom.some(a=>a[0]===key))return;
+  const marker='archive-activity:'+key;
+  const changes={[marker]:{name,type,date:today}};
+  for(const [id,value] of Object.entries(docs)){
+   if(id.startsWith('reminder:')&&[value.activity,value.activityId,value.activityKey,id.slice(9)].includes(key))changes[id]=null;
+  }
+  const {custom,customGoals,hidden,order,simpleActivities}=withoutArchived(prefs,[key]);
+  savePrefs({custom,customGoals,hidden,order,simpleActivities},changes);
+  setDeleting(null);
+ }
  const digital=useDigitalFlag(user.id);
  const enabled=optionalModules.filter(([key])=>experience.modules[key]);
+ if(tracking(prefs))enabled.unshift(['academic','Academic Study Tracking','Track your daily study time, set personal goals, and review your progress.']);
  if(digital.on)enabled.push(['digital','Digital Wellbeing','Device reports and digital goals']);
  const number=value=>Number(value).toLocaleString(prefs.language);
  const toggle=(key,label)=><label className="v3-toggle"><strong>{t(label)}</strong><input type="checkbox" role="switch" checked={Boolean(prefs[key])} onChange={event=>savePrefs({[key]:event.target.checked})}/></label>;
@@ -137,10 +153,12 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
   </div>}
   {section==='manage'&&<>
    <p className="muted">{t('Turning a feature off hides its tools and keeps its records.')}</p>
-   <ul className="v3-account-list hub-list">{optionalModules.map(([key,label,description])=>{
+   <ul className="v3-account-list hub-list">
+    {prefs.profile==='Student Devotee'&&<li><label className="v3-toggle"><span className="hub-mark"><GraduationCap size={19}/></span><span><strong>{t('Academic Study Tracking')}</strong><small>{t('Track your daily study time, set personal goals, and review your progress.')}</small></span><input type="checkbox" role="switch" checked={tracking(prefs)} onChange={event=>savePrefs({academicTracking:event.target.checked})}/></label></li>}
+    {optionalModules.map(([key,label,description])=>{
     const Icon=tools[key];
     return <li key={key}><label className="v3-toggle"><span className="hub-mark"><Icon size={19} aria-hidden="true"/></span>
-      <span><strong>{t(label)}</strong><small>{t(key==='study'&&prefs.profile==='Student Devotee'?'Optional for students · subjects, tasks and exams':description)}</small></span>
+      <span><strong>{t(label)}</strong><small>{t(key==='study'?'Manage your subjects, class routine, attendance, assignments, exams, and academic responsibilities.':description)}</small></span>
       <input type="checkbox" role="switch" checked={experience.modules[key]} onChange={event=>savePrefs({modules:{...experience.modules,[key]:event.target.checked}})}/>
     </label></li>;
    })}
@@ -199,22 +217,34 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
     return <li key={key}><label className="v3-toggle"><span><strong>{t(label)}</strong>{prefs.customGoals[key]&&<small>{prefs.customGoals[key]}</small>}</span><input type="checkbox" role="switch" checked={shown} onChange={event=>toggleActivity(key,event.target.checked)}/></label>
      {keys.length>1&&<div className="row"><button type="button" className="icon-btn" disabled={index===0} aria-label={t('Move {activity} up',{activity:t(label)})} onClick={()=>move(key,keys[index-1])}><ArrowUp size={16} aria-hidden="true"/></button>
       <button type="button" className="icon-btn" disabled={index===keys.length-1} aria-label={t('Move {activity} down',{activity:t(label)})} onClick={()=>move(key,keys[index+1])}><ArrowDown size={16} aria-hidden="true"/></button></div>}
+     {key.startsWith('custom-')&&prefs.custom.some(item=>item[0]===key)&&<div className="activity-actions">
+      <button className="icon-btn" aria-label={t('Edit')+' · '+label} onClick={()=>setNewActivity(activity)}><Pencil size={17}/></button>
+      <button className="icon-btn" aria-label={t('Delete activity')+' · '+label} onClick={()=>setDeleting(activity)}><Trash2 size={17}/></button>
+     </div>}
     </li>;
    })}</ul></section>)}
    <button className="secondary" onClick={()=>setNewActivity(true)}>{t('Add a custom activity')}</button>
+   {past.length>0&&<details className="archived-activities"><summary>{t('Previous records')}</summary>{past.map(a=><section key={a.key}><h3>{a.name}</h3>
+    {Object.keys(docs).filter(k=>k.startsWith('day:')&&docs[k]?.[a.key]!=null&&docs[k][a.key]!=='').sort().reverse().map(k=><p key={k}>{k.slice(4)} · {t(String(docs[k][a.key]))}{a.type==='minutes'?' '+t('min'):''}</p>)}
+   </section>)}</details>}
   </section>}
   {!dirty&&<small className="muted" role="status">{t(saveStatus)}</small>}
-  {newActivity&&<Modal title="Add a custom activity" close={()=>setNewActivity(false)} className="mobile-sheet" focusHeading>
+  {deleting&&<Modal title="Delete custom activity?" close={()=>setDeleting(null)} className="mobile-sheet" focusHeading>
+   <strong>{deleting[1]}</strong><p>{t('This activity will leave your daily chart. Previous records stay in your history.')}</p>
+   <footer className="row"><button className="secondary" onClick={()=>setDeleting(null)}>{t('Cancel')}</button><button className="primary" onClick={archiveActivity}>{t('Delete activity')}</button></footer>
+  </Modal>}
+  {newActivity&&<Modal title={newActivity===true?'Add a custom activity':'Edit custom activity'} close={()=>setNewActivity(false)} className="mobile-sheet" focusHeading>
    <form className="form" onSubmit={event=>{
     event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));
     if(!data.name.trim())return;
-    const key='custom-'+id();
-    savePrefs({custom:[...prefs.custom,[key,data.name.trim(),data.type]],customGoals:{...prefs.customGoals,[key]:data.goal.trim()}});
+    const key=newActivity===true?'custom-'+id():newActivity[0];
+    const custom=newActivity===true?[...prefs.custom,[key,data.name.trim(),data.type]]:prefs.custom.map(a=>a[0]===key?[key,data.name.trim(),a[2]]:a);
+    savePrefs({custom,customGoals:{...prefs.customGoals,[key]:data.goal.trim()}});
     setNewActivity(false);
    }}>
-    <Field label="Activity name"><input name="name" maxLength={100} required/></Field>
-    <Field label="Field type"><select name="type">{[['check','Completion'],['minutes','Minutes'],['time','Time'],['number','Number'],['text','Text']].map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></Field>
-    <Field label="Goal label" optional><input name="goal" maxLength={100}/></Field>
+    <Field label="Activity name"><input name="name" defaultValue={newActivity[1]||''} maxLength={100} required/></Field>
+    <Field label="Field type"><select name="type" defaultValue={newActivity[2]} disabled={newActivity!==true}>{[['check','Completion'],['minutes','Minutes'],['time','Time'],['number','Number'],['text','Text']].map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></Field>
+    <Field label="Goal label" optional><input name="goal" defaultValue={prefs.customGoals[newActivity[0]]||''} maxLength={100}/></Field>
     <footer><button className="primary">{t('Save')}</button></footer>
    </form>
   </Modal>}

@@ -33,3 +33,9 @@ Small, allowed image or PDF attachments remain private workspace fields. Timetab
 ## Verification boundary
 
 Embedded database tests cover cross-user isolation, direct writes, optimistic concurrency, mentor approval, filtered sharing, revocation, and admin visibility. Browser tests cover the sign-in gate, registration pending verification, and sign-out. A hosted launch still needs an integration test of actual email delivery, Google consent and callback, session expiry, online sync, account deletion, and operational role provisioning with the deployed environment.
+
+## 3.5 academic visibility and activity archives
+
+Migration 011 scopes session rows before calculating connected totals or recording flags. Only Student profiles with tracking on expose the dedicated summary under existing detailed report permissions. Limited totals never grant detailed access. Management alone includes ordinary study sessions and excludes tracker-only sessions. Notes are outside the connected projection. Preferences control visibility, not ownership. Private workspace synchronization still returns the owner's records so they can be restored when enabled. Owner exports omit hidden study sessions and timers. Previously distributed copies cannot be recalled.
+
+An archive-activity document is scoped to the authenticated workspace like the original daily document. Its identifier takes precedence over stale activity lists. A database trigger blocks changes to existing archive values. This is removal from active use, not erasure of historical records. Account deletion is unchanged.

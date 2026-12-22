@@ -1,4 +1,5 @@
 'use client';
+import {AcademicSummary} from './academic';
 import { DigitalReport } from './digital-report';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -54,11 +55,14 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
  const rows=data?.rows?.map(row=>({...row,completed:Boolean(!row.rest&&row.target&&row.count>=row.target),arati:isAttended(row.aratiStatus)}));
  const totals=rows?summarizePractice(rows):null;
  const activeRow=rows?.find(row=>row.date===selected)||rows?.findLast(row=>row.recorded)||rows?.at(-1);
+ const includeStudy=Boolean(rows?.some(r=>r.study!=null));
+ const visibleColumns=columns.filter(([label])=>includeStudy||label!=='Study (min)');
+ const academic=data?.academic&&rows?<AcademicSummary rows={rows} goal={data.academic.goal} lang={lang}/>:null;
  const stats=totals?[
   ['Japa rounds',totals.rounds,`${totals.morning} in the morning`],
   ['Goal completion',totals.eligible?`${totals.goals} / ${totals.eligible}`:'—','Japa days with a known goal, excluding rest days'],
   ['Mangal Arati',totals.arati,rows.filter(row=>row.aratiStatus).length+' of '+rows.length+' days recorded'],['Grantha reading',`${minutes(totals.reading)} min`],
-  ['Study',`${minutes(totals.study)} min`],['Lecture hearing',`${minutes(totals.hearing)} min`],
+  ...(includeStudy&&!academic?[[ 'Study',`${minutes(totals.study)} min`]]:[]),['Lecture hearing',`${minutes(totals.hearing)} min`],
   ['Seva',`${minutes(totals.seva)} min`],['Recorded days',totals.recorded],
  ]:null;
  const reportTitle=`${days===30?'Monthly':'Weekly'} practice report`;
@@ -75,26 +79,26 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
    {error?<ErrorMessage action={<button className="secondary" onClick={()=>setRetry(value=>value+1)}>Try again</button>}>{error}</ErrorMessage>:!data?<Loading label="Loading practice progress…"/>:<>
     <p className="muted">{dateRange}</p>
     {rows?<>
-     <Stats items={stats}/><DigitalReport data={data.digital} lang={lang}/>
+     <Stats items={stats}/>{academic}<DigitalReport data={data.digital} lang={lang}/>
      {totals.recorded===0?<Empty title="No synced practice records in this period" description="Choose an earlier end date or check again after the user’s records sync."/>:<>
       <section className="panel form"><div className="row between"><h3>Daily activity</h3><Field label="Chart metric"><select value={metric} onChange={event=>setMetric(event.target.value)}>
-       {Object.entries(chartMetrics).map(([key,label])=><option key={key} value={key}>{label}</option>)}
+       {Object.entries(chartMetrics).filter(([k])=>k!=='study'||includeStudy).map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></Field></div><ActivityChart rows={rows} metric={metric} inspect={setSelected} lang={lang}/></section>
       <section className="panel form"><h3>Day details</h3><Field label="Practice date"><select value={activeRow.date} onChange={event=>setSelected(event.target.value)}>
        {rows.map(row=><option key={row.date} value={row.date}>{dateLabel(row.date,lang)}</option>)}
       </select></Field><dl className="practice-day-details">{additional.map(([label,key])=><div key={key}><dt>{label}</dt><dd>{valueFor(activeRow,key)}</dd></div>)}</dl></section>
-      <PracticeTable rows={rows} fields={columns} lang={lang} label="Daily practice log"/>
+      <PracticeTable rows={rows} fields={visibleColumns} lang={lang} label="Daily practice log"/>
      </>}
      {createPortal(<article className="practice-report-print">
       <header><div className="practice-print-brand"><Lotus size={22}/> SADHANA</div><h1>{reportTitle}</h1><p>{name} · {dateRange}</p></header>
-      <Stats items={stats}/><DigitalReport data={data.digital} lang={lang}/>
+      <Stats items={stats}/>{academic}<DigitalReport data={data.digital} lang={lang}/>
       {totals.recorded===0?<p>No synced practice records in this period.</p>:<>
        <section className="practice-print-chart"><h2>{chartMetrics[metric]} by day</h2><ActivityChart rows={rows} metric={metric} inspect={setSelected} lang={lang}/></section>
-       <h2>Daily practice log</h2><PracticeTable rows={rows} fields={columns} lang={lang} label="Daily practice log"/>
+       <h2>Daily practice log</h2><PracticeTable rows={rows} fields={visibleColumns} lang={lang} label="Daily practice log"/>
        <h2>Additional practice details</h2><PracticeTable rows={rows} fields={additional.map(([label,key])=>[label,row=>valueFor(row,key)])} lang={lang} label="Additional practice details"/>
       </>}
      </article>,document.body)}
-    </>:<><Stats items={[[ 'Japa rounds',data.rounds],['Mangal Arati days',data.arati],['Study minutes',data.study]]}/>
+    </>:<><Stats items={[[ 'Japa rounds',data.rounds],['Mangal Arati days',data.arati],...(data.study!=null?[['Study minutes',data.study]]:[])]}/>
      <DigitalReport data={data.digital} lang={lang}/><p className="muted">This connection shares weekly totals. The devotee can enable detailed weekly and monthly reports in Mentor Connect.</p></>}
    </>}
   </div>

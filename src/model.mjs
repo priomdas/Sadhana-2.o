@@ -98,14 +98,25 @@ export function indexPractice(docs) {
   };
   return {rounds:byDate(list(docs,'round')),sessions:byDate(list(docs,'session')),services:byDate(list(docs,'seva').filter(record=>!record.scheduled))};
 }
+export const tracking=prefs=>prefs.profile==='Student Devotee'&&prefs.academicTracking===true;
+export const studyVisible=prefs=>tracking(prefs)||!!prefs.enabledModules?.study;
+export const visibleSession=(s,prefs)=>s?.kind!=='study'||tracking(prefs)||(!s.trackingOnly&&prefs.enabledModules?.study!==false);
+export const studyMinutes=(sessions,prefs)=>sessions.reduce((total,s)=>
+ total+(s.kind==='study'&&visibleSession(s,prefs)?num(s.minutes):0),0);
+
+export function exportWorkspace(docs,prefs){
+ return Object.fromEntries(Object.entries(docs).filter(([key,v])=>
+  !(key.startsWith('session:')||key==='timer:active')||visibleSession(v,prefs)));
+}
+
 export function summary(docs, date, prefs, index) {
   const day = doc(docs,'day',date);
   const rounds = (index?index.rounds.get(date)||[]:list(docs,'round').filter(value=>value.date===date)).toSorted((a,b)=>a.at-b.at);
-  const sessions = index?index.sessions.get(date)||[]:list(docs,'session').filter(value=>value.date===date);
+  const sessions = (index?index.sessions.get(date)||[]:list(docs,'session').filter(value=>value.date===date)).filter(s=>visibleSession(s,prefs));
   const services = index?index.services.get(date)||[]:list(docs,'seva').filter(value=>value.date===date&&!value.scheduled);
   const count = rounds.reduce((total,r)=>total+num(r.count),0);
   const reading = num(day.reading)+sessions.filter(s=>s.kind==='reading').reduce((n,s)=>n+num(s.minutes),0);
-  const study = sessions.filter(s=>s.kind==='study').reduce((n,s)=>n+num(s.minutes),0);
+  const study = studyMinutes(sessions,prefs);
   const seva = num(day.seva)+services.reduce((n,s)=>n+num(s.minutes),0);
   const target = day.target || prefs.goal;
   return { day, rounds, count, reading, study, seva, target, sessions, arati:isAttended(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };

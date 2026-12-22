@@ -1,4 +1,5 @@
 'use client';
+import {StudyCard} from './academic';
 import { useState } from 'react';
 import { ArrowUpRight, Flame, Leaf, Flower2, Cloud, BookOpen, Check, ChevronRight, CircleHelp, HandHeart, Headphones, Minus, Moon, Plus, Sunrise, Timer } from 'lucide-react';
 import { dateLabel, doc, formatTime, list, num, shift, practiceOn } from './model.mjs';
@@ -187,6 +188,7 @@ export default function EssentialDay(props) {
    </section>
    </>}
   </div>
+  <StudyCard {...props}/>
   <div className="v3-save"><p role="status">{!pending&&status==='Synced'?<Check size={16} aria-hidden="true"/>:<Cloud size={16} aria-hidden="true"/>}{t(props.saveStatus)}</p>
    {/retry|conflict|unavailable/i.test(status)&&<button className="secondary" onClick={()=>status.includes('conflict')?go('notifications',{section:'Sync conflicts'}):sync()}>{t(status.includes('conflict')?'Review sync conflicts':'Retry sync')}</button>}
   </div>

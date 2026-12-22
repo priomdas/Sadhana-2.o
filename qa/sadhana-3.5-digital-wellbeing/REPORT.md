@@ -40,3 +40,29 @@ All usage values, recipients and device identities in screenshots are **isolated
 1. Review [migration 010](../../supabase/migrations/202612220010_digital_wellbeing.sql), [security](../../SECURITY.md) and the privacy policy. Obtain authorization before hosted changes. Test after 009 in staging. Verify access denial for actual accounts, active and expired grants, repeated report requests, deletion and cross-device settings.
 2. Review the trusted adult verification process, retention, incident response, API throttling, redaction and platform policy before enabling real usage collection. Revocation cannot recall delivered copies. Consent changes need connectivity.
 3. Follow the [Android handoff](../../docs/DIGITAL-WELLBEING-ANDROID.md). Native permission management, collection, background jobs, offline queue, trustworthy hourly data, hardware coverage and actual Android sync remain future work. No synthetic readings ship in the application. No automatic tracking claim is made.
+
+## 3.5 supplement · Academic study and custom activities
+
+| Student tracking | Study Management | Result |
+| --- | --- | --- |
+| Off | Off | No study panel or report totals |
+| On | Off | Daily card, My Features, personal analysis and study history without Study Hub |
+| Off | On | Existing management tools and ordinary session totals only |
+| On | On | Integrated card and one combined session history |
+
+The new toggle defaults off. A non-student profile hides tracking while retaining saved preferences and records. The existing management choice remains independent. Daily Sadhana, Study Hub and Focus reuse timer:active and session IDs. Corrections update the original record. Lightweight entries carry trackingOnly. Digital & Spiritual Balance shows available time once and allows activities to overlap. Manual digital data entry remains unavailable.
+
+Personal daily, weekly and monthly summaries and authorized detailed mentor/admin reports use the current optional goal. Averages and goal success use positive study days only. Study history uses rolling 7/30-day windows. Existing consent and role checks still apply. Limited reports do not receive goals or notes. Server filtering depends on 011. Hidden sessions are excluded from downloads but retained in private sync.
+
+Organize Activities supports rename, goal edits, reordering, hiding and confirmed deletion. The unit stays fixed to preserve meaning. Removal clears active settings and explicitly linked reminders. Unlinked free-text reminders remain untouched. The separate archive marker supersedes stale preferences. Previous records shows the original dated values.
+
+### Local verification
+
+Production build passed. All 30 Node tests including isolated PGlite checks and 82 Playwright tests passed with synthetic workspaces. Coverage includes role and consent checks, disabled tracking, profile changes, pause/resume, corrections, stale settings and existing devotional flows. The [audit](../../scripts/academic-audit.mjs) captured [32 scoped checks](academic/checks.json) with no detected horizontal page overflow, page exceptions or flagged axe violations in the selected regions.
+
+- Bengali, 320px comfortable reading · [Daily card](academic/320-card.jpg) · [History](academic/320-history-full.jpg)
+- Bengali, 390px Mayapur · [Controls](academic/390-settings.jpg) · [Confirmation](academic/390-confirmation.jpg)
+- Hindi, 360px Divine Night · [Balance](academic/360-balance.jpg)
+- English, 1440px Vrindavan · [History](academic/1440-history-full.jpg) · [Analysis](academic/1440-report.jpg)
+
+The audit uses emulated viewports. Real device sync, hosted 011, recipient print output on physical devices and manual assistive technology checks remain unverified. No production migration, push or deployment was performed for this supplement.

@@ -1,4 +1,6 @@
 'use client';
+import {StudyCard} from './academic';
+import {finishSession,tracking} from './academic-model.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
 import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, practiceOn, verse } from './model.mjs';
@@ -86,6 +88,7 @@ function DailyForm({docs,prefs,date,today,setDate,saveDay,savePrefs,notify,go,op
   {done?<Check size={17} className="practice-done" aria-label={t('Recorded')}/>:<ChevronRight size={17} aria-hidden="true"/>}
  </button></li>)}</ul>
  <p className="status daily-status" role="status">{t(status)}</p></section>
+ <StudyCard {...{docs,prefs,date,today,update,notify,go,savePrefs}}/>
  <details className="panel daily-details"><summary>{t('Advanced fields and notes')}</summary>
  <form className="form" onSubmit={event=>{event.preventDefault();save(false);}}>
  <p className="status">{t('Edits are saved as a draft. Use Save day to finish.')}</p>
@@ -236,7 +239,7 @@ export function QuickPractice({activity,date,docs,prefs,saveDay,update,close,not
   </form>}
  </Modal>;
 }
-export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go,experience}) {
+export function Focus({docs,prefs,focus,setFocus,today,update,notify,addRound,ready,go,experience}) {
  const timer=docs['timer:active'];
  const [now,setNow]=useState(0);
  const [selection,setSelection]=useState('');
@@ -248,7 +251,7 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  const [ended,setEnded]=useState(null);
  const lastRound=useRef(0);
  useEffect(()=>{const tick=()=>setNow(Date.now());tick();const handle=setInterval(tick,250);return ()=>clearInterval(handle);},[]);
- const studyEnabled=experience?.modules.study!==false;
+ const studyEnabled=experience?.modules.study!==false||tracking(prefs);
  const kind=timer?.kind||(focus==='study'&&!studyEnabled?'japa':focus);
  const labels={japa:'Japa Focus',reading:'Reading Focus',study:'Study Focus',break:'Rest break'};
  const ms=now?interval(timer,now):num(timer?.elapsed);
@@ -259,12 +262,11 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  const subject=options.find(item=>item.id===selection)?.title||'';
  const start=(nextKind=kind,nextLength=mode==='Pomodoro'&&kind==='study'?length:0)=>{
   const stamp=Date.now();lastRound.current=0;setEnded(null);setNow(stamp);
-  update({'timer:active':{id:id(),kind:nextKind,date:today,started:stamp,elapsed:0,length:nextLength,breakLength,ref:selection,title:subject,roundAt:0,rounds:0}});
+  update({'timer:active':{id:id(),kind:nextKind,...(nextKind==='study'&&!experience.modules.study?{trackingOnly:true}:{}),date:today,started:stamp,elapsed:0,length:nextLength,breakLength,ref:selection,title:subject,roundAt:0,rounds:0}});
  };
  const finish=(values={})=>{
   if(!timer)return;
-  const duration=timer.length?Math.min(interval(timer),timer.length*60000):interval(timer);
-  const entry={...values,kind:timer.kind,title:timer.title,date:timer.date,ref:timer.ref,minutes:Math.round(duration/6000)/10,duration,rounds:timer.rounds,at:Date.now(),length:timer.length,breakLength:timer.breakLength};
+  const entry=finishSession(timer,values);
   update({['session:'+timer.id]:entry,'timer:active':null});
   setFocus(timer.kind==='break'?'study':timer.kind);setEnded(entry);setDetails(false);notify('Focus session saved.');
  };
@@ -275,7 +277,7 @@ export function Focus({docs,focus,setFocus,today,update,notify,addRound,ready,go
  <div className="focus-image">{kind==='japa'&&<blockquote>Hare Krishna Hare Krishna,<br/> Krishna Krishna Hare Hare<br/> Hare Rama Hare Rama,<br/> Rama Rama Hare Hare</blockquote>}<Lotus size={38} aria-hidden="true"/></div>
  <div className="focus-controls"><h1>{labels[kind]}</h1>
  <SectionNote guide={({japa:'focusJapa',reading:'focusReading',study:'focusStudy',break:'focusBreak'})[kind]}/>
- {!timer&&kind!=='japa'&&!ended&&<div className="field-grid"><Field label={kind==='reading'?'Book':'Subject'}><select value={selection} onChange={e=>setSelection(e.target.value)}><option value="">Optional</option>{options.map(book=><option key={book.id} value={book.id}>{book.title}</option>)}</select></Field>{kind==='study'&&<Field label="Timer mode"><select value={mode} onChange={e=>setMode(e.target.value)}><option>Stopwatch</option><option>Pomodoro</option></select></Field>}
+ {!timer&&kind!=='japa'&&(kind!=='study'||experience.modules.study)&&!ended&&<div className="field-grid"><Field label={kind==='reading'?'Book':'Subject'}><select value={selection} onChange={e=>setSelection(e.target.value)}><option value="">Optional</option>{options.map(book=><option key={book.id} value={book.id}>{book.title}</option>)}</select></Field>{kind==='study'&&<Field label="Timer mode"><select value={mode} onChange={e=>setMode(e.target.value)}><option>Stopwatch</option><option>Pomodoro</option></select></Field>}
  {kind==='study'&&mode==='Pomodoro'&&<><Field label="Work minutes"><input type="number" min={1} max={180} value={length} onChange={e=>setLength(clamp(num(e.target.value),1,180))}/></Field><Field label="Break minutes"><input type="number" min={1} max={60} value={breakLength} onChange={e=>setBreakLength(clamp(num(e.target.value),1,60))}/></Field></>}</div>}
  <div className="timer-dial" data-running={Boolean(timer?.started)}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/>{targetMs>0&&<circle className="timer-progress" cx="50" cy="50" r="47" pathLength="100" strokeDasharray={clamp(ms/targetMs*100,0,100)+' 100'}/>}</svg><div className="timer" role="timer" aria-label="Session duration">{display}</div></div>
  <p className="focus-status" role="status">{targetMs&&ms>=targetMs?'Time is up':timer?.started?'In progress':timer?'Paused':'Ready to begin'}{timer?.kind==='japa'?' · '+timer.rounds+' rounds this session':''}</p>

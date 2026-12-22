@@ -1,4 +1,5 @@
 'use client';
+import {tracking} from './model.mjs';
 import EssentialDay, { WeeklySummary } from './essential';
 import { LayoutGrid, ArrowRight, BookOpen, CalendarDays, ChevronRight, HandHeart, Headphones, Music, NotebookPen, Sparkles, Settings2, Sun, Timer } from 'lucide-react';
 import { clamp, clock, dateLabel, formatTime, list, num, shift, streak, practiceOn, summary, verse } from './model.mjs';
@@ -96,7 +97,7 @@ export default function Dashboard(props) {
    {student&&<section className="panel student-overview"><div className="student-title"><h2>{t('Study today')}</h2><TextLink to="study" go={go}>Open Study Hub</TextLink></div>
      <div className="study-meters">
       {[
-       ['Academic',data.study/Math.max(1,prefs.study),n(Math.round(data.study))+' / '+n(prefs.study)+' '+t('min')],
+       ...(tracking(prefs)?[]:[ ['Academic',data.study/Math.max(1,prefs.study),n(Math.round(data.study))+' / '+n(prefs.study)+' '+t('min')]]),
        ...(wellbeingEnabled?[['Wellbeing',(Number(num(wellbeing.water)>=prefs.water)+Number(num(wellbeing.exercise)>=prefs.exercise))/2,t('Water and exercise')]]:[])
       ].map(([label,ratio,detail])=><div key={label}><label><strong>{t(label)}</strong><span>{n(Math.round(clamp(ratio,0,1)*100))}%</span><progress max="1" value={clamp(ratio,0,1)}/></label><small>{detail}</small></div>)}
      </div>

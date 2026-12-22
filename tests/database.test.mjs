@@ -23,7 +23,7 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql','202612220011_academic_visibility.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -378,4 +378,36 @@ test('digital usage is device scoped, revisioned and shared through time-limited
  await db.query('delete from auth.users where id=$1',[alice]);
  for(const table of ['digital_settings','digital_days','digital_adults','digital_devices','digital_permissions','digital_audit'])
   assert.equal((await db.query('select * from sadhana_private.'+table)).rows.length,0);
+});
+
+test('academic reports honor Student consent, management visibility and owner-only archive markers',async t=>{
+ const db=await setup(t);
+ const today=(await db.query('select current_date::text as d')).rows[0].d;
+ await db.query("insert into public.sadhana_roles values ($1,'mentor','Mentor'),($2,'admin','Admin')",[mentor,admin]);
+ const link=(await db.query("insert into public.sadhana_mentor_links(devotee_id,mentor_id,devotee_label,status,auto_progress,detailed_progress) values($1,$2,'Alice','approved',true,true) returning id",[alice,mentor])).rows[0].id;
+ await asUser(db,alice);
+ await save(db,'session:light',{date:today,kind:'study',minutes:25,trackingOnly:true,notes:'SECRET'},0);
+ await save(db,'session:focus',{date:today,kind:'study',minutes:10},0);
+ const marker='archive-activity:custom-first';
+ await save(db,marker,{name:'first'},0);
+ await asUser(db,bob);
+ assert.equal((await save(db,marker,{deleted:true},1)).conflict,true);
+ await assert.rejects(rpc(db,'admin-practice-report',{id:alice}));
+ await asUser(db,alice);
+ await assert.rejects(save(db,marker,{deleted:true},1));
+ let rev=0;
+ for(const [tracking,study,profile,total] of [[false,false,true,null],[true,false,true,35],[false,true,true,10],[true,true,true,35],[true,false,false,null],[true,true,false,10]]){
+  await asUser(db,alice);
+  const prefs={profile:profile?'Student Devotee':'Working Professional',academicTracking:tracking,academicGoal:30,modules:{study},interfaceMode:'simple',zone:'UTC'};
+  rev=(await save(db,'prefs:main',prefs,rev)).revision;
+  for(const viewer of [admin,mentor]){
+   await asUser(db,viewer);
+   const data=viewer===admin?await rpc(db,'admin-practice-report',{id:alice}):await rpc(db,'mentor-practice-report',{id:link});
+   assert.equal(data.rows.at(-1).study,total??undefined);
+   assert.equal(data.academic?.goal,profile&&tracking?30:undefined);
+   assert.equal(data.rows.at(-1).recorded,total!==null);
+   assert.ok(!JSON.stringify(data).includes('SECRET'));
+   if(viewer===mentor)assert.equal((await rpc(db,'mentor-progress',{id:link})).study,total??undefined);
+  }
+ }
 });

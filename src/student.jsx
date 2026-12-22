@@ -1,4 +1,6 @@
 'use client';
+import {StudyCard} from './academic';
+import {tracking} from './academic-model.mjs';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Check, ClipboardList, Clock3, FileText, GraduationCap, NotebookPen, Plus, Timer, Trophy } from 'lucide-react';
 import { attendanceStats, availableWindows, clock, dateLabel, formatTime, id, list, minutesAt, num, shift, timeAt, weightedGpa } from './model.mjs';
@@ -93,7 +95,7 @@ export function Study({docs,prefs,today,now,update,notify,go,open,savePrefs,stud
  const [drag,setDrag]=useState('');
  const [importing,setImporting]=useState(false);
  const subjects=list(docs,'subjects');
- const sessions=list(docs,'session').filter(item=>item.kind==='study');
+ const sessions=list(docs,'session').filter(item=>item.kind==='study'&&(tracking(prefs)||!item.trackingOnly));
  const dateOrder=(a,b)=>(a.date||'').localeCompare(b.date||'');
  const assignments=list(docs,'assignments').sort(dateOrder);
  const exams=list(docs,'exams').sort(dateOrder);
@@ -117,7 +119,7 @@ export function Study({docs,prefs,today,now,update,notify,go,open,savePrefs,stud
   const attendanceKey=tab==='attendance'?v.subject+'-'+v.date:null;
   const key=prefix+':'+(attendanceKey||entry.id||id());
   const record={...v};
-  if(tab==='sessions')Object.assign(record,{kind:'study',ref:v.subject});
+  if(tab==='sessions')Object.assign(record,{kind:'study',ref:v.subject,...(entry.trackingOnly?{trackingOnly:true}:{})});
   if(tab==='assignments')record.completedAt=v.status==='Done'?(entry.completedAt||today):null;
   const changes={[key]:record};
   if(attendanceKey&&entry.id&&entry.id!==attendanceKey)changes[prefix+':'+entry.id]=null;
@@ -137,7 +139,8 @@ export function Study({docs,prefs,today,now,update,notify,go,open,savePrefs,stud
  return <div className="study-hub v3-essential"><PageTop title="Study Hub" action={<button className="primary" onClick={focus}><Timer size={16}/>{t('Start study focus')}</button>}/>
  {tab!=='Overview'&&<button className="secondary study-back" onClick={()=>navigate('Overview')}>{t('Back to Study Hub')}</button>}
  <div className={'page-stack '+(tab==='Overview'?'study-overview':'study-records')}>{tab==='Overview'?<>
- <section className="panel study-today"><div><h2>{t('Today’s study')}</h2><p><strong>{duration}</strong> / {prefs.study} {t("min")}</p><progress value={Math.min(duration,prefs.study)} max={Math.max(1,prefs.study)} aria-label={t('Today’s study')}/></div>
+ <StudyCard {...{docs,prefs,today,update,notify,go,savePrefs}}/>
+ <section className="panel study-today">{!tracking(prefs)&&<div><h2>{t('Today’s study')}</h2><p><strong>{duration}</strong> / {prefs.study} {t("min")}</p><progress value={Math.min(duration,prefs.study)} max={Math.max(1,prefs.study)} aria-label={t('Today’s study')}/></div>}
   <ul className="study-agenda">
    <li><button onClick={()=>navigate('timetable')}><CalendarDays size={18}/><span><strong>{t('Next class')}</strong><small>{nextClass?[nextClass.title,dateLabel(shift(today,nextClass.daysAway),prefs.language,{weekday:'short'}),formatTime(nextClass.time,prefs.language)].join(' · '):t('None scheduled')}</small></span><ArrowRight size={16}/></button></li>
    <li><button onClick={()=>navigate('exams')}><GraduationCap size={18}/><span><strong>{t(prefs.mode==='Exam Emergency'?'Exam Emergency':'Next examination')}</strong><small>{nextExam?nextExam.title+' · '+dateLabel(nextExam.date,prefs.language):t('No upcoming exams')}</small></span><ArrowRight size={16}/></button>{!nextExam&&<button className="clean-link study-add-exam" onClick={()=>{navigate('exams');setEntry(defaultEntry);}}>{t('Add exam')}</button>}</li>

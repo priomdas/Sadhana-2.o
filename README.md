@@ -112,3 +112,11 @@ Implementation and local QA are documented in qa/sadhana-3.2-account-refinement/
 ## SADHANA 3.3 local preview
 
 Use My Account → App experience to switch modes. Advanced Home keeps daily logging at the top and adds shortcuts, optional study information, weekly review and dashboard widgets. Open the ellipsis in the mobile toolbar for all enabled pages. Use Analytics for longer periods and detailed exports. [Review the comparison screenshots and checks](qa/sadhana-3.3-unified-experience/REPORT.md).
+
+## SADHANA 3.5 study time and activities
+
+Students can turn on Academic Study Tracking under My Account → Manage Features in either mode. Open Daily Sadhana to log minutes, use the shared timer or set a goal. Study history supports editing a session and moving the end date of a 7 or 30 day window. Study Management remains an independent option. Neither switch deletes records.
+
+Organize Activities lets owners rename, reorder, hide and archive custom entries. Previous records lists the retained values by date. Built-in activities keep their existing controls.
+
+Review [migration 011](supabase/migrations/202612220011_academic_visibility.sql) after 010 before releasing the client. Older report functions do not enforce these visibility settings. See the [local verification report](qa/sadhana-3.5-digital-wellbeing/REPORT.md).
