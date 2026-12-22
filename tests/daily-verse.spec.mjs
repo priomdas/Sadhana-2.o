@@ -12,7 +12,7 @@ test('the account day survives reload and mode changes and advances at local mid
  await expect(page.locator('.academic-card ~ .v3-week + .daily-verse')).toHaveCount(1);
  await expect(card.locator('a')).toHaveAttribute('href',expected.url);
  await page.reload();
- await expect(card.locator('blockquote')).toHaveText(expected.sanskrit);
+ await expect(card.locator('blockquote')).toHaveText(expected.sanskrit.en);
  for(const mode of ['advanced','simple']){
   await page.goto('/#me/experience');
   await page.getByRole('radio',{name:mode==='simple'?/Simple Mode/:/Advanced Mode/}).click();
@@ -30,4 +30,21 @@ test('Simple respects an existing hidden dashboard verse',async({page,context})=
  await page.goto('/#daily');
  await expect(page.locator('.v3-week')).toBeVisible();
  await expect(page.locator('.daily-verse')).toHaveCount(0);
+});
+
+test('changing the account language changes the script, keeping the same reference',async({page,context})=>{
+ await page.clock.setFixedTime(new Date('2026-12-23T06:00:00Z'));
+ await mockSignedInWorkspace(context,{'prefs:main':{interfaceMode:'simple',zone:'Asia/Dhaka'}});
+ const verse=dailyVerse('2026-12-23');
+ for(const [lang,tag] of [['bn','sa-Beng'],['hi','sa-Deva'],['en','sa-Latn']]){
+  await page.goto('/#me/appearance');
+  await page.locator('input[name=language][value='+lang+']').check();
+  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await page.goto('/#daily');
+  const card=page.locator('.daily-verse');
+  await expect(card.locator('blockquote')).toHaveAttribute('lang',tag);
+  await expect(card.locator('blockquote')).toHaveText(verse.sanskrit[lang]);
+  await expect(card.locator('p')).toContainText(verse.meaning[lang]);
+  await expect(card.locator('a')).toHaveAttribute('href',verse.url);
+ }
 });

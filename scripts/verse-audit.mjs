@@ -25,6 +25,7 @@ try{
   await card.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForTimeout(450);
   const verse=dailyVerse(date);
+  assert.equal(await card.locator('blockquote').textContent(),verse.sanskrit[language]);
   assert.equal(await card.locator('a').getAttribute('href'),verse.url);
   assert.equal(await card.locator('p').textContent().then(s=>s.endsWith(verse.meaning[language])),true);
   const checks=await card.evaluate(el=>{

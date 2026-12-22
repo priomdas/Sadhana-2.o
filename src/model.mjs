@@ -27,15 +27,71 @@ export const books = [
 // VedaBase Bhagavad-gita. Preserve the order of saved resource indices.
 // Sanskrit from the linked verses, followed by short editorial paraphrases.
 export const scripture = [
-  ["2.47","कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥ ४७ ॥","Your part is to act. The fruits of action are beyond your claim. Let neither the desire for results nor attachment to inaction guide you.","কর্তব্য পালন করো, কিন্তু তার ফলের ওপর অধিকার দাবি কোরো না। ফলের আকাঙ্ক্ষা যেন তোমাকে চালিত না করে, আবার কর্মবিমুখও হয়ো না।","अपना कर्तव्य करो, उसके फल पर अधिकार मत जताओ। फल की इच्छा से प्रेरित न हो और कर्म से भी विमुख न हो।"],
-  ["9.26","पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥ २६ ॥","Krishna accepts even a leaf, a flower, fruit or water when offered with love and devotion.","ভালোবাসা ও ভক্তি দিয়ে কেউ একটি পাতা, ফুল, ফল বা জল অর্পণ করলেও কৃষ্ণ তা গ্রহণ করেন।","प्रेम और भक्ति से अर्पित एक पत्ता, फूल, फल या जल भी कृष्ण स्वीकार करते हैं।"],
-  ["6.26","यतो यतो निश्चलति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥ २६ ॥","Whenever the restless mind wanders, draw it back and bring it under the guidance of the self.","চঞ্চল মন যেদিকেই ছুটে যাক, সেখান থেকে তাকে ফিরিয়ে এনে আত্মার বশে রাখো।","चंचल मन जहाँ भी भटके, उसे वहाँ से लौटाकर आत्मा के वश में लाओ।"],
-  ["12.15","यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥ १५ ॥","Krishna holds dear the person who troubles no one, remains undisturbed by others and stays steady through joy, distress, fear and anxiety.","যিনি কাউকে অস্থির করেন না, অন্যের আচরণেও বিচলিত হন না এবং সুখে, দুঃখে, ভয়ে ও উদ্বেগে স্থির থাকেন, তিনি কৃষ্ণের প্রিয়।","जो किसी को विचलित नहीं करता, दूसरों से विचलित नहीं होता और सुख, दुःख, भय व चिंता में स्थिर रहता है, वह कृष्ण को प्रिय है।"],
-  ["10.10","तेषां सततयुक्तानां भजतां प्रीतिपूर्वकम् ।\nददामि बुद्धियोगं तं येन मामुपयान्ति ते ॥ १० ॥","Krishna gives those who serve Him constantly with love the understanding that leads them to Him.","যাঁরা সর্বদা ভালোবেসে কৃষ্ণের সেবা করেন, তাঁদের তিনি এমন বুদ্ধি দেন যা তাঁদের তাঁর কাছে নিয়ে যায়।","जो निरंतर प्रेमपूर्वक कृष्ण की सेवा करते हैं, उन्हें वे ऐसी बुद्धि देते हैं जिससे वे उनके पास पहुँच सकें।"],
-  ["5.18","विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥ १८ ॥","With true knowledge, the wise see a learned, humble brahmana, a cow, an elephant, a dog and a social outcast with equal vision.","প্রকৃত জ্ঞানে জ্ঞানীরা বিদ্যাবিনয়সম্পন্ন ব্রাহ্মণ, গরু, হাতি, কুকুর ও সমাজচ্যুত মানুষকে সমদৃষ্টিতে দেখেন।","सच्चे ज्ञान से युक्त ज्ञानी एक विद्वान विनम्र ब्राह्मण, गाय, हाथी, कुत्ते और समाज से बहिष्कृत व्यक्ति को समदृष्टि से देखते हैं।"],
-  ["18.65","मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु ।\nमामेवैष्यसि सत्यं ते प्रतिजाने प्रियोऽसि मे ॥ ६५ ॥","Krishna asks Arjuna to remember Him always, become His devotee, worship Him and bow to Him. He promises His dear friend that he will reach Him.","কৃষ্ণ অর্জুনকে সর্বদা তাঁকে স্মরণ করতে, তাঁর ভক্ত হতে, তাঁর পূজা করতে ও প্রণাম করতে বলেন। প্রিয় সখাকে তিনি আশ্বাস দেন যে অর্জুন তাঁকেই লাভ করবেন।","कृष्ण अर्जुन से कहते हैं कि वे सदा उनका स्मरण करें, उनके भक्त बनें, उनकी पूजा करें और उन्हें प्रणाम करें। वे अपने प्रिय सखा को आश्वासन देते हैं कि वे उन्हें अवश्य प्राप्त करेंगे।"],
-].map(([ref,sanskrit,en,bn,hi])=>({
-  title:'Bhagavad-gita '+ref,ref,sanskrit,meaning:{en,bn,hi},
+  {
+    ref:"2.47",
+    sanskrit:{
+      bn:"কর্মণ্যেবাধিকারস্তে মা ফলেষু কদাচন ।\nমা কর্মফলহেতুর্ভূর্মা তে সঙ্গোঽস্ত্বকর্মণি ॥ ৪৭ ॥",
+      hi:"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥ ४७ ॥",
+      en:"karmaṇy evādhikāras te\nmā phaleṣu kadācana\nmā karma-phala-hetur bhūr\nmā te saṅgo ’stv akarmaṇi"
+    },
+    meaning:{"en":"Your part is to act. The fruits of action are beyond your claim. Let neither the desire for results nor attachment to inaction guide you.","bn":"কর্তব্য পালন করো, কিন্তু তার ফলের ওপর অধিকার দাবি কোরো না। ফলের আকাঙ্ক্ষা যেন তোমাকে চালিত না করে, আবার কর্মবিমুখও হয়ো না।","hi":"अपना कर्तव्य करो, उसके फल पर अधिकार मत जताओ। फल की इच्छा से प्रेरित न हो और कर्म से भी विमुख न हो।"}
+  },
+  {
+    ref:"9.26",
+    sanskrit:{
+      bn:"পত্রং পুষ্পং ফলং তোয়ং যো মে ভক্ত্যা প্রযচ্ছতি ।\nতদহং ভক্ত্যুপহৃতমশ্নামি প্রযতাত্মনঃ ॥ ২৬ ॥",
+      hi:"पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥ २६ ॥",
+      en:"patraṁ puṣpaṁ phalaṁ toyaṁ\nyo me bhaktyā prayacchati\ntad ahaṁ bhakty-upahṛtam\naśnāmi prayatātmanaḥ"
+    },
+    meaning:{"en":"Krishna accepts even a leaf, a flower, fruit or water when offered with love and devotion.","bn":"ভালোবাসা ও ভক্তি দিয়ে কেউ একটি পাতা, ফুল, ফল বা জল অর্পণ করলেও কৃষ্ণ তা গ্রহণ করেন।","hi":"प्रेम और भक्ति से अर्पित एक पत्ता, फूल, फल या जल भी कृष्ण स्वीकार करते हैं।"}
+  },
+  {
+    ref:"6.26",
+    sanskrit:{
+      bn:"যতো যতো নিশ্চলতি মনশ্চঞ্চলমস্থিরম্ ।\nততস্ততো নিয়ম্যৈতদাত্মন্যেব বশং নয়েত্ ॥ ২৬ ॥",
+      hi:"यतो यतो निश्चलति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥ २६ ॥",
+      en:"yato yato niścalati\nmanaś cañcalam asthiram\ntatas tato niyamyaitad\nātmany eva vaśaṁ nayet"
+    },
+    meaning:{"en":"Whenever the restless mind wanders, draw it back and bring it under the guidance of the self.","bn":"চঞ্চল মন যেদিকেই ছুটে যাক, সেখান থেকে তাকে ফিরিয়ে এনে আত্মার বশে রাখো।","hi":"चंचल मन जहाँ भी भटके, उसे वहाँ से लौटाकर आत्मा के वश में लाओ।"}
+  },
+  {
+    ref:"12.15",
+    sanskrit:{
+      bn:"যস্মান্নোদ্বিজতে লোকো লোকান্নোদ্বিজতে চ যঃ ।\nহর্ষামর্ষভয়োদ্বেগৈর্মুক্তো যঃ স চ মে প্রিয়ঃ ॥ ১৫ ॥",
+      hi:"यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥ १५ ॥",
+      en:"yasmān nodvijate loko\nlokān nodvijate ca yaḥ\nharṣāmarṣa-bhayodvegair\nmukto yaḥ sa ca me priyaḥ"
+    },
+    meaning:{"en":"Krishna holds dear the person who troubles no one, remains undisturbed by others and stays steady through joy, distress, fear and anxiety.","bn":"যিনি কাউকে অস্থির করেন না, অন্যের আচরণেও বিচলিত হন না এবং সুখে, দুঃখে, ভয়ে ও উদ্বেগে স্থির থাকেন, তিনি কৃষ্ণের প্রিয়।","hi":"जो किसी को विचलित नहीं करता, दूसरों से विचलित नहीं होता और सुख, दुःख, भय व चिंता में स्थिर रहता है, वह कृष्ण को प्रिय है।"}
+  },
+  {
+    ref:"10.10",
+    sanskrit:{
+      bn:"তেষাং সততযুক্তানাং ভজতাং প্রীতিপূর্বকম্ ।\nদদামি বুদ্ধিযোগং তং যেন মামুপযান্তি তে ॥ ১০ ॥",
+      hi:"तेषां सततयुक्तानां भजतां प्रीतिपूर्वकम् ।\nददामि बुद्धियोगं तं येन मामुपयान्ति ते ॥ १० ॥",
+      en:"teṣāṁ satata-yuktānāṁ\nbhajatāṁ prīti-pūrvakam\ndadāmi buddhi-yogaṁ taṁ\nyena mām upayānti te"
+    },
+    meaning:{"en":"Krishna gives those who serve Him constantly with love the understanding that leads them to Him.","bn":"যাঁরা সর্বদা ভালোবেসে কৃষ্ণের সেবা করেন, তাঁদের তিনি এমন বুদ্ধি দেন যা তাঁদের তাঁর কাছে নিয়ে যায়।","hi":"जो निरंतर प्रेमपूर्वक कृष्ण की सेवा करते हैं, उन्हें वे ऐसी बुद्धि देते हैं जिससे वे उनके पास पहुँच सकें।"}
+  },
+  {
+    ref:"5.18",
+    sanskrit:{
+      bn:"বিদ্যাবিনয়সম্পন্নে ব্রাহ্মণে গবি হস্তিনি ।\nশুনি চৈব শ্বপাকে চ পণ্ডিতাঃ সমদর্শিনঃ ॥ ১৮ ॥",
+      hi:"विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥ १८ ॥",
+      en:"vidyā-vinaya-sampanne\nbrāhmaṇe gavi hastini\nśuni caiva śva-pāke ca\npaṇḍitāḥ sama-darśinaḥ"
+    },
+    meaning:{"en":"With true knowledge, the wise see a learned, humble brahmana, a cow, an elephant, a dog and a social outcast with equal vision.","bn":"প্রকৃত জ্ঞানে জ্ঞানীরা বিদ্যাবিনয়সম্পন্ন ব্রাহ্মণ, গরু, হাতি, কুকুর ও সমাজচ্যুত মানুষকে সমদৃষ্টিতে দেখেন।","hi":"सच्चे ज्ञान से युक्त ज्ञानी एक विद्वान विनम्र ब्राह्मण, गाय, हाथी, कुत्ते और समाज से बहिष्कृत व्यक्ति को समदृष्टि से देखते हैं।"}
+  },
+  {
+    ref:"18.65",
+    sanskrit:{
+      bn:"মন্মনা ভব মদ্ভক্তো মদ্যাজী মাং নমস্কুরু ।\nমামেবৈষ্যসি সত্যং তে প্রতিজানে প্রিয়োঽসি মে ॥ ৬৫ ॥",
+      hi:"मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु ।\nमामेवैष्यसि सत्यं ते प्रतिजाने प्रियोऽसि मे ॥ ६५ ॥",
+      en:"man-manā bhava mad-bhakto\nmad-yājī māṁ namaskuru\nmām evaiṣyasi satyaṁ te\npratijāne priyo ’si me"
+    },
+    meaning:{"en":"Krishna asks Arjuna to remember Him always, become His devotee, worship Him and bow to Him. He promises His dear friend that he will reach Him.","bn":"কৃষ্ণ অর্জুনকে সর্বদা তাঁকে স্মরণ করতে, তাঁর ভক্ত হতে, তাঁর পূজা করতে ও প্রণাম করতে বলেন। প্রিয় সখাকে তিনি আশ্বাস দেন যে অর্জুন তাঁকেই লাভ করবেন।","hi":"कृष्ण अर्जुन से कहते हैं कि वे सदा उनका स्मरण करें, उनके भक्त बनें, उनकी पूजा करें और उन्हें प्रणाम करें। वे अपने प्रिय सखा को आश्वासन देते हैं कि वे उन्हें अवश्य प्राप्त करेंगे।"}
+  },
+].map(({ref,sanskrit,meaning})=>({
+  title:'Bhagavad-gita '+ref,ref,sanskrit,meaning,
   url:'https://vedabase.io/en/library/bg/'+ref.replace('.','/')+'/'
 }));
 

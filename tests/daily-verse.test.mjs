@@ -10,7 +10,11 @@ test('seven stable references with matching paths and localized meanings',()=>{
  assert.equal(cycle[0],dailyVerse(shift(start,7)));
  for(const v of cycle){
   assert.equal(v.url,'https://vedabase.io/en/library/bg/'+v.ref.replace('.','/')+'/');
-  assert.match(v.sanskrit,/॥$/);
+  assert.match(v.sanskrit.hi,/^[०-९अ-ह].*॥$/su);
+  assert.match(v.sanskrit.bn,/^[অ-হ].*॥$/su);
+  assert.doesNotMatch(v.sanskrit.bn,/[ऀ-ॣ०-९]/u);
+  assert.match(v.sanskrit.en,/^[a-zāś]/u);
+  assert.equal(v.sanskrit.en.split('\n').length,4);
   for(const lang of ['en','bn','hi'])assert.ok(v.meaning[lang].trim());
  }
  const moment=Date.parse('2026-12-22T18:15:00Z');
