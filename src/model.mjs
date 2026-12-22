@@ -25,7 +25,8 @@ export const books = [
  { id:'krishna', title:'Krishna Book', author:'Devotional study', color:2, pages:0 },
 ];
 // VedaBase Bhagavad-gita. Preserve the order of saved resource indices.
-// Sanskrit from the linked verses, followed by short editorial paraphrases.
+// Bengali translations transcribed from the supplied শ্রীমদ্ভগবদ্গীতা যথাযথ scans.
+// Each fragment points to the Translation section of its VedaBase edition.
 export const scripture = [
   {
     ref:"2.47",
@@ -34,7 +35,8 @@ export const scripture = [
       hi:"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥ ४७ ॥",
       en:"karmaṇy evādhikāras te\nmā phaleṣu kadācana\nmā karma-phala-hetur bhūr\nmā te saṅgo ’stv akarmaṇi"
     },
-    meaning:{"en":"Your part is to act. The fruits of action are beyond your claim. Let neither the desire for results nor attachment to inaction guide you.","bn":"কর্তব্য পালন করো, কিন্তু তার ফলের ওপর অধিকার দাবি কোরো না। ফলের আকাঙ্ক্ষা যেন তোমাকে চালিত না করে, আবার কর্মবিমুখও হয়ো না।","hi":"अपना कर्तव्य करो, उसके फल पर अधिकार मत जताओ। फल की इच्छा से प्रेरित न हो और कर्म से भी विमुख न हो।"}
+    translation:{bn:"স্বধর্ম বিহিত কর্মে তোমার অধিকার আছে, কিন্তু কোন কর্মফলে তোমার অধিকার নেই। কখনও নিজেকে কর্মফলের হেতু বলে মনে করো না, এবং কখনও স্বধর্ম আচরণ না’ করার প্রতিও আসক্ত হয়ো না।"},
+    translationId:'bb718'
   },
   {
     ref:"9.26",
@@ -43,7 +45,8 @@ export const scripture = [
       hi:"पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥ २६ ॥",
       en:"patraṁ puṣpaṁ phalaṁ toyaṁ\nyo me bhaktyā prayacchati\ntad ahaṁ bhakty-upahṛtam\naśnāmi prayatātmanaḥ"
     },
-    meaning:{"en":"Krishna accepts even a leaf, a flower, fruit or water when offered with love and devotion.","bn":"ভালোবাসা ও ভক্তি দিয়ে কেউ একটি পাতা, ফুল, ফল বা জল অর্পণ করলেও কৃষ্ণ তা গ্রহণ করেন।","hi":"प्रेम और भक्ति से अर्पित एक पत्ता, फूल, फल या जल भी कृष्ण स्वीकार करते हैं।"}
+    translation:{bn:"যে বিশুদ্ধচিত্ত নিষ্কাম ভক্ত ভক্তি সহকারে আমাকে পত্র, পুষ্প, ফল ও জল অর্পণ করেন, আমি তাঁর সেই ভক্তিপূত উপহার প্রীতি সহকারে গ্রহণ করি।"},
+    translationId:'bb2431'
   },
   {
     ref:"6.26",
@@ -52,7 +55,8 @@ export const scripture = [
       hi:"यतो यतो निश्चलति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥ २६ ॥",
       en:"yato yato niścalati\nmanaś cañcalam asthiram\ntatas tato niyamyaitad\nātmany eva vaśaṁ nayet"
     },
-    meaning:{"en":"Whenever the restless mind wanders, draw it back and bring it under the guidance of the self.","bn":"চঞ্চল মন যেদিকেই ছুটে যাক, সেখান থেকে তাকে ফিরিয়ে এনে আত্মার বশে রাখো।","hi":"चंचल मन जहाँ भी भटके, उसे वहाँ से लौटाकर आत्मा के वश में लाओ।"}
+    translation:{bn:"চঞ্চল ও অস্থির মন যে যে বিষয়ে ধাবিত হয়, সেই সেই বিষয় থেকে নিবৃত্ত করে আত্মার বশে আনতে হবে।"},
+    translationId:'bb1698'
   },
   {
     ref:"12.15",
@@ -61,7 +65,8 @@ export const scripture = [
       hi:"यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥ १५ ॥",
       en:"yasmān nodvijate loko\nlokān nodvijate ca yaḥ\nharṣāmarṣa-bhayodvegair\nmukto yaḥ sa ca me priyaḥ"
     },
-    meaning:{"en":"Krishna holds dear the person who troubles no one, remains undisturbed by others and stays steady through joy, distress, fear and anxiety.","bn":"যিনি কাউকে অস্থির করেন না, অন্যের আচরণেও বিচলিত হন না এবং সুখে, দুঃখে, ভয়ে ও উদ্বেগে স্থির থাকেন, তিনি কৃষ্ণের প্রিয়।","hi":"जो किसी को विचलित नहीं करता, दूसरों से विचलित नहीं होता और सुख, दुःख, भय व चिंता में स्थिर रहता है, वह कृष्ण को प्रिय है।"}
+    translation:{bn:"যাঁর থেকে কেউ উদ্বেগ প্রাপ্ত হয় না, যিনি কারও দ্বারা উদ্বেগ প্রাপ্ত হন না এবং যিনি হর্ষ, ক্রোধ, ভয় ও উদ্বেগ থেকে মুক্ত, তিনি আমার অত্যন্ত প্রিয়।"},
+    translationId:'bb3150'
   },
   {
     ref:"10.10",
@@ -70,7 +75,8 @@ export const scripture = [
       hi:"तेषां सततयुक्तानां भजतां प्रीतिपूर्वकम् ।\nददामि बुद्धियोगं तं येन मामुपयान्ति ते ॥ १० ॥",
       en:"teṣāṁ satata-yuktānāṁ\nbhajatāṁ prīti-pūrvakam\ndadāmi buddhi-yogaṁ taṁ\nyena mām upayānti te"
     },
-    meaning:{"en":"Krishna gives those who serve Him constantly with love the understanding that leads them to Him.","bn":"যাঁরা সর্বদা ভালোবেসে কৃষ্ণের সেবা করেন, তাঁদের তিনি এমন বুদ্ধি দেন যা তাঁদের তাঁর কাছে নিয়ে যায়।","hi":"जो निरंतर प्रेमपूर्वक कृष्ण की सेवा करते हैं, उन्हें वे ऐसी बुद्धि देते हैं जिससे वे उनके पास पहुँच सकें।"}
+    translation:{bn:"যাঁরা ভক্তিযোগ দ্বারা প্রীতিপূর্বক আমার ভজনা করে নিত্যযুক্ত, আমি তাঁদের শুদ্ধ জ্ঞানজনিত বুদ্ধিযোগ দান করি, যার দ্বারা তাঁরা আমার কাছে ফিরে আসতে পারেন।"},
+    translationId:'bb2570'
   },
   {
     ref:"5.18",
@@ -79,7 +85,8 @@ export const scripture = [
       hi:"विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥ १८ ॥",
       en:"vidyā-vinaya-sampanne\nbrāhmaṇe gavi hastini\nśuni caiva śva-pāke ca\npaṇḍitāḥ sama-darśinaḥ"
     },
-    meaning:{"en":"With true knowledge, the wise see a learned, humble brahmana, a cow, an elephant, a dog and a social outcast with equal vision.","bn":"প্রকৃত জ্ঞানে জ্ঞানীরা বিদ্যাবিনয়সম্পন্ন ব্রাহ্মণ, গরু, হাতি, কুকুর ও সমাজচ্যুত মানুষকে সমদৃষ্টিতে দেখেন।","hi":"सच्चे ज्ञान से युक्त ज्ञानी एक विद्वान विनम्र ब्राह्मण, गाय, हाथी, कुत्ते और समाज से बहिष्कृत व्यक्ति को समदृष्टि से देखते हैं।"}
+    translation:{bn:"জ্ঞানবান পণ্ডিতেরা বিদ্যা-বিনয়সম্পন্ন ব্রাহ্মণ, গাভী, হস্তী, কুকুর ও চণ্ডাল সকলের প্রতি সমদর্শী হন।"},
+    translationId:'bb1477'
   },
   {
     ref:"18.65",
@@ -88,10 +95,11 @@ export const scripture = [
       hi:"मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु ।\nमामेवैष्यसि सत्यं ते प्रतिजाने प्रियोऽसि मे ॥ ६५ ॥",
       en:"man-manā bhava mad-bhakto\nmad-yājī māṁ namaskuru\nmām evaiṣyasi satyaṁ te\npratijāne priyo ’si me"
     },
-    meaning:{"en":"Krishna asks Arjuna to remember Him always, become His devotee, worship Him and bow to Him. He promises His dear friend that he will reach Him.","bn":"কৃষ্ণ অর্জুনকে সর্বদা তাঁকে স্মরণ করতে, তাঁর ভক্ত হতে, তাঁর পূজা করতে ও প্রণাম করতে বলেন। প্রিয় সখাকে তিনি আশ্বাস দেন যে অর্জুন তাঁকেই লাভ করবেন।","hi":"कृष्ण अर्जुन से कहते हैं कि वे सदा उनका स्मरण करें, उनके भक्त बनें, उनकी पूजा करें और उन्हें प्रणाम करें। वे अपने प्रिय सखा को आश्वासन देते हैं कि वे उन्हें अवश्य प्राप्त करेंगे।"}
+    translation:{bn:"তুমি আমাতে চিত্ত অর্পণ কর, আমার ভক্ত হও, আমার পূজা কর এবং আমাকে নমস্কার কর। তা হলে তুমি আমাকে অবশ্যই প্রাপ্ত হবে। এই জন্য আমি তোমার কাছে সত্যই প্রতিজ্ঞা করছি, যেহেতু তুমি আমার অত্যন্ত প্রিয়।"},
+    translationId:'bb4214'
   },
-].map(({ref,sanskrit,meaning})=>({
-  title:'Bhagavad-gita '+ref,ref,sanskrit,meaning,
+].map(({ref,sanskrit,translation,translationId})=>({
+  title:'Bhagavad-gita '+ref,ref,sanskrit,translation,translationId,
   url:'https://vedabase.io/en/library/bg/'+ref.replace('.','/')+'/'
 }));
 

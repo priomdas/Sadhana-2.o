@@ -224,8 +224,8 @@ const entries = [
 ];
 
 const essentialEntries = [
- ['Paraphrase','ভাবার্থ','भावार्थ'],
- ['Read full verse','সম্পূর্ণ শ্লোক পড়ুন','पूरा श्लोक पढ़ें'],
+ ['Translation','অনুবাদ','अनुवाद'],
+ ['Read original translation in English','মূল ইংরেজি অনুবাদ পড়ুন','मूल अंग्रेज़ी अनुवाद पढ़ें'],
  ['Bhagavad-gita','ভগবদ্গীতা','भगवद्गीता'],
 
  ['Set daily goal','দৈনিক লক্ষ্য ঠিক করুন','दैनिक लक्ष्य तय करें'],

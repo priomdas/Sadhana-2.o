@@ -26,8 +26,9 @@ try{
   await page.waitForTimeout(450);
   const verse=dailyVerse(date);
   assert.equal(await card.locator('blockquote').textContent(),verse.sanskrit[language]);
-  assert.equal(await card.locator('a').getAttribute('href'),verse.url);
-  assert.equal(await card.locator('p').textContent().then(s=>s.endsWith(verse.meaning[language])),true);
+  assert.equal(await card.locator('a').getAttribute('href'),verse.url+'#'+verse.translationId);
+  if(language==='bn')assert.equal(await card.locator('p').textContent(),'অনুবাদ · '+verse.translation.bn);
+  else assert.equal(await card.locator('p').count(),0);
   const checks=await card.evaluate(el=>{
    const rect=el.getBoundingClientRect(),nav=document.querySelector('.mobile-nav')?.getBoundingClientRect();
    return {widths:[document.documentElement.scrollWidth,innerWidth,el.scrollWidth,el.clientWidth],fits:document.documentElement.scrollWidth<=innerWidth&&el.scrollWidth<=el.clientWidth&&rect.left>=0&&rect.right<=innerWidth,

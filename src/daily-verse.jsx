@@ -12,10 +12,10 @@ export function DailyVerse({today,language}){
   <span className="verse-motif" aria-hidden="true"><Lotus size={102}/></span>
   <h2 className="eyebrow"><Lotus size={20} aria-hidden="true"/>{t('Verse of the day')}</h2>
   <blockquote lang={script} cite={verse.url}>{verse.sanskrit[language]||verse.sanskrit.en}</blockquote>
-  <p><strong>{t('Paraphrase')} · </strong>{verse.meaning[language]||verse.meaning.en}</p>
-  <a href={verse.url} target="_blank" rel="noopener noreferrer">
+  {verse.translation[language]&&<p lang={language}><strong>{t('Translation')} · </strong>{verse.translation[language]}</p>}
+  <a href={verse.url+'#'+verse.translationId} target="_blank" rel="noopener noreferrer">
    <span>{t('Bhagavad-gita')} {ref}</span>
-   <span>{t('Read full verse')} <ArrowUpRight size={15} aria-hidden="true"/></span>
+   <span>{t('Read original translation in English')} <ArrowUpRight size={15} aria-hidden="true"/></span>
   </a>
  </section>;
 }

@@ -10,7 +10,7 @@ test('the account day survives reload and mode changes and advances at local mid
  const card=page.locator('.daily-verse');
  const expected=dailyVerse('2026-12-23');
  await expect(page.locator('.academic-card ~ .v3-week + .daily-verse')).toHaveCount(1);
- await expect(card.locator('a')).toHaveAttribute('href',expected.url);
+ await expect(card.locator('a')).toHaveAttribute('href',expected.url+'#'+expected.translationId);
  await page.reload();
  await expect(card.locator('blockquote')).toHaveText(expected.sanskrit.en);
  for(const mode of ['advanced','simple']){
@@ -19,11 +19,11 @@ test('the account day survives reload and mode changes and advances at local mid
   await expect.poll(()=>docs.get('prefs:main').value.interfaceMode).toBe(mode);
   await page.goto('/#home');
   await expect(card).toHaveCount(1);
-  await expect(card.locator('a')).toHaveAttribute('href',expected.url);
+  await expect(card.locator('a')).toHaveAttribute('href',expected.url+'#'+expected.translationId);
  }
  await page.clock.setFixedTime(new Date('2026-12-23T18:01:00Z'));
  await page.reload();
- await expect(card.locator('a')).toHaveAttribute('href',dailyVerse('2026-12-24').url);
+ await expect(card.locator('a')).toHaveAttribute('href',dailyVerse('2026-12-24').url+'#bb718');
 });
 test('Simple respects an existing hidden dashboard verse',async({page,context})=>{
  await mockSignedInWorkspace(context,{'prefs:main':{interfaceMode:'simple',widgets:['weekly']}});
@@ -44,7 +44,10 @@ test('changing the account language changes the script, keeping the same referen
   const card=page.locator('.daily-verse');
   await expect(card.locator('blockquote')).toHaveAttribute('lang',tag);
   await expect(card.locator('blockquote')).toHaveText(verse.sanskrit[lang]);
-  await expect(card.locator('p')).toContainText(verse.meaning[lang]);
-  await expect(card.locator('a')).toHaveAttribute('href',verse.url);
+  if(lang==='bn')await expect(card.locator('p')).toHaveText('অনুবাদ · '+verse.translation.bn);
+  else await expect(card.locator('p')).toHaveCount(0);
+  await expect(card).not.toContainText('ভাবার্থ');
+  await expect(card.locator('a')).toContainText({bn:'মূল ইংরেজি অনুবাদ পড়ুন',en:'Read original translation in English',hi:'मूल अंग्रेज़ी अनुवाद पढ़ें'}[lang]);
+  await expect(card.locator('a')).toHaveAttribute('href',verse.url+'#'+verse.translationId);
  }
 });
