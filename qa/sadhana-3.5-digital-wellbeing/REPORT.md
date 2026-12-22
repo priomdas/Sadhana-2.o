@@ -70,3 +70,18 @@ The audit uses emulated viewports. Real device sync, hosted 011, recipient print
 ## Calendar, study and build labels
 
 See the [3.5 refinement report and before/after screenshots](../sadhana-3.5/calendar-and-study-refinement/REPORT.md). Local build, 32 Node checks and 88 distinct browser tests passed. Physical mobile and installed app checks remain open.
+
+## Verse of the day · Simple and Advanced
+
+The baseline rendered a single English paraphrase of Bhagavad-gita 2.47. The dashboard, Simple Daily Sadhana and Spiritual Resources now share DailyVerse, the existing scripture model and VedaBase links. Simple places the card after WeeklySummary and honors the dashboard widget preference. Resource indices for the original book links and saved verse remain unchanged.
+
+The workspace supplies today's date in the account time zone. The day number selects from a repeating seven-day cycle, independent of the historical log being edited. Sanskrit is shown alongside a short English, Bengali or Hindi paraphrase. These are editorial summaries, not published translations. The full-reading action opens the existing English VedaBase site. No new API, authentication change or database migration is needed.
+
+Sanskrit and references checked against VedaBase [2.47](https://vedabase.io/en/library/bg/2/47/), [9.26](https://vedabase.io/en/library/bg/9/26/), [6.26](https://vedabase.io/en/library/bg/6/26/), [12.15](https://vedabase.io/en/library/bg/12/15/), [10.10](https://vedabase.io/en/library/bg/10/10/), [5.18](https://vedabase.io/en/library/bg/5/18/), [18.65](https://vedabase.io/en/library/bg/18/65/).
+
+Screenshots from synthetic accounts with fixed dates
+
+- [320 px Bengali, comfortable reading](../sadhana-3.5/verse-of-the-day/webkit/320-bn.jpg) · [320 px Hindi](../sadhana-3.5/verse-of-the-day/chrome/320-hi.jpg)
+- [390 px Simple without academic features](../sadhana-3.5/verse-of-the-day/chrome/390-en.jpg) · [Desktop Advanced](../sadhana-3.5/verse-of-the-day/chrome/1440-bn.jpg)
+
+Local production build passed. 33 Node tests and 90 browser tests passed. After moving the decorative lotus inside the card, 14 focused browser tests passed again. Checks include mode changes, reload, midnight, hidden widgets and existing daily logs. All 18 [Chrome](../sadhana-3.5/verse-of-the-day/chrome/checks.json) and [WebKit](../sadhana-3.5/verse-of-the-day/webkit/checks.json) observations passed width and navigation clearance checks with no scoped axe violations. The matrix includes the three supported themes and languages. These were desktop browser and emulated viewport tests. No physical device checks or production deployment were performed.

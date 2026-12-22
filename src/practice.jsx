@@ -1,9 +1,10 @@
 'use client';
+import {DailyVerse} from './daily-verse';
 import {StudyCard} from './academic';
 import {finishSession,tracking} from './academic-model.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
-import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, practiceOn, verse } from './model.mjs';
+import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, practiceOn, scripture } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
 import { chantingBand, hearingBase, historicalGoal } from './essential-model.mjs';
 import { restChanges, restFor } from './rest.mjs';
@@ -372,14 +373,14 @@ const resources=[
  ['Bhagavad-gita','Book','https://vedabase.io/en/library/bg/'],
  ['Srimad Bhagavatam','Book','https://vedabase.io/en/library/sb/'],
  ['Sri Caitanya-caritamrta','Book','https://vedabase.io/en/library/cc/'],
- [verse.title,'Verse',verse.url],
+ ...scripture.map(item=>[item.title,'Verse',item.url]),
 ].map(([title,type,url],index)=>({title,type,url,index}));
-export function Resources({docs,update,notify}) {
+export function Resources({docs,update,notify,today,prefs}) {
  const [query,setQuery]=useState('');
  const [tab,setTab]=useState('All');
  const visible=resources.filter(r=>r.title.toLowerCase().includes(query.trim().toLowerCase())&&(tab==='All'||tab===r.type||tab==='Saved'&&docs['resource:'+r.index]));
  return <div><PageTop eyebrow="Library of practice" title="Spiritual Resources" guide="resources"/><div className="page-stack">
- <section className="panel verse"><div className="eyebrow">Verse of the day · Paraphrase</div><blockquote>{verse.text}</blockquote><a href={verse.url} target="_blank" rel="noreferrer">{verse.title} · VedaBase <ArrowRight size={14}/></a></section>
+ <DailyVerse today={today} language={prefs.language}/>
  <div className="row between"><Tabs value={tab} set={setTab} options={['All','Book','Verse','Saved']}/><input className="search-field" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search resources" aria-label="Search resources"/></div>
  <div className="panel resource-list">{visible.length?visible.map(r=>{
   const key='resource:'+r.index;

@@ -66,3 +66,14 @@ input[type=date]::-webkit-datetime-edit{padding:0;min-width:0}
 .sacred-calendar .calendar-agenda h2:focus{outline-offset:4px}
 .duration-sheet .modal-top h2{line-height:1.25}
 @media(max-height:500px){.duration-sheet>section{padding-block:12px}}
+
+/* The same in-flow reading surface closes Daily Sadhana and the dashboard. */
+.verse.daily-verse{min-width:0;max-width:100%;margin:0;padding:clamp(16px,3vw,26px);background:var(--gold-soft);border:1px solid var(--line);isolation:isolate;overflow-wrap:anywhere}
+.daily-verse .verse-motif{right:8px;bottom:6px;transform:none;pointer-events:none;z-index:-1;opacity:.09}
+.verse.daily-verse h2{display:flex;align-items:center;gap:8px;font:inherit;font-size:.86rem;letter-spacing:.015em;font-weight:700;text-transform:none;color:var(--ink);margin:0}
+.daily-verse h2 svg{color:var(--gold)}
+.verse.daily-verse blockquote{white-space:pre-line;font:500 clamp(1.05rem,2vw,1.22rem)/1.7 var(--serif);margin:12px 0 8px}
+.verse.daily-verse p{font-size:.96rem;line-height:1.6;max-width:68ch;color:var(--ink);margin:0 0 12px}
+.verse.daily-verse a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;border-top:1px solid var(--line);padding-top:10px;min-height:46px;font-size:.87rem;line-height:1.5;color:var(--ink)}
+.daily-verse a span:last-child{text-decoration:underline;text-underline-offset:4px}
+.daily-verse a svg{vertical-align:middle}

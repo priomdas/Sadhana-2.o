@@ -1,4 +1,5 @@
 'use client';
+import {DailyVerse} from './daily-verse';
 import {StudyCard} from './academic';
 import { useState } from 'react';
 import { ArrowUpRight, Flame, Leaf, Flower2, Cloud, BookOpen, Check, ChevronRight, CircleHelp, HandHeart, Headphones, Minus, Moon, Plus, Sunrise, Timer } from 'lucide-react';
@@ -193,6 +194,7 @@ export default function EssentialDay(props) {
    {/retry|conflict|unavailable/i.test(status)&&<button className="secondary" onClick={()=>status.includes('conflict')?go('notifications',{section:'Sync conflicts'}):sync()}>{t(status.includes('conflict')?'Review sync conflicts':'Retry sync')}</button>}
   </div>
   {!props.welcome&&<WeeklySummary docs={docs} prefs={prefs} today={today} go={go}/>}
+  {!compact&&experience.mode==='simple'&&prefs.widgets.includes('verse')&&<DailyVerse today={today} language={prefs.language}/>}
   {!compact&&experience.mode==='advanced'&&<button className="clean-link v3-detailed-link" onClick={()=>go('daily',{date})}>{t('Detailed Daily Sadhana')}<ArrowUpRight size={15} aria-hidden="true"/></button>}
   {sheet&&['bed','wake','actual','tonight'].includes(sheet.kind)&&<TimeLog {...props} key={sheet.kind+date} date={sheet.kind==='tonight'?tonightDate:date} kind={sheet.kind} close={close}/>}
   {sheet?.kind==='attendance'&&<AttendanceLog {...props} entry={sheet} close={close}/>}

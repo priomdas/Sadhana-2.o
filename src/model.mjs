@@ -24,7 +24,26 @@ export const books = [
  { id:'isopanisad', title:'Sri Isopanisad', author:'Devotional study', color:1, pages:0 },
  { id:'krishna', title:'Krishna Book', author:'Devotional study', color:2, pages:0 },
 ];
-export const verse = { title:'Bhagavad-gita 2.47', text:'Your part is to act. The fruits of action are beyond your claim. Let neither the desire for results nor attachment to inaction guide you.', url:'https://vedabase.io/en/library/bg/2/47/' };
+// VedaBase Bhagavad-gita. Preserve the order of saved resource indices.
+// Sanskrit from the linked verses, followed by short editorial paraphrases.
+export const scripture = [
+  ["2.47","कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥ ४७ ॥","Your part is to act. The fruits of action are beyond your claim. Let neither the desire for results nor attachment to inaction guide you.","কর্তব্য পালন করো, কিন্তু তার ফলের ওপর অধিকার দাবি কোরো না। ফলের আকাঙ্ক্ষা যেন তোমাকে চালিত না করে, আবার কর্মবিমুখও হয়ো না।","अपना कर्तव्य करो, उसके फल पर अधिकार मत जताओ। फल की इच्छा से प्रेरित न हो और कर्म से भी विमुख न हो।"],
+  ["9.26","पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥ २६ ॥","Krishna accepts even a leaf, a flower, fruit or water when offered with love and devotion.","ভালোবাসা ও ভক্তি দিয়ে কেউ একটি পাতা, ফুল, ফল বা জল অর্পণ করলেও কৃষ্ণ তা গ্রহণ করেন।","प्रेम और भक्ति से अर्पित एक पत्ता, फूल, फल या जल भी कृष्ण स्वीकार करते हैं।"],
+  ["6.26","यतो यतो निश्चलति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥ २६ ॥","Whenever the restless mind wanders, draw it back and bring it under the guidance of the self.","চঞ্চল মন যেদিকেই ছুটে যাক, সেখান থেকে তাকে ফিরিয়ে এনে আত্মার বশে রাখো।","चंचल मन जहाँ भी भटके, उसे वहाँ से लौटाकर आत्मा के वश में लाओ।"],
+  ["12.15","यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥ १५ ॥","Krishna holds dear the person who troubles no one, remains undisturbed by others and stays steady through joy, distress, fear and anxiety.","যিনি কাউকে অস্থির করেন না, অন্যের আচরণেও বিচলিত হন না এবং সুখে, দুঃখে, ভয়ে ও উদ্বেগে স্থির থাকেন, তিনি কৃষ্ণের প্রিয়।","जो किसी को विचलित नहीं करता, दूसरों से विचलित नहीं होता और सुख, दुःख, भय व चिंता में स्थिर रहता है, वह कृष्ण को प्रिय है।"],
+  ["10.10","तेषां सततयुक्तानां भजतां प्रीतिपूर्वकम् ।\nददामि बुद्धियोगं तं येन मामुपयान्ति ते ॥ १० ॥","Krishna gives those who serve Him constantly with love the understanding that leads them to Him.","যাঁরা সর্বদা ভালোবেসে কৃষ্ণের সেবা করেন, তাঁদের তিনি এমন বুদ্ধি দেন যা তাঁদের তাঁর কাছে নিয়ে যায়।","जो निरंतर प्रेमपूर्वक कृष्ण की सेवा करते हैं, उन्हें वे ऐसी बुद्धि देते हैं जिससे वे उनके पास पहुँच सकें।"],
+  ["5.18","विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥ १८ ॥","With true knowledge, the wise see a learned, humble brahmana, a cow, an elephant, a dog and a social outcast with equal vision.","প্রকৃত জ্ঞানে জ্ঞানীরা বিদ্যাবিনয়সম্পন্ন ব্রাহ্মণ, গরু, হাতি, কুকুর ও সমাজচ্যুত মানুষকে সমদৃষ্টিতে দেখেন।","सच्चे ज्ञान से युक्त ज्ञानी एक विद्वान विनम्र ब्राह्मण, गाय, हाथी, कुत्ते और समाज से बहिष्कृत व्यक्ति को समदृष्टि से देखते हैं।"],
+  ["18.65","मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु ।\nमामेवैष्यसि सत्यं ते प्रतिजाने प्रियोऽसि मे ॥ ६५ ॥","Krishna asks Arjuna to remember Him always, become His devotee, worship Him and bow to Him. He promises His dear friend that he will reach Him.","কৃষ্ণ অর্জুনকে সর্বদা তাঁকে স্মরণ করতে, তাঁর ভক্ত হতে, তাঁর পূজা করতে ও প্রণাম করতে বলেন। প্রিয় সখাকে তিনি আশ্বাস দেন যে অর্জুন তাঁকেই লাভ করবেন।","कृष्ण अर्जुन से कहते हैं कि वे सदा उनका स्मरण करें, उनके भक्त बनें, उनकी पूजा करें और उन्हें प्रणाम करें। वे अपने प्रिय सखा को आश्वासन देते हैं कि वे उन्हें अवश्य प्राप्त करेंगे।"],
+].map(([ref,sanskrit,en,bn,hi])=>({
+  title:'Bhagavad-gita '+ref,ref,sanskrit,meaning:{en,bn,hi},
+  url:'https://vedabase.io/en/library/bg/'+ref.replace('.','/')+'/'
+}));
+
+// today is the workspace civil date in the account time zone, not the log being edited.
+export function dailyVerse(today){
+  const day=Date.parse(today+'T00:00:00Z')/86400000;
+  return scripture[((day%scripture.length)+scripture.length)%scripture.length];
+}
 export const empty = { prefs:defaultPrefs, docs:{}, revision:0 };
 export const locales = { en:'en-US', bn:'bn-BD', hi:'hi-IN' };
 export const copy = {

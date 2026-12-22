@@ -1,0 +1,128 @@
+[
+  {
+    "name": "320-bn",
+    "theme": "Vrindavan",
+    "ref": "18.65",
+    "widths": [
+      320,
+      320,
+      292,
+      292
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "320-hi",
+    "theme": "Mayapur",
+    "ref": "18.65",
+    "widths": [
+      320,
+      320,
+      292,
+      292
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "320-en",
+    "theme": "Divine Night",
+    "ref": "18.65",
+    "widths": [
+      320,
+      320,
+      292,
+      292
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "390-bn",
+    "theme": "Mayapur",
+    "ref": "18.65",
+    "widths": [
+      390,
+      390,
+      357,
+      357
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "390-hi",
+    "theme": "Divine Night",
+    "ref": "18.65",
+    "widths": [
+      390,
+      390,
+      357,
+      357
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "390-en",
+    "theme": "Vrindavan",
+    "ref": "18.65",
+    "widths": [
+      390,
+      390,
+      357,
+      357
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "1440-bn",
+    "theme": "Divine Night",
+    "ref": "2.47",
+    "widths": [
+      1440,
+      1440,
+      1058,
+      1058
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "1440-hi",
+    "theme": "Vrindavan",
+    "ref": "2.47",
+    "widths": [
+      1440,
+      1440,
+      1058,
+      1058
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  },
+  {
+    "name": "1440-en",
+    "theme": "Mayapur",
+    "ref": "2.47",
+    "widths": [
+      1440,
+      1440,
+      1058,
+      1058
+    ],
+    "fits": true,
+    "clear": true,
+    "violations": []
+  }
+]

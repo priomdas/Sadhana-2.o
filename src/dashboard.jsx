@@ -1,8 +1,9 @@
 'use client';
+import {DailyVerse} from './daily-verse';
 import {tracking} from './model.mjs';
 import EssentialDay, { WeeklySummary } from './essential';
-import { LayoutGrid, ArrowRight, BookOpen, CalendarDays, ChevronRight, HandHeart, Headphones, Music, NotebookPen, Sparkles, Settings2, Sun, Timer } from 'lucide-react';
-import { clamp, clock, dateLabel, formatTime, list, num, shift, streak, practiceOn, summary, verse } from './model.mjs';
+import { LayoutGrid, ArrowRight, BookOpen, CalendarDays, ChevronRight, HandHeart, Headphones, Music, NotebookPen, Settings2, Sun, Timer } from 'lucide-react';
+import { clamp, clock, dateLabel, formatTime, list, num, shift, streak, practiceOn, summary } from './model.mjs';
 import { activityMetrics, detailsFor, nextScheduledClass, practiceGoals, practices, scheduledEvents } from './personalization.mjs';
 import { Lotus, SectionNote, TextLink, useText } from './ui';
 function Weekly({today,prefs,docs,go,setDate}) {
@@ -80,7 +81,7 @@ export default function Dashboard(props) {
   <SectionNote guide="homeRoutine"/>
   {events.length?<ol className="event-timeline">{events.map(event=><li key={event.id}><span className={'dot '+(complete[event.activity]?'done':'')}/><div><strong>{event.id.startsWith('routine-')?t(event.title):event.title}</strong><small>{event.category}</small></div><time>{formatTime(event.time)}</time></li>)}</ol>:<p className="muted">{t('A little room in your day. Add an activity when ready.')}</p>}
   <button className="line-link" onClick={()=>go('planner')}>{t('Open planner')} <ArrowRight size={15}/></button></section>,
-  verse:<section className="panel verse" key="verse"><span className="verse-motif"><Lotus size={115}/></span><div className="eyebrow"><Sparkles size={14}/> {t('Verse of the day')}</div><blockquote>“{verse.text}”</blockquote><a href={verse.url} target="_blank" rel="noreferrer">{verse.title} <ArrowRight size={14}/></a></section>,
+  verse:<DailyVerse key="verse" today={today} language={prefs.language}/>,
  };
  const welcome=<header className="v3-dayhead">
    <div><p>{dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</p>
