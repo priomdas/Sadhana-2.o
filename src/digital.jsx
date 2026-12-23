@@ -130,7 +130,7 @@ function Insights({rows,previous,state,span,from,to,docs,prefs,today}){
  </>;
 }
 
-function Sharing({state,device,apps,span,to,user,lang,save,busy,today}){
+function Sharing({selector,state,device,apps,span,to,user,lang,save,busy,today}){
  const t=useText();
  const [choice,setChoice]=useState('');
  const [draft,setDraft]=useState({ongoing:false,expires:shift(today,30),fields:[],apps:[]});
@@ -147,17 +147,69 @@ function Sharing({state,device,apps,span,to,user,lang,save,busy,today}){
    ...(key==='apps'?{apps:[]}:{}),
   })}/>{label}</label>;
  }
- async function inspect(){
-  setLoading(true);setError(false);
-  try{setPreview({token,data:await digital(user.id,'preview',scope)})}catch{setError(true)}finally{setLoading(false)}
+ const l=(...labels)=>deviceText(lang,...labels)
+ const invalid=!selected||!device?.connected||!draft.fields.length||!draft.expires||draft.expires<today||draft.expires>shift(today,365)||(draft.fields.includes('apps')&&(!draft.apps.length||draft.apps.some(id=>!apps.some(a=>a.id===id))))
+ async function submit(grant){
+  if(invalid||loading||busy)return
+  setLoading(true);setError(false)
+  try{
+   const data=preview?.token===token?preview.data:await digital(user.id,'preview',scope)
+   if(!data)throw Error()
+   if(grant){
+    await save('grant',{...scope,preview:data})
+    setPreview(null)
+   }else setPreview({token,data})
+  }catch{setError(true)}finally{setLoading(false)}
  }
- const recipient=r=>r.name+' · '+r.id.slice(0,8);
+ const role=r=>t(r.kind==='mentor'?'Mentor':'Admin')
+ const recipient=r=>r.name+(state.recipients.some(other=>id(other)!==id(r)&&other.name===r.name&&other.kind===r.kind)?' · '+r.id.slice(0,8):'')
+ const replaces=state.permissions.some(p=>p.kind===selected?.kind&&p.recipient===selected?.id)
  return <section className="v3-panel dw-share">
   <h2>{t('Sharing permissions')}</h2>
-  <p>{t('Private by default. Printed or downloaded copies cannot be recalled.')}</p>
+  {!device?.connected?<p>{t('No connected device')}</p>:!state.recipients.length?<p>{t('No eligible recipient')}</p>:<>
+   <fieldset disabled={busy||loading} className="dw-pick no-print">
+    <legend>{l('Who can see it?','কাকে দেখাবেন?','किसे दिखाएँ?')}</legend>
+    <div className="dw-picks">{state.recipients.map(r=><label className="dw-check" key={id(r)}>
+     <input type="radio" name="recipient" checked={choice===id(r)} onChange={()=>{setChoice(id(r));change({fields:[],apps:[],ongoing:false,expires:shift(today,30)})}}/>
+     <span>{recipient(r)}<small>{role(r)}</small></span>
+    </label>)}</div>
+   </fieldset>
+   {selected&&<>
+    <fieldset className="dw-pick no-print" disabled={busy||loading}>
+     <legend>{l('What can they see?','কী কী দেখাবেন?','क्या दिखाएँ?')}</legend>
+     <div className="dw-picks">{['screen','average','daily','goal','morning','bedtime','unlocks','apps'].map(k=>check('fields',k,t(fields[k])))}</div>
+     {draft.fields.includes('apps')&&<div className="dw-app-choice">
+      {apps.length?<><strong>{t('Selected app names and durations')}</strong>
+      <div className="dw-picks">{apps.map(a=>check('apps',a.id,a.name+(apps.some(b=>b.id!==a.id&&b.name===a.name)?' · '+a.id:'')))}</div>
+      {check('fields','category',t(fields.category))}</>:<p>{t('Not recorded')}</p>}
+     </div>}
+    </fieldset>
+    <div className="dw-scope no-print">
+     <strong>{recipient(selected)} · {role(selected)}</strong>
+     <small>{device.label}{state.devices.length>1?' · '+device.device.slice(0,6):''} · {shift(to,1-span)} – {to}</small>
+     <small>{t(draft.ongoing?'Rolling access':'One report opening')} · {t('Expires')} {draft.expires} UTC</small>
+     {draft.ongoing&&<small>{t('Matching rolling periods through expiry, including future records.')}</small>}
+     {replaces&&<small>{t('This replaces the current permission for this recipient and role.')}</small>}
+    </div>
+   </>}
+  </>}
+  {device&&<details className="dw-more no-print">
+   <summary>{l('More options','আরও অপশন','अन्य विकल्प')}</summary>
+   <fieldset disabled={busy||loading}>
+    {selector}
+    {selected&&<>
+     <Switch label="Rolling access" checked={draft.ongoing} change={ongoing=>change({ongoing})}/>
+     <label>{t('Expires')} · UTC<input type="date" min={today} max={shift(today,365)} value={draft.expires} onChange={e=>change({expires:e.target.value})}/></label>
+     <button className="secondary" disabled={invalid} onClick={()=>submit(false)}>{t('Preview shared report')}</button>
+    </>}
+   </fieldset>
+  </details>}
+  {error&&<p role="alert">{t('No matching report. Check the dates and permissions.')}</p>}
+  {preview?.token===token&&<DigitalReport data={preview.data} lang={lang}/>}
+  {selected&&device?.connected&&<button disabled={busy||loading||invalid} className="primary dw-grant no-print" onClick={()=>submit(true)}>{t(loading?'Loading…':'Grant access')}</button>}
   {state.permissions.map(p=>{
    const r=state.recipients.find(r=>r.kind===p.kind&&r.id===p.recipient);
-   return <article key={p.kind+p.recipient}><strong>{t(p.kind==='mentor'?'Mentor':'Admin')} · {r?recipient(r):p.recipient}</strong>
+   return <article className="no-print" key={p.kind+p.recipient}><strong>{t(p.kind==='mentor'?'Mentor':'Admin')} · {r?recipient(r):p.recipient}</strong>
     <p>{state.devices.find(d=>d.device===p.device)?.label} · {t(p.ongoing?'Rolling access':'One report opening')} · {p.span} {t('days')}</p>
     <p>{shift(p.ending,1-p.span)} – {p.ongoing?p.expires:p.ending} · {t('Expires')} {p.expires} UTC</p>
     <p>{p.fields.map(k=>t(fields[k])).join(' · ')}</p>
@@ -165,28 +217,7 @@ function Sharing({state,device,apps,span,to,user,lang,save,busy,today}){
     <button disabled={busy} className="secondary" onClick={()=>save('revoke',{kind:p.kind,recipient:p.recipient})}>{t('Revoke access')}</button>
    </article>;
   })}
-  {!device?.connected?<p>{t('No connected device')}</p>:<>
-    <p>{t('Select an approved mentor or one administrator. Confirm their name and ID before granting access.')}</p>
-    {['mentor','admin'].map(kind=><fieldset key={kind}><legend>{t(kind==='mentor'?'Share with mentor':'Share with admin')}</legend>
-     {!state.recipients.some(r=>r.kind===kind)&&<p>{t('No eligible recipient')}</p>}
-     {state.recipients.filter(r=>r.kind===kind).map(r=><label className="dw-check" key={id(r)}><input type="radio" name="recipient" checked={choice===id(r)} onChange={()=>{setChoice(id(r));change({fields:[],apps:[],ongoing:false})}}/>{recipient(r)}</label>)}
-    </fieldset>)}
-    {selected&&<>
-     <fieldset><legend>{t('Summary')}</legend>{['screen','average','daily','goal'].map(k=>check('fields',k,t(fields[k])))}</fieldset>
-     <fieldset><legend>{t('Optional details')}</legend>{['morning','bedtime','unlocks','apps'].map(k=>check('fields',k,t(fields[k])))}
-      {draft.fields.includes('apps')&&<>{check('fields','category',t(fields.category))}
-       {!apps.length&&<p>{t('Not recorded')}</p>}{apps.map(a=>check('apps',a.id,a.name+' · '+a.id))}</>}
-     </fieldset>
-     <Switch label="Rolling access" checked={draft.ongoing} change={ongoing=>change({ongoing})}/>
-     <p>{t(draft.ongoing?'Matching rolling periods through expiry, including future records.':'One opening of the matching report, including any corrections before opening.')}</p>
-     <label>{t('Expires')} · UTC<input type="date" min={today} max={shift(today,365)} value={draft.expires} onChange={e=>change({expires:e.target.value})}/></label>
-     <p>{recipient(selected)} · {device.label} · {shift(to,1-span)} – {to}</p>
-     <button className="secondary" disabled={busy||loading||!draft.expires||!draft.fields.length||(draft.fields.includes('apps')&&!draft.apps.length)} onClick={inspect}>{t('Preview shared report')}</button>
-     {error&&<p role="alert">{t('No matching report. Check the dates and permissions.')}</p>}
-     {preview?.token===token&&<><DigitalReport data={preview.data} lang={lang}/><p>{t('This replaces the current permission for this recipient and role.')}</p>
-      <button disabled={busy} className="primary" onClick={()=>save('grant',{...scope,preview:preview.data})}>{t('Grant access')}</button></>}
-    </>}
-   </>}
+  <small className="no-print">{t('Private by default. Printed or downloaded copies cannot be recalled.')}</small>
  </section>;
 }
 
@@ -199,7 +230,7 @@ function DigitalPage({user,prefs,today,route,go,docs}){
  const [selected,setSelected]=useState(''),[span,setSpan]=useState(7),[to,setTo]=useState(today);
  const [result,setResult]=useState(null),[refresh,setRefresh]=useState(0),[retry,setRetry]=useState(0);
  const [waiting,wait]=useState(false)
- const device=state?.devices.find(d=>d.device===selected)||state?.devices[0];
+ const device=state?.devices.find(d=>d.device===selected)||state?.devices.find(d=>d.connected)||state?.devices[0];
  const limitDate=device?.local?state.local.today:today
  const from=shift(to,1-span);
  const key=JSON.stringify([device?.device,to,span,refresh]);
@@ -268,6 +299,7 @@ function DigitalPage({user,prefs,today,route,go,docs}){
   <PageTop title={privacy?'Digital Wellbeing Privacy':'Digital Wellbeing'} action={!privacy&&<button className="secondary no-print" onClick={()=>go('digital-privacy')}><ShieldCheck size={17}/>{t('Privacy & sharing')}</button>}/>
   {!state&&!message&&<p role="status">{t('Loading…')}</p>}
   {message&&<div role="status" className="dw-status no-print">{message==='Saved'?t(message):<button className="secondary" onClick={()=>{setMessage('');setRetry(v=>v+1)}}>{t(message)}</button>}</div>}
+  {privacy&&state?.enabled&&!state.offline&&<Sharing key={device?.device+':'+refresh} {...{selector,state,device,apps,span,to,user,lang,save,busy,today}}/>}
   {state&&!state.enabled&&!privacy&&!state.local&&<Invitation connected={false}/>}
   {state&&(privacy||!state.enabled)&&<section className="v3-panel">
    <Switch label="Digital Wellbeing" checked={state.enabled} disabled={busy} change={on=>save('enable',{on})}/>
@@ -277,7 +309,7 @@ function DigitalPage({user,prefs,today,route,go,docs}){
   </section>}
   {state?.enabled&&!privacy&&!device&&!state.local&&<button className="clean-link no-print" onClick={()=>setRetry(v=>v+1)}>{t('Refresh reports')}</button>}
   {state?.local&&(state.enabled||privacy)&&<AndroidUsage user={user.id} {...{state,lang,privacy,waiting}} refresh={reload}/>}
-  {selector}
+  {!privacy&&selector}
   {state?.enabled&&readable&&!active&&<p role="status">{t('Loading…')}</p>}
   {active?.failed&&<button className="secondary" onClick={()=>setRefresh(v=>v+1)}>{t('Unavailable · Retry')}</button>}
   {state?.enabled&&!privacy&&<>
@@ -286,7 +318,6 @@ function DigitalPage({user,prefs,today,route,go,docs}){
    <Goals key={JSON.stringify(state.options)} options={state.options} {...{apps,save,busy}}/>
   </>}
   {privacy&&state&&<>
-   {state.enabled&&!state.offline&&<Sharing key={key} {...{state,device,apps,span,to,user,lang,save,busy,today}}/>}
    <section className="v3-panel"><h2>{t('Manage data')}</h2>
     <p>{t('Disconnecting stops uploads and revokes this device’s shares. Deletion removes all device reports, goals and permissions. Access logs remain until account deletion.')}</p>
     {state.enabled&&device?.connected&&confirmAction(device.device,'Disconnect device','disconnect',{device:device.device})}

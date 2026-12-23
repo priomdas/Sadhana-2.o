@@ -80,3 +80,20 @@
  .dw-native,.dw-plot,.dw-apps{animation:dw-in .22s ease-out}
  @keyframes dw-in{from{opacity:.5;transform:translateY(3px)}}
 }
+
+.dw-page .dw-pick,.dw-more fieldset{border:0;padding:0;margin:0}
+.dw-pick legend{padding:0 0 10px;font-size:1.04rem;font-weight:700}
+.dw-picks{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+@media(min-width:370px) and (max-width:600px){
+ .dw-pick>.dw-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dw-pick>.dw-picks .dw-check{gap:8px;padding-inline:9px}
+}
+.dw-picks .dw-check{border:1px solid var(--line);border-radius:12px;padding:8px 12px;line-height:1.4;cursor:pointer}
+.dw-picks .dw-check:has(:checked){background:var(--active);border-color:var(--accent)}
+.dw-picks .dw-check:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.dw-picks input{accent-color:var(--accent)}
+.dw-picks small{display:block;font-weight:400}
+.dw-app-choice,.dw-scope{display:grid;gap:6px;padding:12px;background:var(--active);border-radius:12px}
+.dw-scope{gap:2px}
+.dw-more .dw-select.v3-panel{padding:0;border:0;box-shadow:none}
+.dw-page .dw-grant{width:100%;justify-content:center;min-height:48px}

@@ -34,6 +34,7 @@ for(const mode of ['simple','advanced'])test('personal usage periods and preview
  await page.getByLabel('Total screen time').check();
  await page.getByLabel('Selected app names and durations').check();
  await page.getByLabel(/Reading room/).check();
+ await page.getByText('More options',{exact:true}).click();
  await page.getByRole('button',{name:'Preview shared report'}).click();
  await expect(page.locator('.dw-report')).not.toContainText('Private app');
  await page.getByRole('button',{name:'Grant access'}).click();
@@ -60,6 +61,7 @@ test('owner goals and sync are distinct, excluded apps stay out of the printed p
  await page.getByLabel(/Madhav/).check();
  await page.getByLabel('Selected app names and durations').check();
  await page.getByLabel(/Reading room/).check();
+ await page.getByText('More options',{exact:true}).click();
  await page.getByRole('button',{name:'Preview shared report'}).click();
  await expect(page.locator('.dw-report')).toContainText('Reading room');
  await page.emulateMedia({media:'print'});
@@ -73,4 +75,22 @@ test('device reports stay off the public routes and rejected identities have no 
   expect(r.headers()['cache-control']).toContain('no-store');
   expect(Object.keys(await r.json())).toEqual(['error']);
  }
+});
+
+test('direct grant checks the exact selection and never carries it to another recipient',async({page})=>{
+ const state=await sample(page,{width:320,eligible:false});
+ await page.goto('/#digital-privacy');
+ await page.getByLabel(/Govinda/).check();
+ const grant=page.getByRole('button',{name:'Grant access'});
+ await expect(grant).toBeDisabled();
+ await page.getByLabel('Total screen time').check();
+ await page.getByLabel(/Madhav/).check();
+ await expect(grant).toBeDisabled();
+ await expect(page.getByLabel('Total screen time')).not.toBeChecked();
+ await page.getByLabel('Daily screen time',{exact:true}).check();
+ await expect(page.locator('.dw-more')).not.toHaveAttribute('open','');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await grant.click();
+ await expect.poll(()=>state.permissions.length).toBe(1);
+ expect(state.permissions[0]).toMatchObject({recipient:'admin-id',kind:'admin',fields:['daily'],apps:[],span:7,ongoing:false,preview:{coverage:7}});
 });
