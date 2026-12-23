@@ -39,3 +39,9 @@ Embedded database tests cover cross-user isolation, direct writes, optimistic co
 Migration 011 scopes session rows before calculating connected totals or recording flags. Only Student profiles with tracking on expose the dedicated summary under existing detailed report permissions. Limited totals never grant detailed access. Management alone includes ordinary study sessions and excludes tracker-only sessions. Notes are outside the connected projection. Preferences control visibility, not ownership. Private workspace synchronization still returns the owner's records so they can be restored when enabled. Owner exports omit hidden study sessions and timers. Previously distributed copies cannot be recalled.
 
 An archive-activity document is scoped to the authenticated workspace like the original daily document. Its identifier takes precedence over stale activity lists. A database trigger blocks changes to existing archive values. This is removal from active use, not erasure of historical records. Account deletion is unchanged.
+
+## Smart reporting boundary
+
+The connected endpoint uses the caller's existing session and practice-report actions. Migration 012 changes the existing private projection without new grants. A detailed builder requires schema 36 and the requested interval. A limited weekly mentor summary cannot satisfy it. Each selected member is checked independently. Failed reads invalidate the group preview. Reopening a template or printing requests new remote data. An open preview is time limited. Revocation cannot recall an already rendered screen, screenshot or saved file.
+
+Digital sharing remains separately scoped to viewer, interval, fields and existing grant conditions. A single-use grant can be consumed on preview, leaving export unavailable. Groups exclude device data. Templates are workspace documents. They hold names and configuration, never a cached report or a viewer grant. Avoid putting personal data into template names.

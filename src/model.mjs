@@ -202,7 +202,7 @@ export function summary(docs, date, prefs, index) {
   const study = studyMinutes(sessions,prefs);
   const seva = num(day.seva)+services.reduce((n,s)=>n+num(s.minutes),0);
   const target = day.target || prefs.goal;
-  return { day, rounds, count, reading, study, seva, target, sessions, arati:isAttended(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
+  return { day, rounds, count, reading, study, studyRecorded:sessions.some(s=>s.kind==='study'&&s.minutes!=null&&s.minutes!==''), seva, target, sessions, services, arati:isAttended(day.arati), completed:count>=target, recorded:!!docs['day:'+date] || rounds.length>0 || sessions.length>0 || services.length>0 };
 }
 export function historicalGoal(docs,prefs,date,today,history=list(docs,'goal-target').sort((a,b)=>b.id.localeCompare(a.id))) {
  return num(doc(docs,'day',date).target)||num(history.find(entry=>entry.id<=date)?.goal)||(date===today?prefs.goal:null);

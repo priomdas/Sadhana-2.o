@@ -65,7 +65,7 @@ export function essentialReport(docs,prefs,from,to,today) {
   missed:sum(row=>Number(row.day[key]==='Missed')),
  }]));
  const durations=Object.fromEntries(['hearing','reading','seva'].map(key=>[key,{
-  total:sum(row=>row[key]),days:sum(row=>Number(row[key]>0)),
+  total:sum(row=>row[key]),days:sum(row=>Number(row[key]>0||row.day[key]===0||row.day[key]==='0'||['Skipped today','Missed'].includes(row.day[key+'Status'])||(key==='reading'&&row.sessions.some(s=>s.kind==='reading'&&s.minutes===0))||(key==='seva'&&row.services.some(s=>s.minutes===0)))),
  }]));
  const average=(values)=>values.length?values.reduce((n,value)=>n+value,0)/values.length:null;
  const rests=rows.map(row=>row.rest);

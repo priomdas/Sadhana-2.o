@@ -106,6 +106,11 @@ function SignedInWorkspace({storage}) {
    const initial={interfaceMode:experience.mode,modules:experience.modules,
     ...(!Object.keys(docs).length?{lastSeenRelease:release.revision}:{})};
    const goalChange=values.goal&&Number(values.goal)!==Number(basePrefs.goal);
+   if('academicGoal' in values||'deadline' in values){
+    const snapshot=p=>({academicGoal:p.academicGoal??null,deadline:p.deadline||'07:00'});
+    if(!docs['report-goal:1900-01-01'])changes['report-goal:1900-01-01']=snapshot(basePrefs);
+    changes['report-goal:'+today]=snapshot({...basePrefs,...values});
+   }
    update({...changes,...(goalChange?{['goal-target:'+today]:{goal:Number(values.goal)}}:{}),
     'prefs:main':{...basePrefs,...initial,...values}});
  }

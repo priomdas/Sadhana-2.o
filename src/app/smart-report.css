@@ -1,0 +1,62 @@
+.smart-dialog.modal{width:min(920px,calc(100vw - 24px));max-height:92dvh;overscroll-behavior:contain}
+.smart-dialog>section,.sr-controls,.sr-preview,.sr-choices{min-width:0;overflow-wrap:anywhere}
+.sr-controls,.sr-preview{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.sr-controls button,.smart-open,.sr-controls summary{min-height:44px;white-space:normal}
+.sr-period,.sr-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;align-items:end}
+.sr-period .row{justify-content:flex-start;gap:6px}
+.sr-choices{border-block:1px solid var(--line);padding-block:6px}
+.sr-choices summary{cursor:pointer;line-height:2.6;color:var(--accent);font-weight:700}
+.sr-choices fieldset{margin:12px 0;min-width:0;border:0;border-top:1px solid var(--line);padding:8px 0}
+.sr-choices legend{padding:0 12px 0 0;font-weight:700}
+.sr-fields{gap:2px 14px;align-items:stretch}
+.sr-tick{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:.91rem;min-height:44px;line-height:1.35}
+.sr-tick input,.role-directory>li>input[type=checkbox]{accent-color:var(--accent);flex:none;width:19px;height:19px}
+.sr-choices input:not([type=checkbox]){max-width:100%;flex:1 1 160px}
+.sr-choices>.primary{margin-top:14px}
+.sr-preview>header{border-inline-start:3px solid var(--gold);padding-inline-start:15px}
+.sr-preview .eyebrow{display:flex;align-items:center;gap:8px}
+.sr-preview h2{margin:6px 0;font-size:1.65rem}
+.sr-preview p,.sr-preview dl,.sr-preview dd{margin:0}
+.sr-lines>section{border-top:1px solid var(--line);padding-block:16px}
+.sr-lines h3,.sr-breakdown h3{margin:0 0 10px;font-size:1.03rem;font-weight:650;line-height:1.45}
+.sr-lines dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:11px}
+.sr-lines dt,.sr-preview small{color:var(--muted);font-size:.8rem;line-height:1.4}
+.sr-lines dd{font-weight:650;font-variant-numeric:tabular-nums;font-size:1.02rem}
+.sr-lines dl div:first-child dd{color:var(--accent);font-size:1.2rem}
+.sr-chart{height:56px;display:flex;gap:min(2px,.18%);align-items:end;background:var(--surface-soft);padding-inline:4px;margin-top:10px}
+.sr-chart i{flex:1;min-width:0;max-width:40px;background:var(--accent);border-radius:3px 3px 0 0}
+.sr-chart i[data-empty=true]{background:var(--line)}
+.sr-compare{display:flex;flex-wrap:wrap;align-items:center;font-size:.86rem;gap:6px 18px;padding:9px;margin-top:10px;background:var(--gold-soft);border-radius:8px}
+.sr-breakdown table{border-collapse:collapse;width:100%;table-layout:fixed;margin-block:12px;font-size:.89rem}
+.sr-breakdown :is(td,th){text-align:start;vertical-align:top;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line);padding:9px 4px}
+.sr-breakdown thead{background:var(--surface-soft)}
+.sr-preview footer{display:grid;gap:6px}
+.smart-print{display:none}
+@media(max-width:620px){
+ .smart-dialog.modal{width:100%;max-width:100%;margin:auto auto 0;max-height:96dvh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .smart-dialog.modal>section{padding:16px}
+ .sr-period{gap:10px;grid-template-columns:minmax(0,1fr)}
+ .sr-breakdown table{font-size:.8rem}
+ .sr-fields{grid-template-columns:minmax(0,1fr)}
+ .sr-controls .row{flex-wrap:wrap}
+ .sr-controls .row button{max-width:100%}
+}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=false]) .sr-preview{animation:sr-appear .16s ease-out}}
+@keyframes sr-appear{from{opacity:.55}to{opacity:1}}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ html body:has(.smart-dialog) > :not(.smart-print){display:none!important}
+ html body:has(.smart-dialog){overflow:visible!important;height:auto!important;background:white}
+ body>.smart-print{display:block!important;--line:#bbb;--accent:#214d38;--muted:#444;--ink:#222;--gold:#905f19;--surface-soft:#f3f6f3;color:#222;print-color-adjust:exact}
+ .smart-print .sr-preview{display:block;animation:none!important}
+ .smart-print .sr-preview header{margin-bottom:4mm}
+ .smart-print .sr-lines>section{break-inside:avoid;padding-block:3mm}
+ .smart-print .sr-lines dl{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .smart-print .sr-lines dd,.smart-print .sr-lines dt{font-size:10pt}
+ .smart-print .sr-breakdown table{font-size:9pt;break-inside:auto}
+ .smart-print tr{break-inside:avoid}
+ .smart-print thead{display:table-header-group}
+ .smart-print .sr-breakdown :is(td,th){padding:1.6mm}
+ .smart-print .sr-preview footer{display:block;margin-top:4mm}
+ .smart-print .sr-preview small{display:block}
+}

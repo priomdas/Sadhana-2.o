@@ -1,4 +1,5 @@
 'use client';
+import {ReportButton} from './smart-builder';
 import { useEffect, useState } from 'react';
 import { Link2, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
 import { shift } from './model.mjs';
@@ -109,7 +110,7 @@ function ManageMentorConnection({link,close,busy,error,perform,encourage}) {
  </Modal>;
 }
 
-export function Mentor({user,open,notify,prefs,docs,today,accountSection,access}) {
+export function Mentor({user,open,notify,prefs,docs,today,accountSection,access,update}) {
  const t=useText();
  const state=useConnected(user,notify,'mentor-view');
  const [dialog,setDialog]=useState(null);
@@ -137,6 +138,7 @@ export function Mentor({user,open,notify,prefs,docs,today,accountSection,access}
       <div className="mentor-actions">
        {approved?<>
         {link.mine&&<button className="primary" onClick={()=>show('share',link.id)}>{t('Share weekly totals')}</button>}
+        {!link.mine&&link.autoProgress&&link.detailedProgress&&<ReportButton {...{docs,user,today,prefs,update}} mode="mentor" subjects={[link]} load={api}/>}
         {!link.mine&&link.autoProgress&&<button className="primary" onClick={()=>show('report',link.id)}>{t(link.detailedProgress?'View practice report':'View weekly totals')}</button>}
         <button className="secondary" onClick={()=>show('manage',link.id)}>{t('Manage connection')}</button>
        </>:<>
@@ -169,7 +171,8 @@ export function Mentor({user,open,notify,prefs,docs,today,accountSection,access}
 }
 
 const assignableRoles=[['admin','Admin'],['mentor','Mentor']];
-function RoleDirectory({userId,notify,isSuper,prefs}) {
+function RoleDirectory({userId,notify,isSuper,prefs,builder}) {
+ const [members,setMembers]=useState([]);
  const [draft,setDraft]=useState('');
  const [filter,setFilter]=useState({search:'',offset:0});
  const [rows,setRows]=useState(null);
@@ -200,9 +203,12 @@ function RoleDirectory({userId,notify,isSuper,prefs}) {
   {error&&<ErrorMessage>{error}</ErrorMessage>}
   {!rows&&!error&&<Loading label="Loading users…"/>}
   {rows?.length===0&&<Empty title="No matching users"/>}
+  {members.length>0&&<div className="row"><ReportButton {...builder} subjects={members} group mode="admin" load={api} disabled={members.length<2}/><small>{members.length} / 12</small><button className="clean-link" onClick={()=>setMembers([])}>Clear selection</button></div>}
   {!!rows?.length&&<ul className="record-list role-directory">{rows.slice(0,25).map(member=><li key={member.id}>
+   <input type="checkbox" aria-label={'Group report · '+(member.name||member.email||member.id)} checked={members.some(m=>m.id===member.id)} disabled={members.length>=12&&!members.some(m=>m.id===member.id)} onChange={e=>setMembers(e.target.checked?[...members,{id:member.id,name:member.name||member.email}]:members.filter(m=>m.id!==member.id))}/>
    <div><strong>{member.name||'Name not set'}</strong><small id={'account-'+member.id}>{member.email||member.id}</small>{isSuper&&<small>{member.roles.map(role=>role==='super_admin'?'Super Admin':assignableRoles.find(([id])=>id===role)?.[1]).join(' · ')||'Member'}</small>}</div>
    <div className="row" role="group" aria-labelledby={'account-'+member.id}>{isSuper&&assignableRoles.map(([role,label])=><button key={role} className="secondary" disabled={busy} onClick={()=>changeRole(member,role)}>{member.roles.includes(role)?'Remove ':'Grant '}{label}</button>)}
+    <ReportButton {...builder} subjects={[{id:member.id,name:member.name||member.email}]} mode="admin" load={api}/>
     <button className="secondary" onClick={()=>setProgress({id:member.id,name:member.email||member.id})}>View progress</button></div>
   </li>)}</ul>}
   {(filter.offset>0||rows?.length>25)&&<div className="row">
@@ -213,7 +219,7 @@ function RoleDirectory({userId,notify,isSuper,prefs}) {
  </section>;
 }
 
-export function Admin({user,open,notify,prefs}) {
+export function Admin({user,open,notify,prefs,docs,today,update}) {
  const state=useConnected(user,notify);
  const [stats,setStats]=useState(null);
  const [error,setError]=useState('');
@@ -226,7 +232,7 @@ export function Admin({user,open,notify,prefs}) {
  {state.data&&!canAdmin&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}
  {(error||state.error)&&<p className="form-error" role="alert">{error||state.error}</p>}
  {stats&&<div className="page-stack"><Stats items={[[ 'Accounts',stats.users],['Published groups',stats.groups],['Open reports',stats.reports.filter(x=>!x.resolved).length]]}/>
- {canAdmin&&<RoleDirectory userId={user.id} notify={notify} isSuper={isSuper} prefs={prefs}/>}
+ {canAdmin&&<RoleDirectory builder={{user,prefs,docs,today,update}} userId={user.id} notify={notify} isSuper={isSuper} prefs={prefs}/>}
  <section className="panel form"><h2>Published groups</h2><ul className="record-list">{state.data.groups.filter(g=>g.published).map(group=><li key={group.id}><div><strong>{group.title}</strong><small>{group.category}</small></div><button className="secondary" onClick={async()=>{await state.perform('group-hide',{id:group.id},'Group unpublished.');void refresh();}}>Unpublish</button></li>)}</ul></section>
  <section className="panel form"><h2>Moderation reports</h2><ul className="record-list">{stats.reports.map(r=><li key={r.id}><div><strong>{r.reason}</strong><small>{r.created_at.slice(0,10)}</small></div>{r.resolved?<span className="badge">Resolved</span>:<button className="secondary" onClick={async()=>{await state.perform('resolve',{id:r.id},'Report resolved.');void refresh();}}>Resolve</button>}</li>)}</ul></section>
  <section className="panel form"><h2>Audit activity</h2><Records items={stats.audit} render={r=><div><strong>{r.activity}</strong><small>{r.created_at}</small></div>}/></section></div>}

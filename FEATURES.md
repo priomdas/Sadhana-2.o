@@ -111,3 +111,10 @@ See [3.3 evidence](qa/sadhana-3.3-unified-experience/REPORT.md).
 - [x] Personal summaries, Digital & Spiritual Balance, scoped connected reports and print layout.
 - [x] Custom activity controls, confirmation, preserved history and stale preference protection.
 - [ ] Hosted migration 011, authenticated multi-device and print verification before rollout.
+
+## 3.6.0 reporting candidate
+
+- [x] Personal reports in both modes, four presets and account-scoped custom templates.
+- [x] Metric-specific averages, coverage, comparison, daily detail, charts and A4 print view.
+- [x] Detailed mentor and administrator projections and selected administrator groups, tested locally with fixtures and database policies.
+- [ ] Hosted staging verification, real mobile print checks and production approval. See [QA](qa/sadhana-3.6-smart-reporting/REPORT.md).

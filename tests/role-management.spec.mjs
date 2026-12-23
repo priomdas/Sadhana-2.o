@@ -140,7 +140,7 @@ test('Admin can select a historical monthly report and print the complete practi
  await expect(dialog.getByText('November 1, 2026 – November 30, 2026')).toBeVisible();
  await expect(dialog.getByRole('table',{name:'Daily practice log'}).getByRole('row')).toHaveCount(31);
  await dialog.getByRole('button',{name:'Print / PDF'}).click();
- expect(await page.evaluate(()=>window.reportPrinted)).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>window.reportPrinted)).toBe(true);
  await page.emulateMedia({media:'print'});
  const print=page.locator('.practice-report-print');
  await expect(print.getByRole('heading',{name:'Monthly practice report'})).toBeVisible();

@@ -2,7 +2,7 @@
 import {AcademicSummary} from './academic';
 import { DigitalReport } from './digital-report';
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal,flushSync } from 'react-dom';
 import { Printer } from 'lucide-react';
 import { isAttended, dateLabel } from './model.mjs';
 import { Stats } from './practice';
@@ -51,6 +51,23 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
   });
   return ()=>{current=false;};
  },[load,userId,action,id,days,zone,end,requestKey]);
+ async function printReport(){
+  const key=requestKey;
+  const args={id,days,zone:zone||Intl.DateTimeFormat().resolvedOptions().timeZone,...(end&&{end})};
+  try{
+   const fresh=await load(userId,action,args);
+   if(!fresh?.rows)throw Error('Report access changed.');
+   let valid=false;
+   flushSync(()=>setResponse(old=>{
+    if(old?.key!==key)return old;
+    valid=true;
+    return {key,data:fresh};
+   }));
+   if(valid&&document.querySelector('dialog.practice-progress[open]'))window.print();
+  }catch{
+   setResponse(old=>old?.key===key?{key,error:'Report access changed. Retry before printing.'}:old);
+  }
+ }
  const dateRange=data?`${dateLabel(data.from,lang)} – ${dateLabel(data.to,lang)}`:'';
  const rows=data?.rows?.map(row=>({...row,completed:Boolean(!row.rest&&row.target&&row.count>=row.target),arati:isAttended(row.aratiStatus)}));
  const totals=rows?summarizePractice(rows):null;
@@ -73,7 +90,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
     <Tabs value={days} set={setDays} options={periodOptions} label="Progress period"/>
     <div className="row">
      <Field label="Period ending"><input type="date" value={end||response?.data?.to||''} max={response?.data?.today} onChange={event=>setEnd(event.target.value)}/></Field>
-     <button type="button" className="primary" disabled={!rows} onClick={()=>window.print()}><Printer size={16}/>Print / PDF</button>
+     <button type="button" className="primary" disabled={!rows} onClick={printReport}><Printer size={16}/>Print / PDF</button>
     </div>
    </div>}
    {error?<ErrorMessage action={<button className="secondary" onClick={()=>setRetry(value=>value+1)}>Try again</button>}>{error}</ErrorMessage>:!data?<Loading label="Loading practice progress…"/>:<>

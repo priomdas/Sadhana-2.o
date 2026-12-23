@@ -1,4 +1,5 @@
 'use client';
+import {ReportButton} from './smart-builder';
 import {calendarEvents,onDate,upcomingEvents} from './calendar-events.mjs';
 import {dayKey,tracking,studyVisible} from './model.mjs';
 import {AcademicSummary} from './academic';
@@ -76,7 +77,7 @@ export function ActivityChart({rows,metric,inspect,lang}) {
   {!top&&<p className="plot-empty">No activity recorded for this metric in this period.</p>}
  </div>;
 }
-export function Analytics({user,docs,prefs,today,setDate,go}) {
+export function Analytics({user,docs,prefs,today,setDate,go,update}) {
  const [period,setPeriod]=useState('Weekly');
  const [from,setFrom]=useState('');
  const [to,setTo]=useState('');
@@ -97,7 +98,7 @@ export function Analytics({user,docs,prefs,today,setDate,go}) {
   const lines=r.rows.map(row=>[row.date,row.japaLogged?row.count:null,row.target,row.reading||null,row.seva||null,row.day.arati?Number(row.arati):null,row.hearing||null,...(hasStudy?[row.study||null]:[])].join(','));
   download('sadhana-'+start+'-to-'+end+'.csv','text/csv','Date,Rounds,Target,Reading minutes,Seva minutes,Arati attended,Hearing minutes'+(hasStudy?',Study minutes':'')+'\n'+lines.join('\n'));
  };
- return <div className="v3-essential expanded-analysis"><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>{t('Print / PDF')}</button></div>}/>
+ return <div className="v3-essential expanded-analysis"><PageTop eyebrow="Your rhythm over time" title="Analytics" guide="analytics" action={<div className="row no-print"><ReportButton {...{user,docs,prefs,today,update}}/><button className="secondary" onClick={exportCsv}><Download size={15}/>CSV</button><button className="primary" onClick={()=>window.print()}><Printer size={15}/>{t('Print / PDF')}</button></div>}/>
  <div className="page-stack analytics-layout"><section className="report-toolbar form"><Tabs value={period} set={setPeriod} options={['Daily','Weekly','Monthly','Quarterly','Yearly','Custom']} label="Reporting period"/>
  {period==='Custom'&&<div className="field-grid"><Field label="Start date"><input type="date" max={end} value={start} onChange={e=>setFrom(e.target.value)}/></Field><Field label="End date"><input type="date" min={start} max={shift(start,365)} value={end} onChange={e=>setTo(e.target.value)}/></Field></div>}
  <p className="muted">{dateLabel(start,prefs.language)} – {dateLabel(end,prefs.language)}</p></section>

@@ -1,3 +1,4 @@
+import {reportLabels} from './report-labels.mjs';
 import { tr } from './model.mjs';
 
 const entries = [
@@ -665,6 +666,7 @@ entries.push(
  ["Previous records","আগের রেকর্ড","पिछले रिकॉर्ड"],
  ["This activity will leave your daily chart. Previous records stay in your history.","দৈনিক তালিকা থেকে কার্যক্রমটি সরানো হবে। আগের রেকর্ড দেখতে পারবেন।","यह गतिविधि दैनिक सूची से हट जाएगी। पिछले रिकॉर्ड सुरक्षित रहेंगे।"],
 );
+entries.push(...reportLabels);
 const translations = {
   bn: Object.fromEntries(entries.map(([key, bn]) => [key, bn])),
   hi: Object.fromEntries(entries.map(([key, , hi]) => [key, hi])),

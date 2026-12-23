@@ -1,4 +1,5 @@
 'use client';
+import {ReportButton} from './smart-builder';
 import {tracking,studyVisible} from './model.mjs';
 import {AcademicSummary} from './academic';
 import { PersonalDigital } from './digital-report';
@@ -57,7 +58,7 @@ export function PeriodTotals({report,language,includeRest=false}){
    <dt><Icon size={18} aria-hidden="true"/>{t(label)}</dt><dd>{value}</dd>
   </div>)}</dl>);
 }
-export default function BasicAnalysis({user,docs,prefs,today,go,experience}) {
+export default function BasicAnalysis({user,docs,prefs,today,go,experience,update}) {
  const t=useText();
  const [period,setPeriod]=useState('Last 7 days');
  const [custom,setCustom]=useState({from:shift(today,-6),to:today});
@@ -97,7 +98,7 @@ export default function BasicAnalysis({user,docs,prefs,today,go,experience}) {
   download('sadhana-'+from+'-'+to+'.csv','text/csv',[header,...rows].join('\r\n'));
  }
  return <div className="v3-essential v3-analysis">
-  <PageTop title="Analysis" action={<details className="report-menu no-print"><summary><Download size={16}/>{t('Export')}</summary><div><button className="secondary" onClick={()=>window.print()}><Printer size={16} aria-hidden="true"/>{t('Print / PDF')}</button><button className="secondary" onClick={exportCsv}><Download size={16} aria-hidden="true"/>{t('CSV')}</button></div></details>}/>
+  <PageTop title="Analysis" action={<div className="row no-print"><ReportButton {...{user,docs,prefs,today,update}}/><details className="report-menu no-print"><summary><Download size={16}/>{t('Export')}</summary><div><button className="secondary" onClick={()=>window.print()}><Printer size={16} aria-hidden="true"/>{t('Print / PDF')}</button><button className="secondary" onClick={exportCsv}><Download size={16} aria-hidden="true"/>{t('CSV')}</button></div></details></div>}/>
   <div className="v3-analysis-toolbar no-print">
    <Tabs value={period} set={value=>{setPeriod(value);setError('');}} options={['Today','Last 7 days','Last 30 days','Custom period']}/>
    {period==='Custom period'&&<form className="row" onSubmit={applyPeriod}>

@@ -23,7 +23,7 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql','202612220011_academic_visibility.sql'])
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql','202612220011_academic_visibility.sql','202612230012_smart_reporting.sql'])
   await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
@@ -410,4 +410,41 @@ test('academic reports honor Student consent, management visibility and owner-on
    if(viewer===mentor)assert.equal((await rpc(db,'mentor-progress',{id:link})).study,total??undefined);
   }
  }
+});
+
+test('smart ranges preserve coverage and recheck consent and role on every read',async t=>{
+ const db=await setup(t);
+ const end=(await db.query('select current_date::text as d')).rows[0].d;
+ await db.query("insert into public.sadhana_roles values ($1,'mentor','Mentor'),($2,'admin','Admin')",[mentor,admin]);
+ const link=(await db.query("insert into public.sadhana_mentor_links(devotee_id,mentor_id,devotee_label,status,auto_progress,detailed_progress) values($1,$2,'Alice','approved',true,false) returning id",[alice,mentor])).rows[0].id;
+ await asUser(db,alice);
+ await save(db,'day:'+end,{reading:0,hearingStatus:'Missed',reflection:'PRIVATE','custom-note':'PRIVATE'},0);
+ await save(db,'prefs:main',{profile:'Student Devotee',academicTracking:true,academicGoal:90,zone:'UTC'},0);
+ const args={smart:true,end,span:366,id:link};
+ await asUser(db,mentor);
+ assert.equal((await rpc(db,'mentor-practice-report',args)).rows,undefined);
+ await db.exec('reset role');await db.query('update public.sadhana_mentor_links set detailed_progress=true where id=$1',[link]);
+ await asUser(db,mentor);const data=await rpc(db,'mentor-practice-report',args);
+ assert.equal(data.schema,36);
+ assert.equal(data.rows.length,366);
+ assert.equal(data.rows.at(-1).reading,0);
+ assert.equal(data.rows.at(-2).reading,null);
+ assert.equal(data.rows.at(-1).hearing,'Missed');
+ assert.equal(data.rows.at(-1).count,null);
+ assert.equal(data.rows.at(-1).study,null);
+ assert.equal(data.rows.at(-1).studyGoal,90);
+ assert.ok(!JSON.stringify(data).includes('PRIVATE'));
+ await db.exec('reset role');await db.query('update public.sadhana_mentor_links set auto_progress=false,detailed_progress=false where id=$1',[link]);await asUser(db,mentor);
+ await assert.rejects(rpc(db,'mentor-practice-report',args));
+ await asUser(db,admin);
+ await asUser(db,alice);
+ await save(db,'prefs:main',{profile:'Student Devotee',academicTracking:false,enabledModules:{study:true},zone:'UTC'},1);
+ await save(db,'session:management',{kind:'study',date:end,minutes:45},0);
+ await asUser(db,admin);
+ const management=await rpc(db,'admin-practice-report',{...args,id:alice,span:1});
+ assert.equal(management.rows.length,1);
+ assert.ok(!('study' in management.rows[0])&&!('studyGoal' in management.rows[0]));
+ await assert.rejects(rpc(db,'admin-practice-report',{...args,id:alice,span:367}));
+ await db.exec("reset role");await db.query("delete from public.sadhana_roles where role='admin'");await asUser(db,admin);
+ await assert.rejects(rpc(db,'admin-practice-report',{...args,id:alice}));
 });

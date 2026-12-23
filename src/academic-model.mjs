@@ -3,7 +3,7 @@ import {interval} from './model.mjs';
 export {tracking,studyVisible,studyMinutes} from './model.mjs';
 
 export function studyStats(rows,goal){
- const values=rows.map(row=>row.study).filter(v=>v>0);
+ const values=rows.filter(row=>row.studyRecorded??(row.study>0)).map(row=>row.study).filter(Number.isFinite);
  const total=values.reduce((sum,v)=>sum+v,0);
  return {days:values.length,total,average:values.length?total/values.length:null,
   goal:goal||null,met:goal?values.filter(v=>v>=goal).length:null};

@@ -11,7 +11,7 @@ test('the update notice is acknowledged per account and can be reopened from My 
  await page.goto('/');
  const notice=page.getByRole('dialog',{name:'What’s new in Sadhana '+release.version+'?'});
  await expect(notice.getByRole('heading')).toBeFocused();
- await expect(notice.getByText('Academic Study Tracking')).toBeVisible();
+ await expect(notice.getByText('Report builder')).toBeVisible();
  await notice.getByRole('button',{name:'Got it'}).click();
  await expect(notice).toHaveCount(0);
  await expect.poll(()=>cloud.get('prefs:main')?.value.lastSeenRelease).toBe(release.revision);

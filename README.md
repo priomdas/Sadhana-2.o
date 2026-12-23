@@ -120,3 +120,9 @@ Students can turn on Academic Study Tracking under My Account → Manage Feature
 Organize Activities lets owners rename, reorder, hide and archive custom entries. Previous records lists the retained values by date. Built-in activities keep their existing controls.
 
 Review [migration 011](supabase/migrations/202612220011_academic_visibility.sql) after 010 before releasing the client. Older report functions do not enforce these visibility settings. See the [local verification report](qa/sadhana-3.5-digital-wellbeing/REPORT.md).
+
+## Smart reports in 3.6.0 (local candidate)
+
+Open **Report builder** from Simple Analysis or Advanced Analytics. Choose an ending date, then a period or explicit start date. Expand **Customize report** to choose activities, summary fields, daily detail, charts or a comparison. Save a named template for reuse. **Print / PDF** opens the system print dialog. Choose Save as PDF there.
+
+Authorized viewers can open the builder beside an eligible connection or directory member. Select up to 12 members in Administration for a group. Shared reports require the reviewed **202612230012_smart_reporting.sql** function update after migration 011. Test in staging before release. See [verification and limits](qa/sadhana-3.6-smart-reporting/REPORT.md).
