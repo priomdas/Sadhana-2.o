@@ -20,6 +20,8 @@
 .sr-lines>section{border-top:1px solid var(--line);padding-block:16px}
 .sr-lines h3,.sr-breakdown h3{margin:0 0 10px;font-size:1.03rem;font-weight:650;line-height:1.45}
 .sr-lines dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:11px}
+.sr-lines .sr-shared-days{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.sr-screen button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
 .sr-lines dt,.sr-preview small{color:var(--muted);font-size:.8rem;line-height:1.4}
 .sr-lines dd{font-weight:650;font-variant-numeric:tabular-nums;font-size:1.02rem}
 .sr-lines dl div:first-child dd{color:var(--accent);font-size:1.2rem}

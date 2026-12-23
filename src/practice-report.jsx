@@ -96,7 +96,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
    </div>}
    {error?<ErrorMessage action={<button className="secondary" onClick={()=>setRetry(value=>value+1)}>Try again</button>}>{error}</ErrorMessage>:!data?<Loading label="Loading practice progress…"/>:<>
     <p className="muted">{dateRange}</p>
-    {!data.digital&&<small className="muted no-print">{t('Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.')}</small>}
+    {!data.digital&&<small className="muted no-print">{t('Match the shared dates and check sync. A used one-time grant needs to be shared again.')}</small>}
     {rows?<>
      <Stats items={stats}/>{academic}<DigitalReport data={data.digital} lang={lang}/>
      {totals.recorded===0?<Empty title="No synced practice records in this period" description="Choose an earlier end date or check again after the user’s records sync."/>:<>

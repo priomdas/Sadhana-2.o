@@ -16,7 +16,9 @@ export function DigitalReport({data,lang,personal=false}){
   <p>{personal?data.label:t('Shared voluntarily')} · Android · {data.from} – {data.to}</p>
   <dl>{Object.keys(fields).filter(key=>['screen','average','morning','bedtime','unlocks'].includes(key)&&data[key]!=null).map(key=><div key={key}><dt>{t(fields[key])}</dt><dd>{key==='unlocks'?n(data[key]):time(data[key])}</dd></div>)}
   {data.goal?.days>0&&<div><dt>{t('Goal consistency')}</dt><dd>{n(data.goal.met)} / {n(data.goal.days)}</dd></div>}
-  {data.daily?.map(row=><div key={row.date}><dt>{row.date}{!row.complete?' · '+t('Partial'):''}</dt><dd>{time(row.screen)}</dd></div>)}
+  </dl>
+  {data.daily?.length>0&&<h4>{t('Daily screen time')}</h4>}
+  <dl>{data.daily?.map(row=><div key={row.date}><dt>{row.date}{!row.complete?' · '+t('Partial'):''}</dt><dd>{time(row.screen)}</dd></div>)}
   {data.apps?.map((app,i)=><div key={i}><dt>{app.name}{app.category?' · '+t(app.category):''}</dt><dd>{time(app.minutes)}</dd></div>)}</dl>
   <small>{t('Days with data')} {n(data.coverage)} / {n(totalDates(data.from,data.to).length)} {data.synced&&<>· {t('Last sync')} {new Date(data.synced).toLocaleString(lang)}</>}</small>
  </section>;

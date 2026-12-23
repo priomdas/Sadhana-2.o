@@ -93,3 +93,28 @@ for(const role of ['mentor','admin'])test(role+' rejects revoked preview export 
  expect(await page.evaluate(()=>!!window.printCalled)).toBe(false);
  await expect(page.locator('.smart-print')).toHaveCount(0);
 });
+
+test('mentor sees only granted daily screen minutes in a compact 30-day report',async({page})=>{
+ await setup(page,'advanced');
+ await page.route('**/api/connected',route=>{
+  const {action,args}=route.request().postDataJSON();
+  if(action!=='mentor-practice-report')return route.fulfill({json:{roles:['mentor'],groups:[],mentors:[],links:[{id:'m',name:'Mira',mine:false,status:'approved',autoProgress:true,detailedProgress:true}]}});
+  const to=args.end,from=shift(to,1-args.span);
+  const digital=args.includeDigital&&args.span===30?{from,to,coverage:2,daily:[
+   {date:from,screen:0,complete:true},{date:to,screen:37,complete:false}
+  ]}:undefined;
+  return route.fulfill({json:{from,to,schema:36,digital,rows:totalDates(from,to).map(date=>({date,count:3}))}});
+ });
+ await page.goto('/#mentor');
+ await page.getByRole('button',{name:'Report builder'}).click();
+ const d=page.locator('.smart-dialog'),preview=d.locator('.sr-preview');
+ await d.getByRole('button',{name:'Last 30 days'}).click();
+ await d.getByLabel('Include available Digital Wellbeing data').check();
+ await expect(preview.locator('.sr-shared-days dd')).toHaveText(['0 min','37 min']);
+ await expect(preview.locator('.sr-shared-days')).toContainText('Partial');
+ await expect(preview).not.toContainText('Total screen time');
+ await expect(preview).not.toContainText('Average screen time');
+ await d.getByRole('button',{name:'Last 7 days'}).click();
+ await expect(d.locator('.sr-screen')).toContainText('used one-time grant');
+ await expect(preview).not.toContainText('37 min');
+});

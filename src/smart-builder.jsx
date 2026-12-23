@@ -154,12 +154,15 @@ function Builder({close,docs,prefs,update,user,today,subjects,load,mode='persona
    {templates.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
   {people.length===1&&<section className="sr-screen">
    <strong>{t('Screen time')}</strong>
+   {remote&&<div className="row">{[7,30].map(days=><button key={days} className="secondary" aria-pressed={r?.days===days} disabled={!end||end>today} onClick={()=>{
+    periodSet(days===7?'Weekly':'Custom period');startSet(shift(end,1-days));selectTemplate('')
+   }}>{t(days===7?'Last 7 days':'Last 30 days')}</button>)}</div>}
    <Tick label={t('Include available Digital Wellbeing data')} on={digitalOn} change={v=>{
     include(v);selectTemplate('')
     if(v)choose(old=>flip(old,['screen','shared:screen','shared:average'],true))
    }}/>
    {remote&&!digitalOn&&<small>{t('Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.')}</small>}
-   {digitalOn&&active?.current&&<small role="status">{metrics.some(m=>['Digital Wellbeing','App usage'].includes(m.category))?t('Choose more activity and app details in Customize report.'):t(remote?'Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.':'No screen time records for these dates. Check Usage Access and refresh Digital Wellbeing.')}</small>}
+   {digitalOn&&active?.current&&<small role="status">{metrics.some(m=>['Digital Wellbeing','App usage'].includes(m.category))?t('Choose more activity and app details in Customize report.'):t(remote?'Match the shared dates and check sync. A used one-time grant needs to be shared again.':'No screen time records for these dates. Check Usage Access and refresh Digital Wellbeing.')}</small>}
   </section>}
   {remote&&digitalOn&&<small>{t('Opening a report may use a one-time grant. Printing requires a fresh check.')}</small>}
   {!valid?<p role="alert">{t('Choose up to 366 days ending no later than today.')}</p>:active?.error?<p role="alert">{t('Report unavailable. Check access, dates and connection.')} <button className="secondary" onClick={()=>refresh(v=>v+1)}>{t('Retry')}</button> <button className="secondary" onClick={reset}>{t('Reset to default')}</button></p>:!active?<p role="status">{t('Loading report…')}</p>:<>
@@ -236,7 +239,12 @@ function Preview({chosen,current,previous,r,lang,options,period,heading,group,pa
     {m.key==='screen'&&!m.dailyOnly&&<small>{t('Average uses complete days')} · {num(m.averageDays)} / {num(m.recorded)}</small>}
     {m.prior&&!m.dailyOnly&&<div className="sr-compare"><small>{t('Previous average')} · {check&&m.prior.average!=null?num(m.prior.average*100)+'%':fmt(m.prior.average,m.kind)} ({coverage(m.prior)})</small>
      <strong>{t('Change')} · {delta(m)}</strong><small>{t('Recorded days')} · {coverage(m)}</small></div>}
-    {m.dailyOnly&&!show('Daily breakdown')&&!show('Charts')&&<small>{t('Enable daily breakdown to see shared values.')}</small>}
+    {m.dailyOnly&&!show('Daily breakdown')&&<dl className="sr-shared-days">
+     {m.daily.map((day,i)=>day.value!=null&&<div key={day.date}>
+      <dt>{dateLabel(day.date,lang,{day:'numeric',month:'short'})}{current[0].rows[i].screenPartial&&' · '+t('Partial')}</dt>
+      <dd>{fmt(day.value,m.kind)}</dd>
+     </div>)}
+    </dl>}
     {show('Charts')&&m.daily&&m.recorded>0&&m.kind!=='clock'&&<div className="sr-chart" role="img" aria-label={t(m.name)+' · '+rangeLabel(r)}>
       {m.daily.map(d=><i key={d.date} title={d.date+' · '+fmt(d.value,m.kind)} data-empty={d.value==null} style={{height:Math.max(3,100*(d.value||0)/max)+'%'}}/>)}
     </div>}

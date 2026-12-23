@@ -1,4 +1,5 @@
 export const reportLabels=[
+ ["Match the shared dates and check sync. A used one-time grant needs to be shared again.","শেয়ার করা তারিখ ও সিঙ্ক মিলিয়ে দেখুন। একবারের অনুমতি ব্যবহার হয়ে গেলে আবার শেয়ার করতে হবে।","साझा की गई तारीखें और सिंक जाँचें। एक बार की अनुमति इस्तेमाल हो गई हो तो फिर से साझा करना होगा।"],
  ["Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.","স্ক্রিন টাইম দেখতে এই সময়ের সিঙ্ক করা তথ্য ও আলাদা অনুমতি প্রয়োজন। ডিজিটাল সুস্থতা → গোপনীয়তা ও শেয়ারিং দেখুন।","स्क्रीन टाइम के लिए इसी अवधि का सिंक किया गया डेटा और अलग अनुमति चाहिए। डिजिटल वेलबीइंग → गोपनीयता और साझाकरण देखें।"],
  ["No screen time records for these dates. Check Usage Access and refresh Digital Wellbeing.","এই সময়ের স্ক্রিন টাইম পাওয়া যায়নি। Usage Access দেখে ডিজিটাল সুস্থতা রিফ্রেশ করুন।","इस अवधि का स्क्रीन टाइम नहीं मिला। Usage Access जाँचें और डिजिटल वेलबीइंग रीफ़्रेश करें।"],
  ["Choose more activity and app details in Customize report.","রিপোর্ট সাজান থেকে আরও তথ্য ও অ্যাপ বেছে নিন।","रिपोर्ट अनुकूलित करें में अन्य आँकड़े और ऐप चुनें।"],
