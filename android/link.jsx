@@ -1,0 +1,1 @@
+export default function Link({href,prefetch,...props}){return <a href={href.startsWith('/')?'https://sadhana-2-o.vercel.app'+href:href} {...props}/>}

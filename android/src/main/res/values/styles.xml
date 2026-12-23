@@ -1,0 +1,2 @@
+<resources><style name="Main" parent="android:style/Theme.Material.Light.NoActionBar">
+<item name="android:windowBackground">#faf7ee</item><item name="android:windowLightStatusBar">true</item><item name="android:statusBarColor">#faf7ee</item><item name="android:colorAccent">#21483b</item></style></resources>

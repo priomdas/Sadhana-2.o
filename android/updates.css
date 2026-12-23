@@ -1,0 +1,13 @@
+.update-panel,.update-body{display:grid;gap:.7rem;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr);line-height:1.55}
+.update-panel{padding:1rem;border:1px solid var(--line);border-radius:18px}
+.update-panel strong,.update-body strong{display:flex;align-items:center;gap:.6rem;color:var(--accent)}
+.update-body svg,.update-panel svg{color:var(--gold,var(--accent));flex:none}
+.update-body progress{width:100%;accent-color:var(--accent)}
+.update-body h3,.update-body ul{margin:0}
+.update-body ul{padding-inline-start:1.25em}
+.update-body small,.update-panel small{color:var(--muted)}
+.update-version{font-size:1.22em;font-weight:650}
+.update-body button,.update-panel button{white-space:normal;min-height:46px;height:auto}
+@media(max-width:580px){dialog.android-update{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;max-height:92dvh;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
+
+.android-update h2:focus{outline:2px solid var(--accent);outline-offset:5px;border-radius:4px}

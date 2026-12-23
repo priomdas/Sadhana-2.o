@@ -92,6 +92,7 @@ export function AccountEntry({account,refresh}) {
     <div className="form">
      <h1>{t('Account access is unavailable')}</h1>
      <p className="muted">{t(account.unavailable?'Connect to the internet and try again to sign in.':'Account service requires a Supabase configuration.')}</p>
+     {account.unavailable&&typeof window!=='undefined'&&window.Native&&<small role="status">Sadhana · {window.accountFailure||"SESSION"}</small>}
      {account.unavailable&&<button type="button" className="secondary" disabled={retrying} onClick={async()=>{setRetrying(true);await refresh();setRetrying(false);}}>{t('Try again')}</button>}
     </div>}
    <PublicLinks/><small className="build-label">{buildLabel}</small>

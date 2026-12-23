@@ -1,0 +1,48 @@
+buildscript {
+ repositories { google(); mavenCentral() }
+ dependencies { classpath 'com.android.tools.build:gradle:8.13.0' }
+}
+apply plugin: 'com.android.application'
+layout.buildDirectory.set(new File(System.getProperty('java.io.tmpdir'), 'sadhana-android-400/build'))
+def versionFile = new Properties()
+file('version.properties').withInputStream { versionFile.load(it) }
+def signingPath = System.getenv('SADHANA_KEYSTORE')
+android {
+ buildFeatures { buildConfig true }
+ signingConfigs {
+  if(signingPath) {
+   production {
+    storeFile file(signingPath)
+    storePassword System.getenv('SADHANA_STORE_PASSWORD')
+    keyAlias System.getenv('SADHANA_ALIAS')
+    keyPassword System.getenv('SADHANA_KEY_PASSWORD')
+   }
+  }
+ }
+ buildTypes {
+  release { if(signingPath) signingConfig signingConfigs.production }
+ }
+ namespace 'app.sadhana.practice'
+ compileSdk 36
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ defaultConfig {
+  applicationId 'app.sadhana.practice'
+  minSdk 26
+  targetSdk 36
+  versionCode = (project.findProperty('testCode') ?: versionFile.versionCode).toInteger()
+  versionName = versionFile.versionName
+ }
+ if(project.hasProperty('offlineDemo')) sourceSets.debug.assets.srcDir file('build/demo')
+ sourceSets.main.assets.srcDir layout.buildDirectory.dir('client')
+}
+tasks.register('bundleUI', Exec) {
+ commandLine 'node','bundle.mjs',layout.buildDirectory.dir('client').get().asFile
+}
+preBuild.dependsOn bundleUI
+
+repositories { mavenCentral(); google() }
+dependencies { implementation 'com.squareup.okhttp3:okhttp:4.12.0' }
+
+gradle.taskGraph.whenReady { graph ->
+ if(graph.allTasks.any { it.name.toLowerCase().contains('release') } && (!signingPath || project.hasProperty('testCode'))) throw new GradleException('Release requires permanent signing and version.properties')
+}

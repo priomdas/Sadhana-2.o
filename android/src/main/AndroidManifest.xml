@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+<!-- Resolve labels and icons for launchable packages already present in usage reports. -->
+<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+<queries>
+ <intent>
+  <action android:name="android.intent.action.MAIN"/>
+  <category android:name="android.intent.category.LAUNCHER"/>
+ </intent>
+</queries>
+<application android:label="Sadhana" android:theme="@style/Main" android:icon="@mipmap/icon" android:usesCleartextTraffic="false" android:allowBackup="false">
+<provider android:name=".UpdateProvider" android:authorities="app.sadhana.practice.update" android:exported="false" android:grantUriPermissions="true"/>
+<activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="sadhana-2-o.vercel.app" android:path="/auth/callback"/></intent-filter>
+</activity></application></manifest>

@@ -1,0 +1,14 @@
+{
+  "en": [
+    "Test the Android installer handoff and confirm the build number after restarting.",
+    "This internal build uses the same updater as 40009."
+  ],
+  "bn": [
+    "Android ইনস্টলার পরীক্ষা করে আবার খোলার পর বিল্ড নম্বর মিলিয়ে দেখুন।",
+    "এই পরীক্ষামূলক বিল্ডে 40009-এর একই আপডেটার আছে।"
+  ],
+  "hi": [
+    "Android इंस्टॉलर जाँचें और फिर ऐप खोलकर बिल्ड नंबर देखें।",
+    "इस परीक्षण में 40009 वाला ही अपडेटर है।"
+  ]
+}
