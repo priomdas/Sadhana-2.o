@@ -63,15 +63,13 @@ const encouragement=['Keep taking one step at a time.','Thank you for sharing yo
 
 function MentorRequest({mentor,close,busy,error,send}) {
  const t=useText();
- const [adult,setAdult]=useState(false);
  const [consent,setConsent]=useState(false);
  return <Modal title="Request connection" description={mentor.name} close={close} className="mobile-sheet">
-  <form className="form" onSubmit={event=>{event.preventDefault();if(adult&&consent)void send();}}>
-   <label className="mentor-consent"><input type="checkbox" checked={adult} onChange={event=>setAdult(event.target.checked)}/>{t('I am 18 or older.')}</label>
+  <form className="form" onSubmit={event=>{event.preventDefault();if(consent)void send();}}>
    <label className="mentor-consent"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/>{t('I agree to share printable weekly and monthly practice reports once this mentor accepts.')}</label>
    <p className="muted">{t('Reports cover Japa, worship, reading, study, hearing, and Seva. You can change sharing at any time.')}</p>
    {error&&<ErrorMessage>{error}</ErrorMessage>}
-   <footer><button type="button" className="secondary" onClick={close}>{t('Cancel')}</button><button className="primary" disabled={!adult||!consent||busy}>{t('Send request')}</button></footer>
+   <footer><button type="button" className="secondary" onClick={close}>{t('Cancel')}</button><button className="primary" disabled={!consent||busy}>{t('Send request')}</button></footer>
   </form>
  </Modal>;
 }
@@ -158,7 +156,7 @@ export function Mentor({user,open,notify,prefs,docs,today,accountSection,access,
    {!links.length&&!mentors.length&&<section className="panel"><Empty title="No mentor connections yet" description={dashboard?"Incoming requests will appear here.":"New mentors will appear here when available."} Icon={Link2}/></section>}
   </div>}
   {dialog?.kind==='request'&&selectedMentor&&<MentorRequest mentor={selectedMentor} close={close} busy={state.busy} error={state.error} send={async()=>{
-   if(await state.perform('request',{id:selectedMentor.id,adult:true,autoProgress:true,detailedProgress:true,name:(prefs.spiritual||prefs.name||'Devotee').slice(0,100)},'Request sent.'))close();
+   if(await state.perform('request',{id:selectedMentor.id,autoProgress:true,detailedProgress:true,name:(prefs.spiritual||prefs.name||'Devotee').slice(0,100)},'Request sent.'))close();
   }}/>}
   {dialog?.kind==='share'&&selectedLink&&<ShareMentorTotals link={selectedLink} totals={report(docs,prefs,shift(today,-6),today)} close={close} busy={state.busy} error={state.error} perform={state.perform}/>}
   {dialog?.kind==='manage'&&selectedLink&&<ManageMentorConnection link={selectedLink} close={close} busy={state.busy} error={state.error} perform={state.perform} encourage={()=>show('feedback',selectedLink.id)}/>}

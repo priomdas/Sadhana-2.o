@@ -126,9 +126,9 @@ export const sectionGuides = {
   'प्रकाशित समूह देखने और पसंदीदा समूह में शामिल होने के लिए साइन इन करें। अपने समूह शामिल हुए समूहों की सूची में पाएँ।',
  ],
  mentor: [
-  'Adults can send a request from Suggested mentors. After acceptance, the mentor can open the practice reports you agree to share. Use Manage connection to change sharing.',
-  'প্রাপ্তবয়স্করা প্রস্তাবিত মেন্টরের তালিকা থেকে অনুরোধ পাঠাতে পারেন। মেন্টর গ্রহণ করলে আপনার অনুমতি দেওয়া রিপোর্ট দেখতে পারবেন। শেয়ারিং বদলাতে সংযোগ পরিচালনা খুলুন।',
-  'वयस्क सुझाए गए मार्गदर्शकों को अनुरोध भेज सकते हैं। स्वीकृति के बाद मार्गदर्शक आपकी अनुमति वाली साधना रिपोर्ट देख सकते हैं। साझा करने की सेटिंग संपर्क प्रबंधन से बदलें।',
+  'You can send a request from Suggested mentors. After acceptance, the mentor can open the practice reports you agree to share. Use Manage connection to change sharing.',
+  'প্রস্তাবিত মেন্টরের তালিকা থেকে অনুরোধ পাঠাতে পারেন। মেন্টর গ্রহণ করলে আপনার অনুমতি দেওয়া রিপোর্ট দেখতে পারবেন। শেয়ারিং বদলাতে সংযোগ পরিচালনা খুলুন।',
+  'आप सुझाए गए मार्गदर्शकों को अनुरोध भेज सकते हैं। स्वीकृति के बाद मार्गदर्शक आपकी अनुमति वाली साधना रिपोर्ट देख सकते हैं। साझा करने की सेटिंग संपर्क प्रबंधन से बदलें।',
  ],
  admin: [
   'Find a member to view and print a weekly or monthly practice report. Administrators can publish groups and review moderation reports. The Super Admin also manages roles in Users and roles.',

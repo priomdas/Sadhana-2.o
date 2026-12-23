@@ -165,8 +165,7 @@ function Sharing({state,device,apps,span,to,user,lang,save,busy,today}){
     <button disabled={busy} className="secondary" onClick={()=>save('revoke',{kind:p.kind,recipient:p.recipient})}>{t('Revoke access')}</button>
    </article>;
   })}
-  {!state.eligible?<p>{t('Sharing requires verified adult eligibility. Without verification all reports stay private.')}</p>:
-   !device?.connected?<p>{t('No connected device')}</p>:<>
+  {!device?.connected?<p>{t('No connected device')}</p>:<>
     <p>{t('Select an approved mentor or one administrator. Confirm their name and ID before granting access.')}</p>
     {['mentor','admin'].map(kind=><fieldset key={kind}><legend>{t(kind==='mentor'?'Share with mentor':'Share with admin')}</legend>
      {!state.recipients.some(r=>r.kind===kind)&&<p>{t('No eligible recipient')}</p>}

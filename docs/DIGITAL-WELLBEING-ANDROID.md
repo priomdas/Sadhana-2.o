@@ -1,23 +1,34 @@
-# Digital Wellbeing · Android handoff
+# Sadhana Android • Digital Wellbeing
 
-## Status and boundaries
+## Test on a phone
 
-3.5 provides authenticated aggregate storage and a web reader. No Android binary, store URL, Usage Access prompt, background worker or app blocker ships here. An installed web app has browser privileges. A future trusted wrapper may expose window.SadhanaNative with platform "android", version 1 and usageAccess true to identify an available capability. That flag affects a label only. It cannot authorize access.
+1. Keep the existing 40002 installation. Install android/build/Sadhana-4.0.0-40003-debug.apk over it. Verify versionCode 40003 with Android package tools if needed. Use an isolated test account. The APK uses the existing live sign-in service. Do not uninstall a build with unsynced records.
+2. Under My Account → Manage Features verify Digital Wellbeing starts off for a new account. Turn it on. Open Digital Wellbeing from the features list if necessary. Review the explanation. Enabling the module does not grant Android access.
+3. Tap Grant Usage Access. First return without granting. Confirm tracking stays off. Then grant Sadhana access under Android Settings → Special app access → Usage access. On devices where Android restricts sideloaded apps, respect the device's security policy. Android 9 or newer is required for interactive screen events.
+4. Return to the app. Keep cloud sync and sharing off. Switch to a reader for three minutes and another app for two minutes. Turn the screen off for a minute, unlock and reopen Sadhana. Refresh reports and select Daily. Compare the interval after consent with Settings → Digital Wellbeing. Record phone model, OS, timezone and measurements without exposing private apps.
+5. Check app labels, daily hourly breakdown, last 7 and 30 days, app categories, goals, local personal reports and Android print preview. Repeat after midnight. Partial days contribute to totals but not complete-day averages.
+6. In an authenticated session, turn off connectivity, use other apps, return and retry. Reconnect. Test force-stop, reboot, switching accounts and sign-out. Cold start requires online session verification. Existing account history should not appear in another account.
+7. Revoke Android access and reopen the app. Expect collection and new uploads to stop. Stop collection in the UI to pause explicitly. Re-enable and check that the paused interval was omitted. Erase on this phone destroys the local encryption key and summaries. Cloud deletion and revoking Android permission are separate controls.
 
-## Proposed collector for 4.0
+## Consent and synchronization
 
-1. Authenticate with the user's Supabase session. Check public.sadhana_digital('state',{}). Start no collector unless enabled is true. A disabled module must stop collection. If permission or current consent cannot be established, fail closed. Use short-lived consent refreshes, and recheck on resume, before each scan and before sending a queued batch. Never start from the existence of a device ID alone.
-2. Explain what daily aggregates would be collected and retained. Ask the user to opt in locally before opening Android [Usage Access settings](https://developer.android.com/reference/android/provider/Settings#ACTION_USAGE_ACCESS_SETTINGS). Declare PACKAGE_USAGE_STATS where applicable. Check the effective grant when returning and whenever the app resumes. Handle unsupported settings activities, locked devices and revoked access. See [UsageStatsManager](https://developer.android.com/reference/android/app/usage/UsageStatsManager).
-3. Use supported [usage events](https://developer.android.com/reference/android/app/usage/UsageEvents.Event) in memory. Pair SCREEN_INTERACTIVE and SCREEN_NON_INTERACTIVE boundaries where reliable. Screen-interactive minutes include an interactive screen without proof of user attention. Split intervals at local midnight using actual offsets including DST. Use the union of valid interactive intervals. Collapse overlapping foreground intervals within one package. App foreground times can overlap across packages. Do not derive total screen time by adding app times. Do not infer unlocks from every interactive transition or launches from every foreground transition.
-4. If an interval is incomplete or history was lost, mark complete false and omit metrics that cannot be measured. Only mark a finished, adequately covered local day complete. Validate device/OS behavior before supporting new metrics. Proposed morning window is local 04:00–07:00, late night 22:00–04:00 and bedtime the last hour before a known actual bedtime. Split at day boundaries, omit missing signals and document these windows to users before launch. Hourly histograms would require a later version. Never collect content, URLs, messages, queries or a complete installed-app inventory.
-5. Sync only when syncing is true. Store any local pending aggregates in a private encrypted queue scoped to the signed-in account and device. Clear it on sign-out, withdrawal, disconnect or deletion. Keep raw events out of storage, logs and crash reports. Use bounded exponential backoff with jitter for transient failures. Offline devices cannot observe cloud revocation instantly. Stop when consent cannot be refreshed. Recheck state on reconnect before upload. Never automatically re-register a disconnected device.
+The account feature flag, personal goals and global sync switch use the existing service. Phone summaries work without enabling cloud sync. On-device collection and uploading from this phone are separate choices. In Privacy & sharing enable Sync device usage, then Upload daily summaries from this phone. A further switch includes app names, package IDs and minutes. Sync can include previously saved consented days. Setting categories or goals for named apps stores those preferences, including their app identifiers, in the existing account options. No hourly buckets or icons are uploaded. Disabling sync does not erase prior uploads or revoke existing shares.
 
-## Version 1 RPC
+**Deployment dependency.** Apply 013 after 012 before publishing the new sharing controls. Older APKs continue receiving the legacy eligibility flag for enabled modules. No verification record is needed. Failed uploads stay pending and retry on resume, view, reconnect or refresh.
 
-Use Supabase RPC sadhana_digital with the publishable key and the signed-in user's token over TLS. Never embed a service key. The browser API excludes registration and ingestion. The database trusts auth.uid() for the account. It treats usage as device-reported and cannot prove native provenance. A client-controlled identifier is not attestation. Add proof-of-device if required before shipping Android.
+After authorized staging rollout, verify registration and one row per owner/device/local day. Retry unchanged data, test offline retry, inspect the server sync timestamp and compare web reports. Try summary-only first. Verify no app data in the uploaded day. Test explicit app consent separately. Use independent eligible mentor and admin accounts, narrow fields and test revocation, expiration, one-use views and export. Verify members with no age record can share voluntarily and unrelated accounts cannot access reports. Disconnect or erase and check that old devices do not automatically register again.
 
-- Register once after opt-in using action register and args {"version":1,"label":"Personal phone"}. Persist the returned server-generated device UUID privately. After a lost registration response reconcile state.devices before retrying. Twelve devices per account including disconnected history. Do not send hardware identifiers.
-- Send one full replacement per device and local day. Example contract for test environments only:
+## Measurement and storage
+
+UsageStatsManager.queryEvents runs while the app is open. No permanent service, VPN, accessibility service, screen capture, notification listener or unrestricted app visibility. The Java collector folds interactive intervals separately from active package sets, splits at device-local day and hour boundaries, counts keyguard-hidden events and estimates foreground transitions. Multi-window use can exceed the screen total. Picture-in-picture, lock screens, system activities, multiple instances and OEM event filtering may differ from Android's dashboard. Unknown labels use package names. The first 20 available icons are resolved locally.
+
+Morning means 05:00–09:00. Late night means 22:00–05:00 within each local day. Bedtime estimates use a recorded bedtime with the previous hour inside the same consented date. Cross-midnight windows are omitted. Partial days, restarts and unknown initial screen state affect coverage. Missing or delayed OEM events can still skew estimates. Current day and two previous dates are recomputed with up to one prior day of permitted context. Longer gaps may remain missing. Timezone changes start a new interval; existing dates from a different timezone are preserved instead of merging unlike zones. Revocation is checked on access, not continuously while the app is closed.
+
+Only summaries and sync metadata persist in per-account AES-GCM storage under an Android Keystore key. Old daily rows are pruned on collection after 730 days. Sign-out suspends collection and retains local history. WebView calls require the account established by the native session. The server enforces caller, device, consent and revision checks. These measurements are self-reported estimates with no hardware attestation. A lost device registration response may require removing a redundant device. The existing ingest limit is 300 apps and 96 KiB per request.
+
+## Version 1 RPC example for isolated tests
+
+Register with action register and args {"version":1,"label":"Android"}. Keep the returned UUID in encrypted storage. There is a 12-device limit including disconnected history. Ingest replaces one full local date per device when the revision increases.
 
 ```json
 {
@@ -33,14 +44,3 @@ Use Supabase RPC sadhana_digital with the publishable key and the signed-in user
   }
 }
 ```
-
-Use an IANA zone and ISO date. Keep local dates stable on travel. Recompute affected buckets under a documented zone policy when correcting history. Increasing revisions up to 2^53−1 replace that device/date atomically. Equal or older revisions respond with updated false and leave sync timestamps unchanged. Never send deltas. Do not combine phones. Daily uploads accept the current local day and up to 730 days back. This window is an ingestion bound, not a deletion schedule.
-
-Required complete boolean. Optional whole-minute screen, morning, bedtime and late in 0–1560, unlocks and openings counts in 0–50000. Missing means unknown. Zero requires a measured zero. Up to 300 distinct package entries, names up to 80 characters, package IDs up to 160. JSON argument bound 96 KiB at the SQL boundary. Omit unavailable apps. Package-level goals and categories live in user options. No raw event endpoint exists.
-
-- Read days with device, from and to (inclusive, up to 62 days). Report dates belong to that device. Synced timestamps represent successful server writes. A disconnect request takes device and blocks future uploads to it. Stop collection locally when Usage Access is removed. Present instructions to turn off Usage Access in system settings, a separate control for cloud sync and a separate erase action.
-- Profile birth dates and mentor self-declarations never establish sharing eligibility. Only a trusted external process can provision digital_adults. See [security notes](../SECURITY.md).
-
-## Release gates
-
-Test Android device/OS coverage, consent expiry, crash recovery, work scheduling, clock changes, sign-out, conflicting revisions, offline revocation and account deletion on real hardware. Review platform policy and applicable privacy requirements before distribution. Review storage for app aggregates and index growth, provision ingress quotas and monitor request volumes without logging payloads. No paid third-party intelligence or new hosted service is required by the web implementation.

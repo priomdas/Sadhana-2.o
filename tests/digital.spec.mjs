@@ -17,11 +17,11 @@ test('private opt-in is independent of sync and offers no web tracker',async({pa
  await expect(page.locator('.dw-invite')).toContainText('Android');
  await expect(page.locator('.dw-insights')).toHaveCount(0);
  await page.getByRole('button',{name:'Privacy & sharing'}).click();
- await expect(page.locator('.dw-share')).toContainText('verified adult');
+ await expect(page.locator('.dw-share')).toContainText('No connected device');
  await expect(page.locator('.dw-share input')).toHaveCount(0);
 });
 for(const mode of ['simple','advanced'])test('personal usage periods and preview in '+mode,async({page})=>{
- const state=await sample(page,{mode});
+ const state=await sample(page,{mode,eligible:false});
  await page.goto('/#digital');
  await expect(page.locator('.dw-plot i')).toHaveCount(7);
  await page.getByRole('button',{name:'Last 30 days'}).click();

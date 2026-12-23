@@ -9,7 +9,7 @@ const bob='22222222-2222-4222-8222-222222222222';
 const admin='44444444-4444-4444-8444-444444444444';
 const mentor='33333333-3333-4333-8333-333333333333';
 const superAdmin='55555555-5555-4555-8555-555555555555';
-async function setup(t) {
+async function setup(t,legacy=false) {
  const db=new PGlite();
  t.after(()=>db.close());
  await db.exec(`
@@ -23,8 +23,8 @@ async function setup(t) {
   grant usage on schema auth to anon,authenticated;
   grant execute on function auth.uid() to anon,authenticated;
  `);
- for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql','202612220011_academic_visibility.sql','202612230012_smart_reporting.sql'])
-  await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+ for (const file of ['202612160001_workspace.sql','202612160002_connected.sql','202612160003_roles_progress.sql','202612170004_detailed_practice_reports.sql','202612170005_connected_notifications.sql','202612170006_member_directory_names.sql','202612180007_mentor_suggestions.sql','202612190008_generic_attendance.sql','202612200009_practice_accuracy.sql','202612220010_digital_wellbeing.sql','202612220011_academic_visibility.sql','202612230012_smart_reporting.sql','202612230013_voluntary_sharing.sql'])
+  if(!legacy||!file.startsWith('202612230013'))await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  for (const id of [alice,bob,mentor,admin]) await db.query('insert into auth.users(id,email) values ($1,$2)',[id,id+'@example.test']);
  return db;
 }
@@ -40,8 +40,8 @@ test('connection and role notifications are persistent and scoped to their recip
  const inbox=async(action='notifications',id=null)=>(await db.query('select public.sadhana_inbox($1,$2) as result',[action,id])).rows[0].result;
  await db.query("insert into public.sadhana_roles values ($1,'mentor','Mira')",[mentor]);
  await asUser(db,alice);
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
+ await rpc(db,'request',{id:mentor,name:'Alice'});
+ await rpc(db,'request',{id:mentor,name:'Alice'});
  const link=(await rpc(db,'view')).links[0].id;
  assert.equal((await inbox()).unread,0);
  await asUser(db,mentor);
@@ -74,8 +74,8 @@ test('mentor sharing requires approval, filters fields and is revoked immediatel
  const db=await setup(t);
  await db.query("insert into public.sadhana_roles values ($1,'mentor','Approved mentor'),($2,'admin','Admin')",[mentor,admin]);
  await asUser(db,alice);
- await assert.rejects(rpc(db,'request',{id:mentor,adult:false,name:'Alice'}),/insufficient_privilege/);
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice'});
+ await assert.rejects(rpc(db,'request',{id:bob,name:'Alice'}),/insufficient_privilege/);
+ await rpc(db,'request',{id:mentor,name:'Alice'});
  const link=(await rpc(db,'view')).links[0];
  await assert.rejects(rpc(db,'share',{id:link.id,summary:{rounds:3}}),/insufficient_privilege/);
  await asUser(db,bob);
@@ -103,7 +103,7 @@ test('mentor suggestions exclude only the caller’s pending and accepted mentor
  await db.query("insert into public.sadhana_roles values ($1,'mentor','Mira'),($2,'mentor','Mira')",[mentor,bob]);
  await asUser(db,alice);
  assert.deepEqual(new Set((await mentorView()).mentors.map(item=>item.id)),new Set([mentor,bob]));
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice',autoProgress:true,detailedProgress:true});
+ await rpc(db,'request',{id:mentor,name:'Alice',autoProgress:true,detailedProgress:true});
  const pending=await mentorView();
  assert.deepEqual(pending.mentors,[{id:bob,name:'Mira'}]);
  assert.equal(pending.links[0].status,'pending');
@@ -119,7 +119,7 @@ test('mentor suggestions exclude only the caller’s pending and accepted mentor
  assert.equal(connected.links[0].status,'approved');
  assert.equal(connected.links[0].detailedProgress,true);
 
- await rpc(db,'request',{id:bob,adult:true,name:'Alice'});
+ await rpc(db,'request',{id:bob,name:'Alice'});
  assert.deepEqual((await mentorView()).mentors,[]);
  await rpc(db,'revoke',{id:connected.links[0].id});
  assert.deepEqual((await mentorView()).mentors,[{id:mentor,name:'Mira'}]);
@@ -171,7 +171,7 @@ test('Super Admin manages multiple roles and progress stays within its permissio
  await save(db,'day:'+today,{arati:'Attended at home'},0);
  await save(db,'session:study',{date:today,kind:'study',minutes:22.5},0);
  await save(db,'journal:private',{body:'Private reflection'},0);
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice',autoProgress:true});
+ await rpc(db,'request',{id:mentor,name:'Alice',autoProgress:true});
  const link=(await rpc(db,'view')).links[0].id;
  await asUser(db,mentor);
  await assert.rejects(rpc(db,'mentor-progress',{id:link}),/insufficient_privilege/);
@@ -226,7 +226,7 @@ test('detailed reports use synced practice dates, exclude private content, and r
  await save(db,'seva:done',{date:today,minutes:5},0);
  await save(db,'seva:scheduled',{date:today,minutes:180,scheduled:true},0);
  await save(db,'journal:entry',{date:today,body:'PRIVATE'},0);
- await rpc(db,'request',{id:mentor,adult:true,name:'Alice',autoProgress:true});
+ await rpc(db,'request',{id:mentor,name:'Alice',autoProgress:true});
  const link=(await rpc(db,'view')).links[0].id;
 
  await asUser(db,bob);
@@ -271,7 +271,7 @@ test('detailed reports use synced practice dates, exclude private content, and r
  await assert.rejects(rpc(db,'mentor-practice-report',{id:link}),/insufficient_privilege/);
 
  await asUser(db,bob);
- await rpc(db,'request',{id:mentor,adult:true,name:'Bob',autoProgress:true,detailedProgress:true});
+ await rpc(db,'request',{id:mentor,name:'Bob',autoProgress:true,detailedProgress:true});
  const newLink=(await rpc(db,'view')).links[0].id;
  await asUser(db,mentor);
  await rpc(db,'approve',{id:newLink});
@@ -308,7 +308,8 @@ test('digital usage is device scoped, revisioned and shared through time-limited
  assert.equal((await call('days',{device,...range}))[0].metrics.screen,81);
  const scope={kind:'mentor',recipient:mentor,device,ending:today,span:7,ongoing:true,expires:end,fields:['screen'],apps:[]};
  const mr={kind:'mentor',id:link,...range},ar={kind:'admin',id:alice,...range};
- await assert.rejects(call('preview',scope));
+ assert.equal((await call('preview',scope)).screen,81);
+ assert.ok((await call('state')).recipients.some(r=>r.id===mentor));
  await assert.rejects(call('grant',{...scope,fields:['apps'],apps:['org.one']}));
  for(const id of [mentor,admin,bob]){
   await asUser(db,id);
@@ -317,7 +318,7 @@ test('digital usage is device scoped, revisioned and shared through time-limited
   await assert.rejects(call('enable',{owner_id:alice,on:true}));
  }
  await db.exec('reset role');
- await db.query("insert into sadhana_private.digital_adults values ($1,now()+interval '60 days')",[alice]);
+ assert.equal((await db.query('select count(*)::int as n from sadhana_private.digital_adults')).rows[0].n,0);
  await asUser(db,alice);
  const grant=async spec=>call('grant',{...spec,preview:await call('preview',spec)});
  await grant(scope);
@@ -447,4 +448,17 @@ test('smart ranges preserve coverage and recheck consent and role on every read'
  await assert.rejects(rpc(db,'admin-practice-report',{...args,id:alice,span:367}));
  await db.exec("reset role");await db.query("delete from public.sadhana_roles where role='admin'");await asUser(db,admin);
  await assert.rejects(rpc(db,'admin-practice-report',{...args,id:alice}));
+});
+
+test('voluntary sharing upgrade never reopens inactive grants or closes new grants on rerun',async t=>{
+ const db=await setup(t,true);
+ const migration=await readFile(new URL('../supabase/migrations/202612230013_voluntary_sharing.sql',import.meta.url),'utf8');
+ const device=(await db.query("insert into sadhana_private.digital_devices(owner_id,label) values ($1,'Phone') returning device",[alice])).rows[0].device;
+ await db.query("insert into sadhana_private.digital_permissions(owner_id,recipient,kind,device,span,ending,expires,ongoing,fields,apps) values ($1,$2,'admin',$3,7,current_date,current_date+5,true,array['screen'],'{}')",[alice,admin,device]);
+ const active=async()=> (await db.query('select expires>=current_date as active from sadhana_private.digital_permissions')).rows[0].active;
+ await db.exec(migration);
+ assert.equal(await active(),false);
+ await db.exec('update sadhana_private.digital_permissions set expires=current_date+5');
+ await db.exec(migration);
+ assert.equal(await active(),true);
 });

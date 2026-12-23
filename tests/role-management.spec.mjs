@@ -76,12 +76,12 @@ test('mentor suggestions disappear after the last new mentor is requested with c
  await suggestions.getByRole('button',{name:'Request connection'}).click();
  const dialog=page.getByRole('dialog',{name:'Request connection'});
  const send=dialog.getByRole('button',{name:'Send request'});
- await dialog.getByRole('checkbox',{name:/18 or older/}).check();
+ await expect(dialog.getByRole('checkbox')).toHaveCount(1);
  await expect(send).toBeDisabled();
  await dialog.getByRole('checkbox',{name:/I agree to share/}).check();
  await send.click();
  await expect(page.getByText('Request sent.')).toBeVisible();
- expect(request).toMatchObject({id:'mentor-1',adult:true,autoProgress:true,detailedProgress:true});
+ expect(request).toMatchObject({id:'mentor-1',autoProgress:true,detailedProgress:true});
  await expect(suggestions).toHaveCount(0);
  await expect(connections.getByText('Request pending')).toBeVisible();
  await page.reload();

@@ -73,7 +73,7 @@ values ('00000000-0000-0000-0000-000000000000', 'super_admin', 'Display name');
 
 In `/#admin`, Admins can search **Member progress** by email or user ID. Super Admins use **Users and roles**, where they can also grant or remove Admin and Mentor independently. **View progress** opens a weekly (7-day) or monthly (30-day) report with a selectable end date, activity chart, daily breakdown and **Print / PDF**. Reports use synced practice records and the member's configured time zone, with the viewer's time zone as fallback. Detailed report reads and role changes enter the audit log.
 
-Mentor Connect lists existing connections and pending requests first. **Suggested mentors** appears when new mentors are available. Adults can review report sharing before sending a request. Mentors get access after acceptance. In **Manage connection**, devotees can adjust report sharing or remove a connection. **Share weekly totals** sends an optional manual snapshot. Both reporting paths exclude journals, personal notes, and raw workspace documents.
+Mentor Connect lists existing connections and pending requests first. **Suggested mentors** appears when new mentors are available. Members can review report sharing before sending a request. Mentors get access after acceptance. In **Manage connection**, devotees can adjust report sharing or remove a connection. **Share weekly totals** sends an optional manual snapshot. Both reporting paths exclude journals, personal notes, and raw workspace documents.
 
 For an existing deployment with migration 003 applied, run `supabase/migrations/202612170004_detailed_practice_reports.sql` before deploying the detailed report UI.
 
