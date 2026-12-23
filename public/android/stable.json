@@ -1,0 +1,31 @@
+{
+    "schema":  1,
+    "applicationId":  "app.sadhana.practice",
+    "channel":  "stable",
+    "versionCode":  40011,
+    "versionName":  "4.0.0",
+    "minimumVersionCode":  1,
+    "date":  "2026-12-23T18:03:20Z",
+    "importance":  "optional",
+    "minSdk":  26,
+    "bytes":  11695989,
+    "sha256":  "1ef78cb16c61cfbbbf00302f1fa79c7ae01c2ff1e7a4ab8e7be12062fec1d20d",
+    "url":  "https://github.com/priomdas/Sadhana-2.o/releases/download/android-stable-40011/Sadhana-40011.apk",
+    "notes":  {
+                  "en":  [
+                             "Log daily practice, count Japa rounds and review your progress in Simple or Advanced Mode.",
+                             "Track screen time on Android with optional Usage Access and sharing controls.",
+                             "Check for signed Android updates in My Account → Help \u0026 guided setup."
+                         ],
+                  "bn":  [
+                             "দৈনিক সাধনা লিখুন, জপ গুনুন এবং সিম্পল বা অ্যাডভান্সড মোডে অগ্রগতি দেখুন।",
+                             "চাইলে Usage Access দিয়ে স্ক্রিন টাইম দেখুন এবং কোন তথ্য শেয়ার করবেন তা বেছে নিন।",
+                             "আপডেট খুঁজতে My Account → Help \u0026 guided setup খুলুন।"
+                         ],
+                  "hi":  [
+                             "दैनिक साधना दर्ज करें, जप गिनें और सिंपल या एडवांस्ड मोड में प्रगति देखें।",
+                             "इच्छा हो तो Usage Access देकर स्क्रीन टाइम देखें और चुनें कि क्या साझा करना है।",
+                             "अपडेट के लिए My Account → Help \u0026 guided setup खोलें।"
+                         ]
+              }
+}
