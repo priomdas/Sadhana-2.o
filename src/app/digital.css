@@ -65,3 +65,18 @@
  .dw-select .tabs{align-self:end}
  .dw-hero{justify-content:center;gap:48px}
 }
+
+.dw-native{display:grid;gap:12px;justify-items:start}
+.dw-native .v3-toggle{width:100%}
+.dw-native p{line-height:1.65;margin:0}
+.dw-app-icon{width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-inline-end:8px}
+.dw-apps strong{display:flex;align-items:center}
+.dw-app-icon{flex:none}
+.dw-apps .dw-initial{display:inline-grid;place-items:center;background:var(--active);color:var(--accent);font-size:.86rem}
+.dw-apps strong{overflow-wrap:anywhere;min-width:0}
+.dw-hours>div{display:grid;grid-template-columns:4em 1fr 6em;align-items:center;gap:6px;padding:5px 0}
+.dw-hours progress{width:100%;height:10px;accent-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ .dw-native,.dw-plot,.dw-apps{animation:dw-in .22s ease-out}
+ @keyframes dw-in{from{opacity:.5;transform:translateY(3px)}}
+}

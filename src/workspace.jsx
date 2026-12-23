@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {restFor as nativeRest} from './rest.mjs';
+import {usage,refreshUsage,setBedtimes} from './digital-client';
 import {archived,withoutArchived,tracking} from './academic-model.mjs';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Leaf, Bell, BookOpen, CalendarDays, ChartNoAxesColumnIncreasing, Check, ChevronRight, CircleHelp, Compass, Ellipsis, GraduationCap, HandHeart, Heart, House, LayoutGrid, NotebookPen, PanelLeftClose, PanelLeftOpen, Settings2, ShieldCheck, Timer, Trophy, UserRound, Users, X } from 'lucide-react';
-import { attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
+import { shift, attendance, chantingPeriod, clock, dayKey, dateLabel, defaultPrefs, doc, id, summary, tr } from './model.mjs';
 import { translate } from './localization.mjs';
 import { Field, Language, Loading, Lotus, Modal, SectionGuidesVisible } from './ui';
 import { detailsFor, widgetLabels } from './personalization.mjs';
@@ -62,7 +64,32 @@ export default function Workspace() {
 
 function SignedInWorkspace({storage}) {
  const {docs,update:writeDocs,account,status}=storage;
+ useEffect(()=>{
+  const native=usage(),id=account.user.id
+  if(!native)return
+  let mounted=true
+  const refresh=async()=>{
+   try{
+    await native(id,'return')
+    if(!mounted)return
+    const info=await refreshUsage(id)
+    if(mounted)window.dispatchEvent(new CustomEvent('usage-updated',{detail:{id,info}}))
+   }catch{}
+  }
+  refresh()
+  window.addEventListener('usage-resume',refresh)
+  window.addEventListener('online',refresh)
+  return ()=>{mounted=false;window.removeEventListener('usage-resume',refresh);window.removeEventListener('online',refresh)}
+ },[account.user.id])
  const ready=storage.ready&&storage.hydrated;
+ useLayoutEffect(()=>{
+  if(!ready||!usage())return
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+  const now=dayKey(Date.now(),zone)
+  const beds=[-2,-1,0,1].map(offset=>nativeRest(docs,shift(now,offset),zone).bedAt).filter(Number.isFinite)
+  setBedtimes(account.user.id,beds)
+  return ()=>setBedtimes(account.user.id,null)
+ },[ready,docs,account.user.id])
  const basePrefs=withoutArchived({...defaultPrefs,...docs['prefs:main']},archived(docs).map(a=>a.key));
  const experience=experienceFor(docs);
  const simple=experience.mode==='simple';

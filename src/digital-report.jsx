@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import {useText} from './ui';
 import {durationText} from './essential';
-import {digital,useDigitalFlag} from './digital-client';
+import {personalDevice,digital,useDigitalFlag} from './digital-client';
 import {aggregate,fields} from './digital-model.mjs';
 import {totalDates} from './model.mjs';
 
@@ -18,7 +18,7 @@ export function DigitalReport({data,lang,personal=false}){
   {data.goal?.days>0&&<div><dt>{t('Goal consistency')}</dt><dd>{n(data.goal.met)} / {n(data.goal.days)}</dd></div>}
   {data.daily?.map(row=><div key={row.date}><dt>{row.date}{!row.complete?' · '+t('Partial'):''}</dt><dd>{time(row.screen)}</dd></div>)}
   {data.apps?.map((app,i)=><div key={i}><dt>{app.name}{app.category?' · '+t(app.category):''}</dt><dd>{time(app.minutes)}</dd></div>)}</dl>
-  <small>{t('Days with data')} {n(data.coverage)} / {n(totalDates(data.from,data.to).length)} · {t('Last sync')} {new Date(data.synced).toLocaleString(lang)}</small>
+  <small>{t('Days with data')} {n(data.coverage)} / {n(totalDates(data.from,data.to).length)} {data.synced&&<>· {t('Last sync')} {new Date(data.synced).toLocaleString(lang)}</>}</small>
  </section>;
 }
 
@@ -30,7 +30,7 @@ export function PersonalDigital({user,from,to,lang}){
   let active=true;
   if(on&&from&&to&&from<=to&&totalDates(from,to).length<=30){
    digital(user,'state').then(async state=>{
-    const device=state.devices.find(v=>v.synced);
+    const device=personalDevice(state);
     if(!device||!active)return;
     const rows=await digital(user,'days',{device:device.device,from,to});
     if(!active||!rows.length)return;

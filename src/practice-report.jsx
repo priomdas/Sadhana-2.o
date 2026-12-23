@@ -7,7 +7,7 @@ import { Printer } from 'lucide-react';
 import { isAttended, dateLabel } from './model.mjs';
 import { Stats } from './practice';
 import { ActivityChart, summarizePractice } from './reports';
-import { Empty, ErrorMessage, Field, Loading, Lotus, Modal, Tabs } from './ui';
+import { Empty, ErrorMessage, Field, Loading, Lotus, Modal, Tabs, useText } from './ui';
 
 const periodOptions=[[7,'Weekly'],[30,'Monthly']];
 const chartMetrics={count:'Japa rounds',reading:'Grantha reading',study:'Study',hearing:'Lecture hearing',seva:'Seva'};
@@ -32,6 +32,7 @@ function PracticeTable({rows,fields,lang,label}) {
 }
 
 export default function ProgressReport({load,userId,subject,mode,zone,lang,close}) {
+ const t=useText();
  const [days,setDays]=useState(7);
  const [end,setEnd]=useState('');
  const [response,setResponse]=useState(null);
@@ -95,6 +96,7 @@ export default function ProgressReport({load,userId,subject,mode,zone,lang,close
    </div>}
    {error?<ErrorMessage action={<button className="secondary" onClick={()=>setRetry(value=>value+1)}>Try again</button>}>{error}</ErrorMessage>:!data?<Loading label="Loading practice progress…"/>:<>
     <p className="muted">{dateRange}</p>
+    {!data.digital&&<small className="muted no-print">{t('Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.')}</small>}
     {rows?<>
      <Stats items={stats}/>{academic}<DigitalReport data={data.digital} lang={lang}/>
      {totals.recorded===0?<Empty title="No synced practice records in this period" description="Choose an earlier end date or check again after the user’s records sync."/>:<>

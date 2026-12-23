@@ -3,14 +3,14 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal,flushSync} from 'react-dom';
 import {ArrowLeft,ArrowRight,Printer,SlidersHorizontal,BookOpen,BookmarkPlus} from 'lucide-react';
 import {dateLabel,formatTime,id,list,shift} from './model.mjs';
-import {digital} from './digital-client';
+import {personalDevice,digital} from './digital-client';
 import {buildLabel} from './release.mjs';
 import {Field,Modal,Lotus,useText} from './ui';
 import {periods,rangeFor,moveRange,personalSource,sharedSource,measure,available,defaults,essential,preset,standard,formatOptions} from './smart-report.mjs';
 
 async function deviceRows(user,r){
  const state=await digital(user,'state');
- const device=state.enabled&&state.devices?.find(item=>item.synced);
+ const device=personalDevice(state);
  if(!device)return [];
  const result=[];
  for(let from=r.from;from<=r.to;from=shift(from,62)){
@@ -152,7 +152,15 @@ function Builder({close,docs,prefs,update,user,today,subjects,load,mode='persona
   <Field label="Report template"><select value={selectedTemplate} onChange={e=>template(e.target.value)}>
    <option value="">{t('Custom report')}</option>{defaults.map((d,i)=><option key={d} value={'preset:'+i}>{t(d)}</option>)}
    {templates.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-  {people.length===1&&<Tick label={t('Include available Digital Wellbeing data')} on={digitalOn} change={v=>{include(v);selectTemplate('')}}/>}
+  {people.length===1&&<section className="sr-screen">
+   <strong>{t('Screen time')}</strong>
+   <Tick label={t('Include available Digital Wellbeing data')} on={digitalOn} change={v=>{
+    include(v);selectTemplate('')
+    if(v)choose(old=>flip(old,['screen','shared:screen','shared:average'],true))
+   }}/>
+   {remote&&!digitalOn&&<small>{t('Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.')}</small>}
+   {digitalOn&&active?.current&&<small role="status">{metrics.some(m=>['Digital Wellbeing','App usage'].includes(m.category))?t('Choose more activity and app details in Customize report.'):t(remote?'Screen time requires synced data and separate permission for this exact period. Check Digital Wellbeing → Privacy & sharing.':'No screen time records for these dates. Check Usage Access and refresh Digital Wellbeing.')}</small>}
+  </section>}
   {remote&&digitalOn&&<small>{t('Opening a report may use a one-time grant. Printing requires a fresh check.')}</small>}
   {!valid?<p role="alert">{t('Choose up to 366 days ending no later than today.')}</p>:active?.error?<p role="alert">{t('Report unavailable. Check access, dates and connection.')} <button className="secondary" onClick={()=>refresh(v=>v+1)}>{t('Retry')}</button> <button className="secondary" onClick={reset}>{t('Reset to default')}</button></p>:!active?<p role="status">{t('Loading report…')}</p>:<>
    <details className="sr-choices"><summary>{t('Customize report')} · {chosen.length}</summary>

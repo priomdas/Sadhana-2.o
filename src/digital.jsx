@@ -5,7 +5,8 @@ import {Lotus,PageTop,Ring,Tabs,useText} from './ui';
 import {studyVisible,dateLabel,totalDates,shift} from './model.mjs';
 import {essentialReport} from './essential-model.mjs';
 import {durationText} from './essential';
-import {digital} from './digital-client';
+import {AndroidUsage,deviceText} from './android-usage';
+import {digital,usage,refreshUsage} from './digital-client';
 import {categories,aggregate,platform,fields} from './digital-model.mjs';
 import {DigitalReport} from './digital-report';
 
@@ -60,7 +61,23 @@ function Balance({docs,prefs,from,to,today,screen,time}){
 
 function Insights({rows,previous,state,span,from,to,docs,prefs,today}){
  const t=useText(),lang=prefs.language,n=v=>Number(v).toLocaleString(lang),time=v=>durationText(v??null,lang,t);
+ const [icons,setIcons]=useState({})
  const a=aggregate(rows,state.options),prior=aggregate(previous);
+ const ids=JSON.stringify(a.apps.map(app=>app.id))
+ useEffect(()=>{
+  if(!state.local||!state.localSelected)return
+  let active=true
+  setIcons({})
+  const packages=JSON.parse(ids)
+  async function loadIcons(){
+   for(let i=0;active&&i<packages.length;i+=20){
+    const batch=await usage()(state.user,'icons',{ids:packages.slice(i,i+20)})
+    if(active)setIcons(old=>({...old,...batch}))
+   }
+  }
+  loadIcons().catch(()=>{})
+  return ()=>{active=false}
+ },[ids,state.localSelected,state.user])
  const dates=totalDates(from,to);
  const peak=Math.max(1,...rows.map(r=>r.metrics.screen||0));
  const target=state.options.limit;
@@ -81,6 +98,10 @@ function Insights({rows,previous,state,span,from,to,docs,prefs,today}){
     </div>
    </div>
    <p>{t('Screen time measures interactive minutes. Averages use complete days. The ring compares the total with your target or the full period.')}</p>
+   {state.localSelected&&<p>{deviceText(lang,'Estimates in device time. Morning 05–09, late night 22–05, bedtime uses the preceding hour when available.','ফোনের স্থানীয় সময় অনুযায়ী আনুমানিক হিসাব। সকাল ৫–৯, রাত ১০–ভোর ৫, তথ্য থাকলে শোয়ার আগের এক ঘণ্টা।','फ़ोन के स्थानीय समय के अनुमान। सुबह ५–९, रात १०–सुबह ५, उपलब्ध होने पर सोने से पहले का घंटा।')}</p>}
+   {span===1&&rows[0]?.hours&&<details><summary>{deviceText(lang,'Hourly screen time','ঘণ্টাভিত্তিক স্ক্রিন টাইম','प्रति घंटा स्क्रीन समय')}</summary>
+    <div className="dw-hours">{rows[0].hours.map((v,i)=>v==null?null:<div key={i}><span>{n(i)}:00</span><progress aria-label={n(i)+':00'} max={Math.max(60,v)} value={v}/><small>{time(v)}</small></div>)}</div>
+   </details>}
    {span>1&&<div className="dw-plot" style={{'--days':span}}>{dates.map(d=>{
     const row=rows.find(r=>r.date===d);
     const value=row?.metrics.screen;
@@ -101,7 +122,7 @@ function Insights({rows,previous,state,span,from,to,docs,prefs,today}){
   <div className="dw-columns"><section className="v3-panel dw-apps"><h2>{t('Most used apps')}</h2>
    <p>{t('App foreground minutes may overlap. Percentages use recorded app minutes only.')}</p>
    {!a.apps.length&&<p>{t('Not recorded')}</p>}
-   {a.apps.map(app=><div key={app.id}><strong>{app.name}</strong><span>{time(app.minutes)}{span===1&&state.options.limits?.[app.id]?' / '+time(state.options.limits[app.id]):''}</span>
+   {a.apps.map(app=><div key={app.id}><strong>{state.localSelected&&(icons[app.id]?<img alt="" className="dw-app-icon" src={icons[app.id]}/>:<span aria-hidden="true" className="dw-app-icon dw-initial">{app.name.slice(0,1).toUpperCase()}</span>)}{app.name}</strong><span>{time(app.minutes)}{span===1&&state.options.limits?.[app.id]?' / '+time(state.options.limits[app.id]):''}</span>
     <progress aria-label={app.name} value={app.minutes} max={a.appTotal||1}/>
     <small>{t(state.options.categories?.[app.id]||'Other')}</small><small>{a.appTotal?n(Math.round(app.minutes*100/a.appTotal))+'%':'—'}</small></div>)}
   </section>
@@ -171,39 +192,61 @@ function Sharing({state,device,apps,span,to,user,lang,save,busy,today}){
 }
 
 export default function Digital(props){
- return <DigitalPage key={props.user.id} {...props}/>;
+ return <DigitalPage key={props.user.id+':'+props.route} {...props}/>;
 }
 function DigitalPage({user,prefs,today,route,go,docs}){
  const t=useText(),privacy=route==='digital-privacy',lang=prefs.language;
  const [state,setState]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[confirm,setConfirm]=useState('');
  const [selected,setSelected]=useState(''),[span,setSpan]=useState(7),[to,setTo]=useState(today);
  const [result,setResult]=useState(null),[refresh,setRefresh]=useState(0),[retry,setRetry]=useState(0);
+ const [waiting,wait]=useState(false)
  const device=state?.devices.find(d=>d.device===selected)||state?.devices[0];
+ const limitDate=device?.local?state.local.today:today
  const from=shift(to,1-span);
  const key=JSON.stringify([device?.device,to,span,refresh]);
  const active=key===result?.key?result:null;
  const rows=active?.rows.filter(r=>r.date>=from)||[];
  const apps=aggregate(rows).apps;
  const previous=active?.rows.filter(r=>r.date<from)||[];
- const load=()=>digital(user.id,'state');
+ const load=async()=>{
+  const s=await digital(user.id,'state')
+  if(s.local&&!privacy&&(s.local.tracking||s.local.count)){
+   s.devices.unshift({device:'local',label:deviceText(lang,'This phone','এই ফোন','यह फ़ोन'),local:true,connected:s.local.tracking,synced:s.devices.find(d=>d.device===s.local.device)?.synced})
+   s.user=user.id
+  }
+  return s
+ }
+ const reload=async()=>{
+  const info=await refreshUsage(user.id)
+  wait(!!info?.waiting)
+  setRetry(v=>v+1);setRefresh(v=>v+1)
+ }
+ useEffect(()=>{
+  if(!usage())return
+  const receive=e=>{if(e.detail.id===user.id){wait(!!e.detail.info?.waiting);setRetry(v=>v+1);setRefresh(v=>v+1)}}
+  window.addEventListener('usage-updated',receive)
+  reload().catch(()=>{})
+  return ()=>window.removeEventListener('usage-updated',receive)
+ },[user.id,privacy])
+ const readable=device?.local||device?.synced;
  useEffect(()=>{
   let current=true;
-  load().then(s=>{if(current)setState(s)},()=>{if(current)setMessage('Unavailable · Retry')});
+  load().then(s=>{if(current){if(!state&&s.devices[0]?.local)setTo(s.local.today);setState(s)}},()=>{if(current)setMessage('Unavailable · Retry')});
   return ()=>{current=false};
- },[user.id,retry]);
+ },[user.id,retry,privacy]);
  useEffect(()=>{
-  if(!state?.enabled||!device?.synced)return;
+  if(!state?.enabled||!readable)return;
   let current=true;
   digital(user.id,'days',{device:device.device,from:shift(from,-span),to}).then(rows=>{
    if(current)setResult({key,rows});
   },()=>{if(current)setResult({key,rows:[],failed:true})});
   return ()=>{current=false};
- },[key,state?.enabled,device?.synced]);
+ },[key,state?.enabled,readable]);
  async function save(action,args){
   setBusy(true);setMessage('');
   try{
    await digital(user.id,action,args);
-   setConfirm('');setState(await load());setRefresh(v=>v+1);setMessage('Saved');
+   setConfirm('');setState(await load());if(usage())await reload();setRefresh(v=>v+1);setMessage('Saved');
   }catch{setMessage('Unavailable · Retry')}finally{setBusy(false)}
  }
  function confirmAction(id,label,action,args){
@@ -215,35 +258,36 @@ function DigitalPage({user,prefs,today,route,go,docs}){
   <label>{t('Device')}<select value={device.device} onChange={e=>{setSelected(e.target.value);setConfirm('')}}>
    {state.devices.map(d=><option key={d.device} value={d.device}>{d.label} · {d.device.slice(0,6)}</option>)}
   </select></label>
-  <label>{t('Period ending')}<input type="date" value={to} max={today} onChange={e=>{if(e.target.value&&e.target.value<=today)setTo(e.target.value)}}/></label>
+  <label>{t('Period ending')}<input type="date" value={to} max={limitDate} onChange={e=>{if(e.target.value&&e.target.value<=limitDate)setTo(e.target.value)}}/></label>
   <Tabs label="Period" value={span} set={setSpan} options={[...(privacy?[]:[[1,'Daily']]),[7,'Last 7 days'],[30,'Last 30 days']]}/>
   <small>{t(device.connected?'Connected device':'Disconnected')} · Android · {t('Last sync')} {device.synced?new Date(device.synced).toLocaleString(lang):'—'}</small>
   <small>{from} – {to}</small>
-  {!privacy&&<button className="clean-link no-print" onClick={()=>{setRetry(v=>v+1);setRefresh(v=>v+1)}}>{t('Refresh reports')}</button>}
+  {!privacy&&<button className="clean-link no-print" onClick={()=>reload().catch(()=>setMessage("Unavailable · Retry"))}>{t('Refresh reports')}</button>}
  </section>;
  return <div className="dw-page v3-essential">
   {privacy&&<button className="clean-link no-print" onClick={()=>go(state?.enabled?'digital':'privacy')}>{t('Back')}</button>}
   <PageTop title={privacy?'Digital Wellbeing Privacy':'Digital Wellbeing'} action={!privacy&&<button className="secondary no-print" onClick={()=>go('digital-privacy')}><ShieldCheck size={17}/>{t('Privacy & sharing')}</button>}/>
   {!state&&!message&&<p role="status">{t('Loading…')}</p>}
   {message&&<div role="status" className="dw-status no-print">{message==='Saved'?t(message):<button className="secondary" onClick={()=>{setMessage('');setRetry(v=>v+1)}}>{t(message)}</button>}</div>}
-  {state&&!state.enabled&&!privacy&&<Invitation connected={false}/>}
+  {state&&!state.enabled&&!privacy&&!state.local&&<Invitation connected={false}/>}
   {state&&(privacy||!state.enabled)&&<section className="v3-panel">
    <Switch label="Digital Wellbeing" checked={state.enabled} disabled={busy} change={on=>save('enable',{on})}/>
    <p>{t('Requires Android for tracking. Turning off stops sync and revokes sharing. Saved records stay private.')}</p>
    <Switch label="Sync device usage" checked={state.syncing} disabled={busy||!state.enabled} change={on=>save('sync',{on})}/>
    <p>{t('Turning off sync stops uploads. Saved reports and existing permissions remain until revoked or deleted.')}</p>
   </section>}
-  {state?.enabled&&!privacy&&!device&&<button className="clean-link no-print" onClick={()=>setRetry(v=>v+1)}>{t('Refresh reports')}</button>}
+  {state?.enabled&&!privacy&&!device&&!state.local&&<button className="clean-link no-print" onClick={()=>setRetry(v=>v+1)}>{t('Refresh reports')}</button>}
+  {state?.local&&(state.enabled||privacy)&&<AndroidUsage user={user.id} {...{state,lang,privacy,waiting}} refresh={reload}/>}
   {selector}
-  {state?.enabled&&device?.synced&&!active&&<p role="status">{t('Loading…')}</p>}
+  {state?.enabled&&readable&&!active&&<p role="status">{t('Loading…')}</p>}
   {active?.failed&&<button className="secondary" onClick={()=>setRefresh(v=>v+1)}>{t('Unavailable · Retry')}</button>}
   {state?.enabled&&!privacy&&<>
-   {!device?.synced?<Invitation connected={device?.connected}/>:active&&!active.failed&&(rows.length?<><Insights {...{rows,previous,state,span,from,to,docs,prefs,today}}/>
+   {!readable?(state.local?null:<Invitation connected={device?.connected}/>):active&&!active.failed&&(rows.length?<><Insights state={{...state,localSelected:device.local}} {...{rows,previous,span,from,to,docs,prefs,today}}/>
     <button className="secondary no-print" onClick={()=>window.print()}><Printer size={16}/>{t('Print / PDF')}</button></>:<p>{t('No recorded usage for these dates.')}</p>)}
    <Goals key={JSON.stringify(state.options)} options={state.options} {...{apps,save,busy}}/>
   </>}
   {privacy&&state&&<>
-   {state.enabled&&<Sharing key={key} {...{state,device,apps,span,to,user,lang,save,busy,today}}/>}
+   {state.enabled&&!state.offline&&<Sharing key={key} {...{state,device,apps,span,to,user,lang,save,busy,today}}/>}
    <section className="v3-panel"><h2>{t('Manage data')}</h2>
     <p>{t('Disconnecting stops uploads and revokes this device’s shares. Deletion removes all device reports, goals and permissions. Access logs remain until account deletion.')}</p>
     {state.enabled&&device?.connected&&confirmAction(device.device,'Disconnect device','disconnect',{device:device.device})}

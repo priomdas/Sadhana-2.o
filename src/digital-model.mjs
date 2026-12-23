@@ -5,6 +5,13 @@ export function platform(host){
  if(host.SadhanaNative?.version===1&&host.SadhanaNative?.usageAccess===true&&host.SadhanaNative?.platform==='android')return 'Android companion';
  return host.navigator.standalone||host.matchMedia?.('(display-mode: standalone)').matches?'Installed web app':'Web browser';
 }
+const commonNames={'com.google.android.youtube':'YouTube','com.instagram.android':'Instagram','com.facebook.katana':'Facebook','com.facebook.orca':'Messenger','com.whatsapp':'WhatsApp','com.android.chrome':'Chrome'}
+export function displayApp(app){
+ if(app.name&&app.name!==app.id)return app
+ const parts=String(app.id).split('.').filter(s=>!['com','org','net','android','app','mobile'].includes(s))
+ const word=parts.at(-1)||'App'
+ return {...app,name:commonNames[app.id]||word.charAt(0).toUpperCase()+word.slice(1).replaceAll('_',' ')}
+}
 export function aggregate(rows,options={}){
  const apps=new Map();
  const sum=values=>values.length?values.reduce((a,b)=>a+b,0):null;
@@ -14,7 +21,7 @@ export function aggregate(rows,options={}){
  }
  const complete=rows.filter(r=>r.metrics.complete&&Number.isFinite(r.metrics.screen));
  for(const row of rows)for(const app of row.apps){
-  apps.set(app.id,{...app,minutes:(apps.get(app.id)?.minutes||0)+app.minutes});
+  apps.set(app.id,{...displayApp(app),minutes:(apps.get(app.id)?.minutes||0)+app.minutes});
  }
  const list=[...apps.values()].sort((a,b)=>b.minutes-a.minutes);
  return {...totals,apps:list,appTotal:sum(list.map(a=>a.minutes)),days:complete.length,

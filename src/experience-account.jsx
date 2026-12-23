@@ -165,7 +165,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    })}
     <li><label className="v3-toggle"><span className="hub-mark"><Smartphone size={19}/></span>
      <span><strong>{t('Digital Wellbeing')}</strong><small>{t('Requires Android for tracking. Turning off stops sync and revokes sharing. Saved records stay private.')}</small></span>
-     <input type="checkbox" role="switch" checked={digital.on} disabled={digital.busy} onChange={e=>digital.toggle(e.target.checked)}/>
+     <input type="checkbox" role="switch" checked={digital.on} disabled={digital.busy} onChange={async e=>{const on=e.target.checked;if(await digital.toggle(on)&&on&&window.SadhanaNative?.usage)go("digital")}}/>
     </label>{digital.failed&&<button className="clean-link" onClick={digital.retry}>{t('Unavailable · Retry')}</button>}</li>
    </ul>
   </>}

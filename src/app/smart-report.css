@@ -60,3 +60,6 @@
  .smart-print .sr-preview footer{display:block;margin-top:4mm}
  .smart-print .sr-preview small{display:block}
 }
+
+.sr-screen{display:grid;gap:4px;border-inline-start:3px solid var(--accent);padding:4px 14px}
+.sr-screen small{line-height:1.6}

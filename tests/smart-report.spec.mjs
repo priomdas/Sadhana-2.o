@@ -51,6 +51,7 @@ test('advanced personal builder only lists real digital records and keeps notes 
  [{date:today,metrics:{screen:0,complete:true},apps:[{id:'abc',name:'Books',minutes:0}]}]:{enabled:true,devices:[{device:'test',synced:'yesterday'}]}}));
  const dlg=await builder(page,'analytics');
  await dlg.getByLabel('Include available Digital Wellbeing data').check();
+ await expect(dlg.locator('.sr-preview')).toContainText('Daily screen time');
  await dlg.locator('.sr-choices summary').click();
  await dlg.getByRole('button',{name:'Select all'}).click();
  await expect(dlg.locator('.sr-preview')).toContainText('Books');
@@ -68,7 +69,7 @@ for(const role of ['mentor','admin'])test(role+' rejects revoked preview export 
   if(action.endsWith('practice-report')){
    if(revoked)return route.fulfill({status:403,json:{error:'Denied'}});
    const from=shift(args.end,1-args.span);
-   return route.fulfill({json:{from,to:args.end,schema:36,rows:totalDates(from,args.end).map(date=>({date,count:3,aratiStatus:'Attended'}))}});
+   return route.fulfill({json:{from,to:args.end,schema:36,digital:args.includeDigital?{from,to:args.end,coverage:1,screen:90}:undefined,rows:totalDates(from,args.end).map(date=>({date,count:3,aratiStatus:'Attended'}))}});
   }
   return route.fulfill({json:{roles:[role],groups:[],mentors:[],links:[{id:'m',name:'Mira',mine:false,status:'approved',autoProgress:true,detailedProgress:true}]}});
  });
@@ -80,6 +81,12 @@ for(const role of ['mentor','admin'])test(role+' rejects revoked preview export 
  const d=page.locator('.smart-dialog');
  await expect(d.locator('.sr-preview')).toContainText(role==='admin'?'42':'21');
  await expect(d.locator('.sr-preview')).not.toContainText('Study time');
+ if(role==='mentor'){
+  await expect(d.locator('.sr-screen')).toContainText('separate permission')
+  await d.getByLabel('Include available Digital Wellbeing data').check()
+  await expect(d.locator('.sr-preview')).toContainText('Total screen time')
+  await expect(d.locator('.sr-preview')).not.toContainText('Daily screen time')
+ }
  revoked=true;
  await d.locator('.sr-print').click();
  await expect(d.getByRole('alert')).toBeVisible();
