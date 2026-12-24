@@ -27,7 +27,7 @@ export async function POST(request) {
      typeof id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)||
      (includeDigital!==undefined&&typeof includeDigital!=='boolean'))return json({error:'Invalid report.'},400);
  }
- const inbox=['notifications','notification-read'].includes(body.action);
+ const inbox=['notifications','notification-read','notification-all','notification-archive'].includes(body.action);
  const result=inbox
   ?await client.rpc('sadhana_inbox',{action:body.action,notification_id:body.args?.id??null})
   :body.action==='member-directory'

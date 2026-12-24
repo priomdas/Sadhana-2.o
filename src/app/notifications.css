@@ -111,3 +111,19 @@
   .notification-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .notification-hours button { grid-column: 1 / -1; }
 }
+
+.gentle-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+.gentle-panel h2,.gentle-panel p{margin:0}
+.gentle-line,.gentle-switch{display:flex;align-items:center;gap:10px;min-height:44px;flex-wrap:wrap}
+.gentle-line{border-block-start:1px solid var(--line);padding-top:10px;justify-content:space-between}
+.gentle-switch{flex:1 1 170px;font-weight:600;cursor:pointer}
+.gentle-switch input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.gentle-line select,.gentle-line input[type=time]{width:auto;max-width:100%;min-height:44px}
+.gentle-panel small,.gentle-panel p{color:var(--muted);line-height:1.6}
+.notification-copy small{white-space:normal;overflow-wrap:anywhere}
+.gentle-panel button{white-space:normal;height:auto;min-height:44px}
+
+.gentle-panel input[type=time],.gentle-panel select{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;padding:8px;font:inherit}
+.gentle-panel .gentle-switch{flex-wrap:nowrap;min-width:0}
+.gentle-switch input[type=checkbox]{flex:none}
+.gentle-panel .gentle-line .gentle-switch:only-child{font-weight:500}

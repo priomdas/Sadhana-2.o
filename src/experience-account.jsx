@@ -93,7 +93,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    <div>
     <Group title="Settings">
      <Row icon={Palette} label="Appearance & language" detail={t(prefs.theme)+' · '+({bn:'বাংলা',hi:'हिन्दी',en:'English'})[prefs.language]} onClick={()=>visit('appearance')}/>
-     <Row icon={Bell} label="Notifications" onClick={()=>go('notifications')}/>
+     <Row icon={Bell} label="Notifications" onClick={()=>go('notifications',window.Native?.alerts?{section:'Settings'}:{})}/>
      <Row icon={Accessibility} label="Accessibility" onClick={()=>visit('accessibility')}/>
      <Row icon={ShieldCheck} label="Data & privacy" onClick={()=>go('privacy')}/>
      <Row icon={UserRound} label="Account management" onClick={()=>go('account-settings')}/>

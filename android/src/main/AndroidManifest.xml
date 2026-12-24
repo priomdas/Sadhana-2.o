@@ -3,6 +3,9 @@
 <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
 <!-- Resolve labels and icons for launchable packages already present in usage reports. -->
 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 <queries>
  <intent>
   <action android:name="android.intent.action.MAIN"/>
@@ -10,6 +13,13 @@
  </intent>
 </queries>
 <application android:label="Sadhana" android:theme="@style/Main" android:icon="@mipmap/icon" android:usesCleartextTraffic="false" android:allowBackup="false">
+<meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false"/>
+<meta-data android:name="firebase_analytics_collection_enabled" android:value="false"/>
+<service android:name=".PushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
+<receiver android:name=".AlertAction" android:exported="false"><intent-filter>
+<action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+<action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+</intent-filter></receiver>
 <provider android:name=".UpdateProvider" android:authorities="app.sadhana.practice.update" android:exported="false" android:grantUriPermissions="true"/>
 <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

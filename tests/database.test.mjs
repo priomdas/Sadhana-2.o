@@ -462,3 +462,56 @@ test('voluntary sharing upgrade never reopens inactive grants or closes new gran
  await db.exec(migration);
  assert.equal(await active(),true);
 });
+
+test('Phase D private alerts, revocation, idempotency and scheduling',async t=>{
+ const db=await setup(t)
+ await db.exec('create role service_role')
+ await db.exec(await readFile(new URL('../supabase/migrations/202612240014_gentle_alerts.sql',import.meta.url),'utf8'))
+ const run=async(name,action,args={})=>(await db.query('select public.sadhana_'+name+'($1,$2) value',[action,JSON.stringify(args)])).rows[0].value
+ const inbox=async(action='notifications')=>(await db.query('select public.sadhana_inbox($1) value',[action])).rows[0].value
+ await db.query("insert into public.sadhana_roles values ($1,'admin','Owner'),($2,'mentor','Guide')",[admin,mentor])
+ await asUser(db,mentor)
+ const device={device:alice,mentor:true,admin:true,token:'x'.repeat(110)}
+ await run('push','register',device)
+ await asUser(db,alice)
+ await assert.rejects(run('push','register',device))
+ await assert.rejects(run('push','preview',{audience:'members'}))
+ await assert.rejects(run('dispatch','claim'))
+ await assert.rejects(db.query('select * from sadhana_private.push_devices'))
+ await rpc(db,'request',{id:mentor,name:'Private'})
+ const link=(await rpc(db,'view')).links[0].id
+ await asUser(db,null,'service_role')
+ const [job]=await run('dispatch','claim')
+ assert.deepEqual(await run('dispatch','claim'),[])
+ const event=await run('dispatch','get',job)
+ assert.equal(event.category,'mentor')
+ assert(!JSON.stringify(event).includes('Private'))
+ await asUser(db,mentor)
+ await rpc(db,'approve',{id:link})
+ await asUser(db,null,'service_role')
+ assert.equal(await run('dispatch','get',job),null)
+ await asUser(db,admin)
+ const audience='mentors'
+ const {count}=await run('push','preview',{audience})
+ assert.equal(count,1)
+ const args={audience,count,id:admin,title:'News',message:'Hello',destination:'calendar',expires:new Date(Date.now()+86400000).toISOString()}
+ await assert.rejects(run('push','announce',args))
+ args.confirmed=true
+ await run('push','announce',args)
+ await run('push','announce',args)
+ await run('push','announce',{...args,id:alice,due:new Date(Date.now()+7200000).toISOString()})
+ await asUser(db,bob)
+ assert.equal((await inbox()).items.length,0)
+ await asUser(db,mentor)
+ assert.equal((await inbox()).items.filter(x=>x.kind==='announcement').length,1)
+ await asUser(db,null,'service_role')
+ const [j]=await run('dispatch','claim')
+ assert.equal((await run('dispatch','get',j)).category,'admin')
+ await run('dispatch','finish',{...j,outcome:'retry'})
+ assert.deepEqual(await run('dispatch','claim'),[])
+ await asUser(db,mentor)
+ assert.equal((await inbox('notification-all')).unread,0)
+ await run('push','remove',device)
+ await db.exec('reset role')
+ assert.equal((await db.query('select * from sadhana_private.push_devices')).rows.length,0)
+})

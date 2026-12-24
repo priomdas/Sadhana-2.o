@@ -28,6 +28,16 @@ android {
  defaultConfig {
   applicationId 'app.sadhana.practice'
   minSdk 26
+  def config = rootProject.file('google-services.json')
+  if(config.isFile()){
+   def google = new groovy.json.JsonSlurper().parse(config)
+   def client = google.client.find { it.client_info.android_client_info.package_name == 'app.sadhana.practice' }
+   if(!client || !client.api_key) throw new GradleException('Missing Sadhana Firebase Android registration')
+   resValue 'string','google_app_id',client.client_info.mobilesdk_app_id
+   resValue 'string','google_api_key',client.api_key[0].current_key
+   resValue 'string','project_id',google.project_info.project_id
+   resValue 'string','gcm_defaultSenderId',google.project_info.project_number.toString()
+  }
   targetSdk 36
   versionCode = (project.findProperty('testCode') ?: versionFile.versionCode).toInteger()
   versionName = versionFile.versionName
@@ -41,7 +51,10 @@ tasks.register('bundleUI', Exec) {
 preBuild.dependsOn bundleUI
 
 repositories { mavenCentral(); google() }
-dependencies { implementation 'com.squareup.okhttp3:okhttp:4.12.0' }
+dependencies {
+ implementation 'androidx.work:work-runtime:2.10.1'
+ implementation 'com.google.firebase:firebase-messaging:24.1.2'
+ implementation 'com.squareup.okhttp3:okhttp:4.12.0' }
 
 gradle.taskGraph.whenReady { graph ->
  if(graph.allTasks.any { it.name.toLowerCase().contains('release') } && (!signingPath || project.hasProperty('testCode'))) throw new GradleException('Release requires permanent signing and version.properties')

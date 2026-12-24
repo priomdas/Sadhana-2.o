@@ -16,6 +16,7 @@ import useWorkspace from './use-workspace';
 import { Daily, Japa, Focus, Library, Journal, Seva, Wellbeing, Resources, QuickPractice } from './practice';
 import { Analytics, Journey, Achievements, Calendar } from './reports';
 import { Preferences, Connected } from './settings';
+import {useAlerts} from './alert-hub';
 import { NotificationPopup, Notifications } from './notifications';
 import { canAccessAdministration, connectedApi } from './connected';
 import { AccountEntry, PasswordReset } from './account';
@@ -259,7 +260,7 @@ function SignedInWorkspace({storage}) {
  const userId=account.user.id;
  async function refreshInbox(action='notifications',args) {
    if(inboxWrite.current)return false;
-   const writing=action==='notification-read';
+   const writing=action!=='notifications';
    if(writing)inboxWrite.current=true;
    const request=++inboxRequest.current;
    try {
@@ -291,9 +292,10 @@ function SignedInWorkspace({storage}) {
      document.removeEventListener('visibilitychange',refresh);
    };
  },[userId]);
- const unread=(inbox?.unread||0)+messages+visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length;
+ const alerts=useAlerts({user:account.user,docs,prefs,ready,go,today,status,syncedAt:storage.syncedAt,refreshInbox,update,route:page});
+ const unread=(alerts?.history.filter(i=>!i.read).length||0)+(inbox?.unread||0)+messages+visibleReminders(docs,today,now,prefs).filter(item=>!item.read).length;
  useEffect(()=>{
-   if (!ready || !now || quiet || !prefs.browserReminders || !('Notification' in window) || Notification.permission!=='granted') return;
+   if (window.Native?.alerts || !ready || !now || quiet || !prefs.browserReminders || !('Notification' in window) || Notification.permission!=='granted') return;
    const due=visibleReminders(docs,today,now,prefs).find(item=>item.occurrence===today&&!item.read&&item.canNotify);
    if (!due) return;
    const {reminder,occurrence}=due;
@@ -349,7 +351,7 @@ function SignedInWorkspace({storage}) {
  },[userId]);
  const name=prefs.name||account?.user?.name||'';
  const displayName=prefs.spiritual||name;
- const props={...storage,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,access,basePrefs,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
+ const props={...storage,alerts,update,ready,prefs:{...prefs,name},today,now,date,setDate,go,open,close,notify,addRound,saveDay,savePrefs,focus,setFocus,studySection,notificationSection,setNotificationSection,reminderDraft,setReminderDraft,accountSection,experience,canAdmin,access,basePrefs,route:page,install,setInstall,user:account?.user,inbox,inboxError,refreshInbox};
  const moduleHidden=Object.hasOwn(moduleForRoute,page)&&!experience.modules[page];
  const View=page==='academic'&&!tracking(prefs)?ExperienceAccount:moduleHidden?ModuleDisabled:simple&&['home','daily'].includes(page)?EssentialDay:views[page]||Dashboard;
  const priorities=detailsFor(prefs.profile).shortcuts;

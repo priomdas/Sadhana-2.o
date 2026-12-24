@@ -16,3 +16,7 @@ public/vendor/
 *.apk
 *.idsig
 keystore.properties
+
+google-services.json
+*service-account*.json
+*firebase-adminsdk*.json

@@ -1,4 +1,6 @@
 'use client';
+import {AlertPanel,localRows,langText} from './alert-hub'
+import {shift} from './model.mjs'
 import { useEffect, useState } from 'react';
 import { Bell, Check, ChevronRight, Clock3, CalendarDays, ShieldCheck, Users } from 'lucide-react';
 import { dateLabel, dayKey, clock, formatTime, id, list } from './model.mjs';
@@ -30,14 +32,15 @@ function inboxItems(accountItems,reminders,zone) {
  return [...account,...due].sort((a,b)=>b.day.localeCompare(a.day)||b.time.localeCompare(a.time));
 }
 
-function Inbox({docs,today,now,prefs,inbox,inboxError,refreshInbox,update,notify,go,preview=false}) {
+function Inbox({alerts,docs,today,now,prefs,inbox,inboxError,refreshInbox,update,notify,go,preview=false}) {
  const t=useText();
  const [filter,setFilter]=useState('All');
  const [marking,setMarking]=useState(null);
- const items=inboxItems(inbox?.items||[],visibleReminders(docs,today,now,prefs),prefs.zone);
+ const l=langText(prefs.language);
+ const items=[...localRows(alerts,prefs),...inboxItems(inbox?.items||[],visibleReminders(docs,today,now,prefs),prefs.zone)].filter(item=>item.reminder?.archivedOn!==item.day).sort((a,b)=>b.day.localeCompare(a.day)||b.time.localeCompare(a.time));
  const filtered=filter==='Unread'?items.filter(item=>item.unread):items;
  const visible=preview?filtered.slice(0,6):filtered;
- const groups=[['Today',visible.filter(item=>item.day===today)],['Earlier',visible.filter(item=>item.day!==today)]];
+ const groups=[['Today',visible.filter(item=>item.day===today)],[l('Yesterday','গতকাল','कल'),visible.filter(item=>item.day===shift(today,-1))],['Earlier',visible.filter(item=>item.day<shift(today,-1))]];
  const GroupHeading=preview?'h3':'h2';
  async function markAccount(item) {
   if(marking!==null)return false;
@@ -49,28 +52,37 @@ function Inbox({docs,today,now,prefs,inbox,inboxError,refreshInbox,update,notify
   update({['reminder:'+item.reminder.id]:reminderRead(item.reminder,item.occurrence,read)});
  }
  async function openMentor(item) {
-  go('mentor');
+  go(item.account.kind==='announcement'?item.account.destination||'notifications':'mentor');
   if(item.unread)await refreshInbox('notification-read',{id:item.account.id});
  }
  return <div className="notification-feed">
   <Tabs value={filter} set={setFilter} options={['All','Unread']} label="Filter notifications"/>
+  {!preview&&items.some(i=>i.unread)&&<button className="clean-link" disabled={marking!==null} onClick={async()=>{
+   const changes={}
+   for(const i of items)if(i.reminder&&i.unread)changes['reminder:'+i.reminder.id]=reminderRead(i.reminder,i.occurrence,true)
+   if(Object.keys(changes).length)update(changes)
+   if(alerts)void alerts.invoke('read',{key:'*'})
+   if(inbox?.unread){setMarking('*');try{await refreshInbox('notification-all')}finally{setMarking(null)}}
+  }}>{l('Mark all as read','সব পড়া হয়েছে','सभी को पढ़ा हुआ चिह्नित करें')}</button>}
   {inboxError&&<ErrorMessage action={<button className="secondary" onClick={()=>refreshInbox()}>{t('Try again')}</button>}>{t(inboxError)}</ErrorMessage>}
   {!inbox&&!inboxError&&<p className="notification-loading" role="status">{t('Loading notifications…')}</p>}
   {visible.length===0&&inbox&&!inboxError&&<div className="notification-empty"><Bell size={23} aria-hidden="true"/><strong>{t(filter==='Unread'?'You’re all caught up':'No notifications yet')}</strong><p>{t(filter==='Unread'?'New activity will appear here.':'Mentor updates and due reminders will appear here.')}</p></div>}
   {groups.map(([label,rows])=>rows.length>0&&<section key={label} className="notification-group">
    <GroupHeading>{t(label)}</GroupHeading><ul>{rows.map(item=>{
     const {Icon}=item;
-    const mentorLink=['mentor_request','mentor_accepted'].includes(item.account?.kind);
-    const title=t(item.title);
-    const detail=mentorLink?item.detail:t(item.detail);
+    const mentorLink=['mentor_feedback','mentor_request','mentor_accepted'].includes(item.account?.kind);
+    const title=item.account?.kind==='announcement'?item.account.title:item.account?.kind==='mentor_feedback'?l('Mentor feedback','মেন্টরের মতামত','मार्गदर्शक की प्रतिक्रिया'):t(item.title);
+    const detail=mentorLink||item.account?.kind==='announcement'||item.event?item.detail:t(item.detail);
     const meta=[detail,item.day!==today&&dateLabel(item.day,prefs.language,{month:'short',day:'numeric'}),formatTime(item.time,prefs.language)].filter(Boolean).join(' · ');
     return <li key={item.key} className="notification-row" data-unread={item.unread}>
       <span className="notification-symbol"><Icon size={18} aria-hidden="true"/></span>
       <div className="notification-copy">
-       {mentorLink?<button className="notification-title" type="button" disabled={marking!==null} onClick={()=>openMentor(item)}>{title}<ChevronRight size={14} aria-hidden="true"/></button>:<strong>{title}</strong>}
+       {item.event?<button className="notification-title" onClick={()=>{void alerts.invoke('read',{key:item.key});alerts.open(item.event)}}>{title} ›</button>:mentorLink||item.account?.kind==='announcement'?<button className="notification-title" type="button" disabled={marking!==null} onClick={()=>openMentor(item)}>{title}<ChevronRight size={14} aria-hidden="true"/></button>:<strong>{title}</strong>}
        <small>{meta}</small>
        <div className="notification-actions">
-        {item.unread&&<button type="button" className="clean-link" disabled={Boolean(item.account)&&marking!==null} onClick={()=>item.account?markAccount(item.account):setReminderRead(item,true)}><Check size={14} aria-hidden="true"/>{t('Mark read')}</button>}
+        {item.unread&&<button type="button" className="clean-link" disabled={Boolean(item.account)&&marking!==null} onClick={()=>item.event?alerts.invoke('read',{key:item.key}):item.account?markAccount(item.account):setReminderRead(item,true)}><Check size={14} aria-hidden="true"/>{t('Mark read')}</button>}
+        {!preview&&<button className="clean-link" onClick={()=>item.event?alerts.invoke('archive',{key:item.key}):item.account?refreshInbox('notification-archive',{id:item.account.id}):update({['reminder:'+item.reminder.id]:{...reminderRead(item.reminder,item.occurrence,true),archivedOn:item.day}})}>{l('Archive','সরিয়ে রাখুন','संग्रह करें')}</button>}
+        {item.event&&!item.unread&&<button className="clean-link" onClick={()=>alerts.invoke('read',{key:item.key,read:false})}>{t('Mark unread')}</button>}
         {item.reminder&&!item.unread&&<button type="button" className="clean-link" onClick={()=>setReminderRead(item,false)}>{t('Mark unread')}</button>}
         {item.reminder&&<button type="button" className="clean-link" onClick={()=>{update({['reminder:'+item.reminder.id]:{...item.reminder,snooze:Date.now()+600000,snoozeOn:item.occurrence}});notify(t('Snoozed for 10 minutes.'));}}><Clock3 size={14} aria-hidden="true"/>{t('Snooze 10 min')}</button>}
        </div>
@@ -93,7 +105,7 @@ export function NotificationPopup({close,go,conflicts,...props}) {
  </Modal>;
 }
 
-function NotificationSettings({prefs,savePrefs,notify}) {
+function NotificationSettings({alerts,prefs,savePrefs,notify}) {
  const t=useText();
  async function toggleBrowserReminders() {
   if(prefs.browserReminders){savePrefs({browserReminders:false});notify(t('Browser reminders disabled.'));return;}
@@ -105,14 +117,14 @@ function NotificationSettings({prefs,savePrefs,notify}) {
   } catch {notify(t('Browser notification permission is unavailable.'));}
  }
  return <div className="page-stack">
-  <section className="panel form"><div className="notification-settings-title"><Bell size={19} aria-hidden="true"/><h2>{t('Browser alerts')}</h2></div>
+  {alerts?<AlertPanel alerts={alerts} prefs={prefs} savePrefs={savePrefs}/>:<section className="panel form"><div className="notification-settings-title"><Bell size={19} aria-hidden="true"/><h2>{t('Browser alerts')}</h2></div>
    <p className="muted">{t('Show a private reminder alert while Sadhana is open.')}</p>
    <div className="row between"><span className="badge">{t(prefs.browserReminders?'On':'Off')}</span>
     <button className="secondary" onClick={toggleBrowserReminders}>{t(prefs.browserReminders?'Disable browser reminders':'Enable browser reminders')}</button>
    </div>
-  </section>
+  </section>}
   <section className="panel form"><div className="notification-settings-title"><Clock3 size={19} aria-hidden="true"/><h2>{t('Quiet hours')}</h2></div>
-   <p className="muted">{t('Pause browser alerts during these hours. Reminders still appear in your inbox.')}</p>
+   {!alerts&&<p className="muted">{t('Pause browser alerts during these hours. Reminders still appear in your inbox.')}</p>}
    <form className="notification-hours" onSubmit={event=>{event.preventDefault();savePrefs(Object.fromEntries(new FormData(event.currentTarget)));notify(t('Quiet hours saved.'));}}>
     <Field label="From"><input type="time" name="quietFrom" required defaultValue={prefs.quietFrom||'22:00'}/></Field>
     <Field label="To"><input type="time" name="quietTo" required defaultValue={prefs.quietTo||'07:00'}/></Field>
@@ -145,7 +157,7 @@ export function Notifications({docs,update,notify,today,conflicts,resolve,sync,p
    </div>}/></div>})}
    {!reminders.length&&<p>{t('No scheduled reminders')} · {t('Add a one-off or daily reminder.')}</p>}
   </section>}
-  {tab==='Settings'&&<NotificationSettings prefs={prefs} savePrefs={savePrefs} notify={notify}/>}
+  {tab==='Settings'&&<NotificationSettings alerts={props.alerts} prefs={prefs} savePrefs={savePrefs} notify={notify}/>}
   {tab==='Sync conflicts'&&<section className="panel form"><h2>{t('Sync conflicts')}</h2><p>{t('Choose which version to keep. Pending changes stay in this browser until resolved.')}</p>
    {conflictKeys.length?conflictKeys.map(key=><div className="row between" key={key}><code>{key}</code><div className="row"><button className="secondary" onClick={()=>resolve(key,'remote')}>{t('Use cloud version')}</button><button className="primary" onClick={()=>resolve(key,'local')}>{t('Keep this device')}</button></div></div>):<p>{t('No sync conflicts.')}</p>}
    <button className="secondary" onClick={sync}>{t('Retry sync')}</button>

@@ -10,6 +10,7 @@ function readJournal(key) {
 }
 export default function useWorkspace() {
  const [data,setData]=useState(empty);
+ const [syncedAt,setSyncedAt]=useState(0);
  const [account,setAccount]=useState(null);
  const [ready,setReady]=useState(false);
  const [hydrated,setHydrated]=useState(false);
@@ -155,6 +156,7 @@ export default function useWorkspace() {
      }
      if (changed||!latest.hydrated) set({...latest,docs,revisions,hydrated:true});
      setHydrated(true);
+     if(window.Native?.alerts)setSyncedAt(Date.now());
      setStatus(Object.keys(current.current.conflicts).length?'Review sync conflicts':Object.keys(current.current.pending).length?'Pending sync':'Synced');
    } catch { if(workspace.current===user.id)setStatus('Sync will retry'); }
    finally { busy.current=false; }
@@ -179,5 +181,5 @@ export default function useWorkspace() {
    if(localPending!==data.pending)saveStatus='Saving on this device…';
    else saveStatus=status==='Offline · pending sync'?'Offline · saved on this device · pending sync':'Saved on this device · pending sync';
  }
- return {docs:data.docs,account,ready,hydrated,status,saveStatus,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending};
+ return {docs:data.docs,syncedAt,account,ready,hydrated,status,saveStatus,update,refresh,endSession,sync,resolve,conflicts:data.conflicts,pending};
 }

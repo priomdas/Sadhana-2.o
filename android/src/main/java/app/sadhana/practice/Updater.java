@@ -131,7 +131,10 @@ final class Updater {
   if(!cached)prefs.edit().putLong("last",now).putString("cache",raw).putString("hash",hash).putInt("lastVersion",r.optInt("versionCode",-1)).apply();
   if(none||r.getInt("versionCode")<=code(installed)){part.delete();apk.delete();emit(none?"empty":"current",0);}
   else if(r.getInt("minSdk")>Build.VERSION.SDK_INT)emit("unsupported",0);
-  else emit("available",0);
+  else {
+   emit("available",0);
+   try{Alerts.incoming(host,null,"updates","release:"+r.getInt("versionCode"),r.getString("versionName")+" ("+r.getInt("versionCode")+")");}catch(Exception ignored){}
+  }
  }
  private void download()throws Exception{
   long size=release.getLong("bytes");

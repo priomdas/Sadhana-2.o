@@ -57,9 +57,10 @@ public class MainActivity extends Activity {
   };
   web.setWebViewClient(localAssets);
   web.addJavascriptInterface(new Bridge(),"Native");
+  handleTap(getIntent());
   if(!callback(getIntent()))web.loadUrl(ROOT);
  }
- protected void onNewIntent(Intent intent){super.onNewIntent(intent);callback(intent);}
+ protected void onNewIntent(Intent intent){super.onNewIntent(intent);handleTap(intent);callback(intent);}
  boolean callback(Intent intent){
   Uri u=intent.getData();
   if(u==null||!"https".equals(u.getScheme())||!"sadhana-2-o.vercel.app".equals(u.getAuthority())||!"/auth/callback".equals(u.getPath()))return false;
@@ -79,10 +80,20 @@ public class MainActivity extends Activity {
   });
   return true;
  }
+ volatile String notificationTap;
  String authenticated;
+ void handleTap(Intent i){
+  if(i.getAction()==null||!i.getAction().startsWith("app.sadhana.practice.OPEN."))return;
+  queue.execute(()->{try{notificationTap=Alerts.interact(this,i.getAction());changed();}catch(Exception ignored){}});
+ }
+ void changed(){runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript("window.dispatchEvent(new Event('alerts-change'))",null);});}
+ @Override public void onRequestPermissionsResult(int request,String[] p,int[] result){
+  super.onRequestPermissionsResult(request,p,result);if(request==440)changed();
+ }
  void bind(String id,boolean deleting)throws Exception{
   SharedPreferences prefs=getSharedPreferences("usage_owner",0);
   String prior=prefs.getString("owner",null);
+  if(prior!=null&&!prior.equals(id))Alerts.unbind(this,id);
   authenticated=null;
   if(prior!=null&&!prior.equals(id)){
    UsageStore previous=new UsageStore(this,prior);
@@ -93,13 +104,23 @@ public class MainActivity extends Activity {
  }
  protected void onResume(){
   super.onResume();
+  Alerts.foreground=new java.lang.ref.WeakReference<>(this);
   if(web!=null)web.evaluateJavascript("window.dispatchEvent(new Event('usage-resume'))",null);
  }
+ protected void onPause(){Alerts.foreground.clear();super.onPause();}
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
   if(request==901||request==902)updates.result(request,result);
  }
  public final class Bridge {
+  @JavascriptInterface public void alerts(int id,String owner,String action,String raw){
+   queue.execute(()->{
+    String reply="null";
+    try{reply=Alerts.run(MainActivity.this,owner,action,new JSONObject(raw)).toString();}catch(Exception ignored){}
+    String js="window.alertReply?.("+id+","+reply+")";
+    runOnUiThread(()->{if(!isDestroyed())web.evaluateJavascript(js,null);});
+   });
+  }
   @JavascriptInterface public String installed(){return updates.identity();}
   @JavascriptInterface public void update(String command){updates.command(command);}
   @JavascriptInterface public void usage(int id,String owner,String command,String args){
@@ -125,7 +146,8 @@ public class MainActivity extends Activity {
    queue.execute(()->{
     Session.Result result;
     try{
-     if(!path.matches("/api/(auth|workspace|digital|connected|vaishnava-calendar([?]city=[a-zA-Z0-9%._-]+)?)")||!method.matches("GET|POST")||!account.matches("[a-zA-Z0-9-]*"))throw new IOException();
+     if(!path.matches("/api/(auth|workspace|digital|push|connected|vaishnava-calendar([?]city=[a-zA-Z0-9%._-]+)?)")||!method.matches("GET|POST")||!account.matches("[a-zA-Z0-9-]*"))throw new IOException();
+     if(path.equals("/api/auth")&&method.equals("POST")&&"logout".equals(new JSONObject(body).optString("action")))Alerts.revoke(MainActivity.this);
      result=session.send(path,method,body,account);
      if(path.equals("/api/auth")&&result.status==200){
       if(method.equals("GET")){
@@ -136,7 +158,7 @@ public class MainActivity extends Activity {
        if(action.equals("logout")||action.equals("delete"))bind(null,action.equals("delete"));
       }
      }
-     if(result.status==401||result.status==403&&path.equals("/api/workspace"))authenticated=null;
+     if((result.status==401||result.status==403)&&path.equals("/api/workspace")){authenticated=null;Alerts.unbind(MainActivity.this,null);}
     }catch(Exception e){
      String reason=e instanceof java.net.UnknownHostException?"DNS":
        e instanceof javax.net.ssl.SSLException?"TLS":

@@ -1,4 +1,5 @@
 'use client';
+import Announcements from './announcements';
 import {ReportButton} from './smart-builder';
 import { useEffect, useState } from 'react';
 import { Link2, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
@@ -229,7 +230,7 @@ export function Admin({user,open,notify,prefs,docs,today,update}) {
  return <div><PageTop title="Administration" guide="admin" action={stats&&<NewButton onClick={()=>setCreate(true)}>Publish group</NewButton>}/><Gate {...state} user={user} open={open} description="Sign in with an administrator account to access this workspace."/>
  {state.data&&!canAdmin&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}
  {(error||state.error)&&<p className="form-error" role="alert">{error||state.error}</p>}
- {stats&&<div className="page-stack"><Stats items={[[ 'Accounts',stats.users],['Published groups',stats.groups],['Open reports',stats.reports.filter(x=>!x.resolved).length]]}/>
+ {stats&&<div className="page-stack"><Announcements user={user} lang={prefs?.language}/><Stats items={[[ 'Accounts',stats.users],['Published groups',stats.groups],['Open reports',stats.reports.filter(x=>!x.resolved).length]]}/>
  {canAdmin&&<RoleDirectory builder={{user,prefs,docs,today,update}} userId={user.id} notify={notify} isSuper={isSuper} prefs={prefs}/>}
  <section className="panel form"><h2>Published groups</h2><ul className="record-list">{state.data.groups.filter(g=>g.published).map(group=><li key={group.id}><div><strong>{group.title}</strong><small>{group.category}</small></div><button className="secondary" onClick={async()=>{await state.perform('group-hide',{id:group.id},'Group unpublished.');void refresh();}}>Unpublish</button></li>)}</ul></section>
  <section className="panel form"><h2>Moderation reports</h2><ul className="record-list">{stats.reports.map(r=><li key={r.id}><div><strong>{r.reason}</strong><small>{r.created_at.slice(0,10)}</small></div>{r.resolved?<span className="badge">Resolved</span>:<button className="secondary" onClick={async()=>{await state.perform('resolve',{id:r.id},'Report resolved.');void refresh();}}>Resolve</button>}</li>)}</ul></section>

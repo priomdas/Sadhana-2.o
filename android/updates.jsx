@@ -73,6 +73,7 @@ if(native?.update){
  function refresh(){
   if(!info.open&&!ongoing(info.state)&&!['ready','permission','denied','blocked','stopped','failed'].includes(info.state))native.update('auto')
  }
+ window.addEventListener('show-release',()=>info.release&&info.state==='available'?set({...info,open:true}):check())
  window.addEventListener('usage-resume',refresh)
  refresh()
 }
