@@ -2,30 +2,27 @@
     "schema":  1,
     "applicationId":  "app.sadhana.practice",
     "channel":  "stable",
-    "versionCode":  40012,
+    "versionCode":  40013,
     "versionName":  "4.0.0",
     "minimumVersionCode":  1,
-    "date":  "2026-12-24T05:53:15Z",
+    "date":  "2026-12-24T06:59:24Z",
     "importance":  "optional",
     "minSdk":  26,
-    "bytes":  13721956,
-    "sha256":  "8dd29173d75fc310a7779dbcf2520c919f10765d724c9c272fdf381bcf26cfb6",
-    "url":  "https://github.com/priomdas/Sadhana-2.o/releases/download/android-stable-40012/Sadhana-40012.apk",
+    "bytes":  13723904,
+    "sha256":  "3bea3cb679da1bb9800973abe324b537020b651ce288546e98eeeac5416009b5",
+    "url":  "https://github.com/priomdas/Sadhana-2.o/releases/download/android-stable-40013/Sadhana-40013.apk",
     "notes":  {
                   "en":  [
-                             "Enable local reminders in My Account → Notifications.",
-                             "Choose Japa, reading and calendar reminders, quiet hours and snooze.",
-                             "Mentor push notifications and remote announcements are not active yet."
+                             "Administration now shows account, group and report totals first.",
+                             "Announcement forms, member actions and audit history are easier to use on smaller screens."
                          ],
                   "bn":  [
-                             "My Account → Notifications থেকে ফোনে রিমাইন্ডার চালু করুন।",
-                             "জপ, পাঠ ও ক্যালেন্ডারের রিমাইন্ডার বেছে নিন। নীরব সময় ও স্নুজ ঠিক করুন।",
-                             "মেন্টরের পুশ নোটিফিকেশন ও সার্ভার থেকে ঘোষণা এখনও চালু হয়নি।"
+                             "অ্যাডমিন পেজের শুরুতেই অ্যাকাউন্ট, গ্রুপ ও রিপোর্টের সংখ্যা দেখুন।",
+                             "ছোট স্ক্রিনে ঘোষণা লেখা, সদস্যদের রোল ও রিপোর্ট দেখা এবং অডিটের ইতিহাস পড়া সহজ হয়েছে।"
                          ],
                   "hi":  [
-                             "My Account → Notifications में स्थानीय रिमाइंडर चालू करें।",
-                             "जप, पठन और कैलेंडर के रिमाइंडर चुनें। शांत समय और स्नूज़ सेट करें।",
-                             "मेंटर के पुश नोटिफ़िकेशन और सर्वर से घोषणाएँ अभी सक्रिय नहीं हैं।"
+                             "प्रशासन में खातों, समूहों और रिपोर्ट की संख्या सबसे ऊपर देखें।",
+                             "छोटी स्क्रीन पर घोषणाएँ लिखना, सदस्यों की भूमिकाएँ और रिपोर्ट देखना और गतिविधि इतिहास पढ़ना आसान हुआ है।"
                          ]
               }
 }
