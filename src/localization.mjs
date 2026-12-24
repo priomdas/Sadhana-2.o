@@ -2,6 +2,9 @@ import {reportLabels} from './report-labels.mjs';
 import { tr } from './model.mjs';
 
 const entries = [
+  ['Download our Android app','আমাদের অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন','हमारा Android ऐप डाउनलोड करें'],
+  ['Android app','অ্যান্ড্রয়েড অ্যাপ','Android ऐप'],
+  ['Latest version and installation guide','সর্বশেষ সংস্করণ ও ইনস্টল করার নিয়ম','नवीनतम संस्करण और इंस्टॉल करने का तरीका'],
   ['Haptic feedback','স্পর্শে কম্পন','स्पर्श प्रतिक्रिया'],
   ['Pull to sync','সিঙ্ক করতে টানুন','सिंक करने के लिए खींचें'],
   ['Release to sync','সিঙ্ক করতে ছেড়ে দিন','सिंक करने के लिए छोड़ें'],

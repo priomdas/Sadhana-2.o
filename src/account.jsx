@@ -1,4 +1,5 @@
 'use client';
+import AndroidDownload from './android-download';
 import {buildLabel} from './release.mjs';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -95,7 +96,7 @@ export function AccountEntry({account,refresh}) {
      {account.unavailable&&typeof window!=='undefined'&&window.Native&&<small role="status">Sadhana · {window.accountFailure||"SESSION"}</small>}
      {account.unavailable&&<button type="button" className="secondary" disabled={retrying} onClick={async()=>{setRetrying(true);await refresh();setRetrying(false);}}>{t('Try again')}</button>}
     </div>}
-   <PublicLinks/><small className="build-label">{buildLabel}</small>
+   <AndroidDownload/><PublicLinks/><small className="build-label">{buildLabel}</small>
   </section>
  </main>;
 }

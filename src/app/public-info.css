@@ -37,3 +37,13 @@
  .policy article p,.policy article li{font-size:1rem}
 }
 @media print{.policy-body nav,.policy header,.policy footer,.policy-top,.policy-lotus{display:none}.policy-body{display:block}.policy-lead,.policy-lead p:last-child,.policy-lead .eyebrow{background:white;color:black}}
+
+.android-download{ text-decoration:none; }
+.android-download svg{ flex:none; }
+.access-panel .android-cta,.public-footer a.android-download{
+ display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px;
+ border-radius:10px; padding:10px 14px; text-align:center; font-size:.92rem;
+ font-weight:650; color:var(--accent); background:var(--active);
+}
+.access-panel .android-cta{width:100%}
+.android-cta:hover span,.public-footer a.android-download:hover,.hub-row.android-download:hover strong{text-decoration:underline;text-underline-offset:3px}

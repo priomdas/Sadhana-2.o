@@ -1,4 +1,5 @@
 'use client';
+import AndroidDownload from './android-download';
 import {buildLabel} from './release.mjs';
 import { useDigitalFlag } from './digital-client';
 import {tracking,archived,withoutArchived} from './academic-model.mjs';
@@ -102,6 +103,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    </div>
    <div className="hub-support">
     <Group title="Help & support">
+     <AndroidDownload placement="account"/>
      <Row icon={CircleHelp} label="Help & guided setup" onClick={()=>visit('help')}/>
      <Row icon={Sparkles} label="What’s new" onClick={()=>open({modal:'release-notice'})}/>
     </Group>
