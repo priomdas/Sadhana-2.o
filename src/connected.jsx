@@ -2,9 +2,9 @@
 import Announcements from './announcements';
 import {ReportButton} from './smart-builder';
 import { useEffect, useState } from 'react';
-import { Link2, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
+import { Users, Landmark, Flag, History, ChevronDown, Link2, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
 import { shift } from './model.mjs';
-import { Records, RecordEditor, Stats, titleField, field } from './practice';
+import { RecordEditor, titleField, field } from './practice';
 import { Empty, ErrorMessage, Loading, Modal, NewButton, PageTop, Tabs, useText } from './ui';
 import ProgressReport from './practice-report';
 import { report } from './reports';
@@ -194,21 +194,22 @@ function RoleDirectory({userId,notify,isSuper,prefs,builder}) {
   } catch(failure){setError(failure.message);}
   finally{setBusy(false);}
  }
- return <section className="panel form"><h2>{isSuper?'Users and roles':'Member progress'}</h2>
+ return <section className="panel form admin-directory"><div className="admin-tools"><h2>{isSuper?'Users and roles':'Member progress'}</h2>
   <form className="row" onSubmit={event=>{event.preventDefault();if(!busy)setFilter({search:draft.trim(),offset:0});}}>
-   <input type="search" className="search-field" aria-label="Search by name, email, or user ID" placeholder="Search by name, email, or user ID" maxLength={254} value={draft} onChange={event=>setDraft(event.target.value)}/>
+   <input type="search" className="search-field" aria-label="Search by name, email, or user ID" placeholder="Name, email or ID" maxLength={254} value={draft} onChange={event=>setDraft(event.target.value)}/>
    <button className="secondary" disabled={busy}>Search</button>
-  </form>
+  </form></div>
   {error&&<ErrorMessage>{error}</ErrorMessage>}
   {!rows&&!error&&<Loading label="Loading users…"/>}
   {rows?.length===0&&<Empty title="No matching users"/>}
+  {!!rows?.length&&!members.length&&<small className="muted">Select 2–12 members for a group report.</small>}
   {members.length>0&&<div className="row"><ReportButton {...builder} subjects={members} group mode="admin" load={api} disabled={members.length<2}/><small>{members.length} / 12</small><button className="clean-link" onClick={()=>setMembers([])}>Clear selection</button></div>}
   {!!rows?.length&&<ul className="record-list role-directory">{rows.slice(0,25).map(member=><li key={member.id}>
    <input type="checkbox" aria-label={'Group report · '+(member.name||member.email||member.id)} checked={members.some(m=>m.id===member.id)} disabled={members.length>=12&&!members.some(m=>m.id===member.id)} onChange={e=>setMembers(e.target.checked?[...members,{id:member.id,name:member.name||member.email}]:members.filter(m=>m.id!==member.id))}/>
-   <div><strong>{member.name||'Name not set'}</strong><small id={'account-'+member.id}>{member.email||member.id}</small>{isSuper&&<small>{member.roles.map(role=>role==='super_admin'?'Super Admin':assignableRoles.find(([id])=>id===role)?.[1]).join(' · ')||'Member'}</small>}</div>
-   <div className="row" role="group" aria-labelledby={'account-'+member.id}>{isSuper&&assignableRoles.map(([role,label])=><button key={role} className="secondary" disabled={busy} onClick={()=>changeRole(member,role)}>{member.roles.includes(role)?'Remove ':'Grant '}{label}</button>)}
+   <div className="admin-person"><strong>{member.name||'Name not set'}</strong><small id={'account-'+member.id}>{member.email||member.id}</small>{isSuper&&<small className="admin-role">{member.roles.map(role=>role==='super_admin'?'Super Admin':assignableRoles.find(([id])=>id===role)?.[1]).join(' · ')||'Member'}</small>}</div>
+   <div className="row admin-actions" role="group" aria-labelledby={'account-'+member.id}>{isSuper&&assignableRoles.map(([role,label])=><button key={role} className="admin-access" disabled={busy} onClick={()=>changeRole(member,role)}>{member.roles.includes(role)?'Remove ':'Grant '}{label}</button>)}
     <ReportButton {...builder} subjects={[{id:member.id,name:member.name||member.email}]} mode="admin" load={api}/>
-    <button className="secondary" onClick={()=>setProgress({id:member.id,name:member.email||member.id})}>View progress</button></div>
+    <button className="secondary admin-view" onClick={()=>setProgress({id:member.id,name:member.email||member.id})}>View progress</button></div>
   </li>)}</ul>}
   {(filter.offset>0||rows?.length>25)&&<div className="row">
    <button className="secondary" disabled={busy||filter.offset===0} onClick={()=>setFilter(previous=>({...previous,offset:previous.offset-25}))}>Previous users</button>
@@ -225,16 +226,27 @@ export function Admin({user,open,notify,prefs,docs,today,update}) {
  const [create,setCreate]=useState(false);
  const isSuper=state.data?.roles?.includes('super_admin');
  const canAdmin=canAccessAdministration(state.data);
+ const published=state.data?.groups?.filter(g=>g.published)??[];
+ const formatTime=value=>new Date(value).toLocaleString(prefs?.language||'en',{dateStyle:'medium',timeStyle:'short'});
  async function refresh(){try{setStats(await api(user.id,'admin-view'));}catch(e){setError(e.message);}}
  useEffect(()=>{if(canAdmin)void refresh();else setStats(null);},[canAdmin]);
  return <div><PageTop title="Administration" guide="admin" action={stats&&<NewButton onClick={()=>setCreate(true)}>Publish group</NewButton>}/><Gate {...state} user={user} open={open} description="Sign in with an administrator account to access this workspace."/>
  {state.data&&!canAdmin&&<section className="panel"><Empty title="Administrator access required" Icon={ShieldCheck}/></section>}
  {(error||state.error)&&<p className="form-error" role="alert">{error||state.error}</p>}
- {stats&&<div className="page-stack"><Announcements user={user} lang={prefs?.language}/><Stats items={[[ 'Accounts',stats.users],['Published groups',stats.groups],['Open reports',stats.reports.filter(x=>!x.resolved).length]]}/>
+ {stats&&canAdmin&&<div className="page-stack admin-space">
+ <dl className="panel admin-overview">
+  {[[Users,'Accounts',stats.users],[Landmark,'Published groups',stats.groups],[Flag,'Open reports',stats.reports.filter(x=>!x.resolved).length]].map(([Icon,label,value])=>
+   <div key={label}><dt><Icon size={18} aria-hidden="true"/>{label}</dt><dd>{value}</dd></div>)}
+ </dl>
+ <Announcements user={user} lang={prefs?.language}/>
  {canAdmin&&<RoleDirectory builder={{user,prefs,docs,today,update}} userId={user.id} notify={notify} isSuper={isSuper} prefs={prefs}/>}
- <section className="panel form"><h2>Published groups</h2><ul className="record-list">{state.data.groups.filter(g=>g.published).map(group=><li key={group.id}><div><strong>{group.title}</strong><small>{group.category}</small></div><button className="secondary" onClick={async()=>{await state.perform('group-hide',{id:group.id},'Group unpublished.');void refresh();}}>Unpublish</button></li>)}</ul></section>
- <section className="panel form"><h2>Moderation reports</h2><ul className="record-list">{stats.reports.map(r=><li key={r.id}><div><strong>{r.reason}</strong><small>{r.created_at.slice(0,10)}</small></div>{r.resolved?<span className="badge">Resolved</span>:<button className="secondary" onClick={async()=>{await state.perform('resolve',{id:r.id},'Report resolved.');void refresh();}}>Resolve</button>}</li>)}</ul></section>
- <section className="panel form"><h2>Audit activity</h2><Records items={stats.audit} render={r=><div><strong>{r.activity}</strong><small>{r.created_at}</small></div>}/></section></div>}
+ <div className="admin-pair"><section className="panel form"><h2>Published groups</h2>{!published.length&&<small>No published groups yet.</small>}<ul className="record-list">{published.map(group=><li key={group.id}><div><strong>{group.title}</strong><small>{group.category}</small></div><button className="secondary" onClick={async()=>{await state.perform('group-hide',{id:group.id},'Group unpublished.');void refresh();}}>Unpublish</button></li>)}</ul></section>
+ <section className="panel form"><h2>Moderation reports</h2>{!stats.reports.length&&<small>No reports to review.</small>}<ul className="record-list">{stats.reports.map(r=><li key={r.id}><div><strong>{r.reason}</strong><small>{formatTime(r.created_at)}</small></div>{r.resolved?<span className="badge">Resolved</span>:<button className="secondary" onClick={async()=>{await state.perform('resolve',{id:r.id},'Report resolved.');void refresh();}}>Resolve</button>}</li>)}</ul></section>
+ </div>
+ <details className="panel admin-fold"><summary><History aria-hidden="true" size={21}/>Audit activity<ChevronDown aria-hidden="true" size={18}/></summary>
+ {stats.audit.length?<ul className="admin-events">{stats.audit.map((r,i)=>
+  <li key={r.id??i}><span>{r.activity.replace(/[-_]+/g,' ')}</span><time dateTime={r.created_at}>{formatTime(r.created_at)}</time></li>
+ )}</ul>:<p>No activity yet.</p>}</details></div>}
  {create&&<RecordEditor title="Publish a group" close={()=>setCreate(false)} fields={groupFields} save={async v=>{if(await state.perform('group-create',v,'Group published.')){setCreate(false);void refresh();}}}/>}</div>;
 }
 
