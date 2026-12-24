@@ -2,7 +2,8 @@
 import {DailyVerse} from './daily-verse';
 import {StudyCard} from './academic';
 import {finishSession,tracking} from './academic-model.mjs';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
+import {useSessionClock} from './interaction';
 import { ArrowRight, BookOpen, Check, ChevronRight, Download, Droplets, HandHeart, Headphones, Minus, Moon, Pause, Play, Plus, Save, Sun, Timer, Trash2, Undo2 } from 'lucide-react';
 import { activities, attendance, books, chantingPeriod, clamp, dailyChantingFields, dateLabel, doc, formatTime, id, interval, list, num, range, shift, practiceOn, scripture } from './model.mjs';
 import { DateNav, Empty, ErrorMessage, Field, Lotus, Modal, NewButton, PageTop, Ring, SectionNote, Tabs, download, useText } from './ui';
@@ -111,7 +112,7 @@ function Mala({count,target,percent}) {
   return <span key={i} data-filled={i<count} data-next={i===count} style={style}/>;
  });
  return <div className={'mala'+(circular?' mala-round':'')}>
-  <div className="mala-ring"><Ring value={percent} size={156} label={count+' of '+target+' rounds completed'}><strong>{count}<small>of {target} rounds</small></strong></Ring>
+  <div className="mala-ring"><Ring value={percent} size={156} label={count+' of '+target+' rounds completed'}><strong key={count}>{count}<small>of {target} rounds</small></strong></Ring>
    {circular&&<div className="mala-beads" aria-hidden="true">{beads}</div>}
   </div>
   {!circular&&<div className="mala-trail" aria-hidden="true">{beads}</div>}
@@ -123,7 +124,12 @@ const countingBeads=range(malaSize).map(index=>{
  return {left:50+45*Math.sin(angle)+'%',top:50-45*Math.cos(angle)+'%'};
 });
 
-function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
+const BeadCircle=memo(function BeadCircle({beads}){
+ return <div className="japa-counter-beads" aria-hidden="true">{countingBeads.map((position,index)=>
+  <span key={index} style={position} data-filled={index<beads} data-next={index===beads}/>)}</div>;
+});
+function JapaCounter({docs,date,conflicts,ready,addRound,update,go,remaining}) {
+ const t=useText();
  const key='japa-counter:'+date;
  const {beads=0,rounds=0}=docs[key]||{};
  const roundKey='round:mala-'+date+'-'+rounds;
@@ -137,9 +143,7 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
    update({[key]:{beads:beads+1,rounds}});
    return;
   }
-  if(addRound(1,date,0,{key,value:{beads:0,rounds:rounds+1},roundKey:nextRoundKey})&&motion&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   navigator.vibrate?.(18);
-  }
+  addRound(1,date,0,{key,value:{beads:0,rounds:rounds+1},roundKey:nextRoundKey});
  }
 
  function undoBead() {
@@ -151,14 +155,14 @@ function JapaCounter({docs,date,conflicts,ready,addRound,update,go,motion}) {
  return <section className="panel japa-counter" aria-labelledby="japa-counter-title">
   <div><h2 id="japa-counter-title"><Lotus size={23} aria-hidden="true"/> Japa counter</h2><p id="japa-counter-help">Tap once after each mantra. 108 mantras add one round.</p></div>
   <div className="japa-counter-mala">
-   <div className="japa-counter-beads" aria-hidden="true">{countingBeads.map((position,index)=>
-    <span key={index} style={position} data-filled={index<beads} data-next={index===beads}/>)}</div>
+   <BeadCircle beads={beads}/>
    <button className="japa-count-button" type="button" aria-label="Count one mantra" aria-describedby="japa-counter-help japa-counter-value" disabled={blocked} onClick={countBead}
     onKeyDown={event=>{if(event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();}}>
     <span className="japa-counter-action">Count one mantra</span>
    </button>
-   <span className="japa-counter-value" id="japa-counter-value" aria-hidden="true"><strong>{beads}</strong><small> / {malaSize}</small></span>
+   <span className="japa-counter-value" id="japa-counter-value" aria-hidden="true"><strong key={beads}>{beads}</strong><small> / {malaSize}</small></span>
   </div>
+  {remaining!=null&&<small className="mala-left" role="status">{t('{count} rounds remaining',{count:remaining})}</small>}
   <button className="secondary japa-counter-undo" type="button" disabled={blocked||(!beads&&!canUndoRound)} onClick={undoBead}><Undo2 size={16}/> Undo last tap</button>
   {ready&&blocked&&<p role="status">Review this counter’s <button className="clean-link" onClick={()=>go('notifications')}>sync conflict</button> to continue.</p>}
  </section>;
@@ -188,7 +192,7 @@ export function Japa({docs,prefs,date,today,setDate,go,open,update,addRound,noti
  }
  return <div><PageTop eyebrow="Chanting practice" title="Japa Tracker" guide="japa" action={<DateNav date={date} set={setDate} lang={prefs.language}/>}/>
  <div className="page-stack"><div className="japa-layout">
- <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go} motion={prefs.motion}/>
+ <JapaCounter docs={docs} date={date} conflicts={conflicts} ready={ready} addRound={addRound} update={update} go={go} remaining={data.target?Math.max(0,data.target-data.count):null}/>
  <div className="page-stack"><section className={'panel japa-main'+(data.completed&&prefs.motion?' celebrate':'')}>
  <span className="eyebrow"><Lotus size={23}/> Daily chanting</span>
  {data.target?<><Mala count={data.count} target={data.target} percent={percent}/>
@@ -251,7 +255,7 @@ export function Focus({docs,prefs,focus,setFocus,today,update,notify,addRound,re
  const [confirm,setConfirm]=useState(false);
  const [ended,setEnded]=useState(null);
  const lastRound=useRef(0);
- useEffect(()=>{const tick=()=>setNow(Date.now());tick();const handle=setInterval(tick,250);return ()=>clearInterval(handle);},[]);
+ useSessionClock(timer,setNow);
  const studyEnabled=experience?.modules.study!==false||tracking(prefs);
  const kind=timer?.kind||(focus==='study'&&!studyEnabled?'japa':focus);
  const labels={japa:'Japa Focus',reading:'Reading Focus',study:'Study Focus',break:'Rest break'};

@@ -114,7 +114,7 @@ export function UpdateHost({lang,safe,quiet}){
    <h3>{t('notes')}</h3><Notes r={r} lang={lang}/>
    <small>{t('keep')}</small>
    {state!=='available'&&<div role="status">{t(state)}</div>}
-   {state==='downloading'&&<><progress aria-label={t(state)} value={bytes} max={r.bytes}/><small>{size(bytes)} / {size(r.bytes)}</small>
+   {state==='downloading'&&<><progress aria-label={t(state)} value={bytes} max={r.bytes}/><small aria-live="off">{new Intl.NumberFormat(lang,{style:'percent'}).format(Math.min(1,bytes/r.bytes))} · {size(bytes)} / {size(r.bytes)}</small>
     <button className="secondary" onClick={()=>native.update('cancel')}>{t('cancel')}</button></>}
    {ready&&!safe&&<small>{t('blocked')}</small>}
    {!ongoing(state)&&state!=='restart'&&<button className="primary" disabled={ready&&!safe} onClick={()=>native.update(needsSettings?'settings':ready?'install':'download')}>{t(needsSettings?'settings':ready?'install':state==='available'?'download':'retry')}</button>}

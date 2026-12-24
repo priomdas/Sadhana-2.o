@@ -42,6 +42,7 @@ function Group({title,children}){
 
 export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,go,open,user,pending,endSession,access,accountSection,today,docs,saveStatus}) {
  const t=useText();
+ const [canPulse]=useState(()=>typeof window.Native?.haptic==='function'&&window.Native?.supportsHaptics?.());
  const [deleting,setDeleting]=useState(null);
  const [newActivity,setNewActivity]=useState(false);
  const [dirty,setDirty]=useState(false);
@@ -173,6 +174,7 @@ export default function ExperienceAccount({prefs,basePrefs,experience,savePrefs,
    {toggle('largeText','Comfortable reading size')}
    <div className="hub-preview"><Lotus size={36}/><strong>{t('Hare Krishna')}</strong><p>{t('Today’s Sadhana')}</p></div>
    {toggle('motion','Celebration animations')}
+   {canPulse&&toggle('haptics','Haptic feedback')}
    {toggle('sound','Japa completion sound')}
   </div>}
   {section==='appearance'&&<>

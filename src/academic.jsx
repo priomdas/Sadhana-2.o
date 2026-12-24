@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useState,useRef} from 'react';
+import {useSessionClock} from './interaction';
+import {useState,useRef} from 'react';
 import {GraduationCap,Play,Pause,Square,Plus,ArrowRight} from 'lucide-react';
 import {Field,Modal,PageTop,Tabs,useText} from './ui';
 import {list,summary,shift,dateLabel,id,interval,indexPractice,totalDates} from './model.mjs';
@@ -29,12 +30,7 @@ export function AcademicSummary({rows,goal,lang,compact=false}){
 function StudyClock({timer,update,notify,today,go,prefs}){
  const t=useText();
  const [now,set]=useState(Date.now);
- useEffect(()=>{
-  if(!timer?.started)return;
-  set(Date.now());
-  const tick=setInterval(()=>set(Date.now()),500);
-  return ()=>clearInterval(tick);
- },[timer?.started]);
+ useSessionClock(timer,set);
  if(!timer)return <button className="primary" onClick={()=>update({'timer:active':{id:id(),kind:'study',date:today,started:Date.now(),elapsed:0,length:0,rounds:0,trackingOnly:true}})}><Play size={15}/>{t('Start study timer')}</button>;
  if(timer.kind!=='study'||timer.length)return <button className="primary" onClick={()=>go('focus')}>{t('Open active timer')}</button>;
  const seconds=Math.floor(interval(timer,now)/1000);
@@ -72,6 +68,8 @@ function Tracker(props){
  const amount=Number(duration[0])*60+Number(duration[1]);
  const valid=Number.isInteger(Number(duration[0]))&&Number(duration[0])>=0&&Number(duration[1])>=0&&Number(duration[1])<60&&amount>0&&amount<=1440;
  const rows=full?totalDates(from,end).map(d=>summary(docs,d,prefs,index)):[];
+ const loggedDates=new Set(records.map(record=>record.date));
+ const peak=Math.max(1,...rows.map(row=>row.study));
 
  function begin(record){
   const m=Number(record.minutes||0);
@@ -111,9 +109,9 @@ function Tracker(props){
    <Field label="Period ending"><input type="date" max={today} value={end} onChange={e=>{if(e.target.value&&e.target.value<=today)setEnd(e.target.value)}}/></Field>
    {records.length?<><div className="study-bars" aria-label={t('Study history')} role="list">
     {rows.map((r,i)=>{
-     const d=shift(from,i),logged=records.some(s=>s.date===d);
+     const d=shift(from,i),logged=loggedDates.has(d);
      const label=dateLabel(d,lang)+' · '+(logged?time(r.study):t('No record'));
-     return <div key={d} role="listitem" aria-label={label} title={label}><span style={{height:(100*r.study/Math.max(...rows.map(row=>row.study),1))+'%'}} data-logged={logged}/></div>
+     return <div key={d} role="listitem" aria-label={label} title={label}><span style={{height:(100*r.study/peak)+'%'}} data-logged={logged}/></div>
     })}
    </div><small className="row between"><span>{dateLabel(from,lang)}</span><span>{dateLabel(end,lang)}</span></small>
    <AcademicSummary compact rows={rows} goal={goal} lang={lang}/></>:<div className="study-empty"><GraduationCap aria-hidden="true"/><p>{t('No study entries for this period.')}</p></div>}

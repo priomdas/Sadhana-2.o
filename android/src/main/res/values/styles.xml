@@ -1,2 +1,10 @@
-<resources><style name="Main" parent="android:style/Theme.Material.Light.NoActionBar">
-<item name="android:windowBackground">#faf7ee</item><item name="android:windowLightStatusBar">true</item><item name="android:statusBarColor">#faf7ee</item><item name="android:colorAccent">#21483b</item></style></resources>
+<resources>
+ <color name="launch_background">#F7F6F0</color>
+ <style name="SadhanaBase" parent="android:style/Theme.Material.Light.NoActionBar">
+  <item name="android:windowBackground">@color/launch_background</item>
+  <item name="android:windowLightStatusBar">true</item>
+  <item name="android:statusBarColor">@color/launch_background</item>
+  <item name="android:colorAccent">#21483b</item>
+ </style>
+ <style name="Main" parent="SadhanaBase"/>
+</resources>

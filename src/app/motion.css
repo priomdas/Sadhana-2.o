@@ -1,0 +1,75 @@
+.app-shell {
+ --press:100ms; --feedback:160ms; --component:210ms; --route:240ms; --sheet:280ms; --chart:390ms;
+ --settle:cubic-bezier(.21,.77,.25,1);
+}
+.launch-surface{position:fixed;inset:0;background:var(--launch-bg,#faf7ee)}
+.modal-content:not([hidden]){display:contents}
+.app-shell dialog.modal[open]{max-height:min(calc(var(--viewport,100dvh) - env(safe-area-inset-top) - 12px),94dvh);overscroll-behavior:contain;scroll-padding:72px 0 22px}
+.app-shell dialog.modal[open] input,.app-shell dialog.modal[open] textarea{scroll-margin-block:18px}
+.discard-panel{display:flex;flex-wrap:wrap;gap:12px;padding-block:12px}
+.discard-panel strong{flex-basis:100%}
+.app-shell :is(.study-empty,.v3-empty,.notification-empty,.quiet-day,.empty){line-height:1.55;text-wrap:pretty;overflow-wrap:anywhere}
+.app-shell .v3-empty,.app-shell .quiet-day{padding:14px;border-inline-start:2px solid var(--gold);background:var(--bg);border-radius:6px}
+.app-shell .timer,.app-shell [role=timer],.app-shell .v3-rest-estimate{font-variant-numeric:tabular-nums}
+.app-shell .rest-line[data-complete=false] i{background:var(--surface);border:2px solid var(--muted)}
+.app-shell .app-progress,.app-shell progress{accent-color:var(--accent)}
+.app-shell .mobile-sync:disabled,.app-shell button:disabled{cursor:not-allowed}
+.app-shell .japa-count-button{touch-action:manipulation}
+.mala-left{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+.app-shell .toast[data-goal=true] svg{color:#f3cf87;flex:none}
+.app-shell .sync-chip[data-state=waiting]::before{background:var(--gold)}
+.app-shell .sync-chip[data-state=error]::before{background:currentColor}
+.app-shell .sync-chip button{min-height:32px}
+.app-shell .mobile-sync{display:none}
+html[data-background=true] .app-shell *,html[data-background=true] .app-shell *::before,html[data-background=true] .app-shell *::after{animation-play-state:paused!important}
+.pull-status,.app-shell button.mobile-sync{
+ position:fixed;z-index:19;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ max-width:92vw;width:max-content;background:var(--surface);color:var(--ink);font-size:.82rem;line-height:1.4;
+ box-shadow:var(--shadow);padding:9px 14px;border:1px solid var(--line);border-radius:22px;
+}
+@media(max-width:760px){
+ .app-shell button.mobile-sync{display:block;min-height:40px;top:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
+ .app-shell button.mobile-sync:not([data-error=true]){pointer-events:none}
+ .app-shell button.mobile-sync[data-error=true]{min-height:44px}
+ .app-shell button.mobile-sync:disabled{pointer-events:none}
+ .app-shell:has(.toast) .mobile-sync,.app-shell:has(dialog[open]) .mobile-sync{display:none}
+ .app-shell .modal:is(.record-modal,.mobile-sheet) .modal-top:before{content:"";position:absolute;left:50%;top:6px;translate:-50% 0;width:32px;height:3px;background:var(--line);border-radius:5px}
+ .app-shell .modal:is(.record-modal,.mobile-sheet) .modal-top{padding-top:14px}
+ .app-shell .icon-btn,.app-shell .v3-toggle,.app-shell .modal button:not(.clean-link){min-height:44px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ html[data-motion=true] .app-shell,
+ html[data-motion=true] .app-shell :is(.panel,.v3-panel,.mobile-nav,.sidebar,.toolbar,.topbar,.hub-list){transition:background-color .21s ease,border-color .21s ease}
+ html[data-motion=true] .app-shell .view-enter{animation:journey-in var(--route) var(--settle)}
+ .view-enter[data-direction=back]{--from:-7px}
+ html[data-motion=true] .app-shell :is(button:not(:disabled),.mobile-nav a){
+  transition:scale var(--press) ease,background-color var(--feedback) ease,color var(--feedback) ease,border-color var(--feedback) ease
+ }
+ html[data-motion=true] .app-shell button:not(:disabled):active{scale:.975}
+ html[data-motion=true] .app-shell :is(.mobile-nav a.active svg,.pull-status,.toast,.badge,.mala-left){animation:soft-in var(--feedback) var(--settle)}
+ html[data-motion=true] .app-shell :is(.ring-fill,.timer-progress){transition:stroke-dasharray var(--chart) var(--settle),opacity var(--feedback) ease}
+ html[data-motion=true] .app-shell :is(.mala-ring strong,.v3-japa-count strong,.v3-progress strong,.v3-rest-estimate strong,.japa-counter-value strong){animation:soft-in var(--feedback) var(--settle)}
+ html[data-motion=true] .app-shell :is(.mala-beads,.mala-trail,.japa-counter-beads) span{transition:background-color var(--feedback),box-shadow var(--feedback),scale var(--feedback)}
+ html[data-motion=true] .app-shell :is(.mala-beads,.mala-trail,.japa-counter-beads) [data-next=true]{scale:1.16}
+ html[data-motion=true] .app-shell .toast[data-goal=true] svg{animation:lotus-open .48s var(--settle)}
+ html[data-motion=true] .app-shell .timer-dial{transition:border-color var(--component),background-color var(--component)}
+ html[data-motion=true] .app-shell .timer-dial[data-running=true]{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 14%,transparent)}
+ html[data-motion=true] .app-shell :is(.bar-slot span,.sr-chart i,.chart-days i,.study-bars span,.dw-plot i,progress){transform-origin:bottom;animation:chart-in var(--chart) var(--settle)}
+ html[data-motion=true] .app-shell dialog[open]{animation:panel-in var(--component) var(--settle)}
+ html[data-motion=true] .app-shell dialog[open]::backdrop{animation:shade-in var(--component) ease}
+ @media(max-width:760px){
+  html[data-motion=true] .app-shell dialog:is(.mobile-sheet,.record-modal)[open]{animation:rise-in var(--sheet) var(--settle)}
+ }
+}
+@keyframes journey-in{from{opacity:.72;translate:var(--from,7px) 0}}
+@keyframes soft-in{from{opacity:.65;translate:0 3px}}
+@keyframes panel-in{from{opacity:.94}}
+@keyframes shade-in{from{opacity:0}}
+@keyframes rise-in{from{opacity:.68;translate:0 24px}}
+@keyframes chart-in{from{opacity:.65;scale:1 .91}}
+@keyframes lotus-open{from{opacity:.35;scale:.6;rotate:-12deg}65%{scale:1.08}}
+html[data-motion=false] .app-shell *,html[data-motion=false] .app-shell *::before,html[data-motion=false] .app-shell *::after,html[data-motion=false] .app-shell *::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media print,(prefers-reduced-motion:reduce){
+ .app-shell,.app-shell *,.app-shell *::after,.app-shell *::before,.app-shell *::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{.pull-status,.app-shell button.mobile-sync{display:none!important}}

@@ -23,9 +23,14 @@ public class MainActivity extends Activity {
   session=new Session(getApplicationContext());
   web=new WebView(this);
   setContentView(web);
+  applySurface(getSharedPreferences("surface",0).getInt("background",getColor(R.color.launch_background)));
+  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::navigateBack);
   if(Build.VERSION.SDK_INT>=35)web.setOnApplyWindowInsetsListener((v,w)->{
    android.graphics.Insets i=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime()|WindowInsets.Type.displayCutout());
-   v.setPadding(i.left,i.top,i.right,i.bottom);return WindowInsets.CONSUMED;
+   if(v.getPaddingLeft()!=i.left||v.getPaddingTop()!=i.top||v.getPaddingRight()!=i.right||v.getPaddingBottom()!=i.bottom)
+    v.setPadding(i.left,i.top,i.right,i.bottom);
+   return WindowInsets.CONSUMED;
   });
   WebSettings s=web.getSettings();
   s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
@@ -112,7 +117,46 @@ public class MainActivity extends Activity {
   super.onActivityResult(request,result,data);
   if(request==901||request==902)updates.result(request,result);
  }
+ private void applySurface(int color){
+  web.setBackgroundColor(color);
+  Window window=getWindow();
+  boolean light=android.graphics.Color.luminance(color)>.45;
+  if(Build.VERSION.SDK_INT<35){
+   window.setStatusBarColor(color);window.setNavigationBarColor(color);
+  }
+  if(Build.VERSION.SDK_INT>=30){
+   WindowInsetsController c=window.getInsetsController();
+   int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+   if(c!=null)c.setSystemBarsAppearance(light?mask:0,mask);
+  }else{
+   View decor=window.getDecorView();
+   int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+   decor.setSystemUiVisibility((decor.getSystemUiVisibility()&~mask)|(light?mask:0));
+  }
+ }
  public final class Bridge {
+  private long lastFeedback;
+  @JavascriptInterface public boolean supportsHaptics(){
+   Vibrator vibrator=getSystemService(Vibrator.class);
+   return vibrator!=null&&vibrator.hasVibrator();
+  }
+  @JavascriptInterface public void haptic(){
+   runOnUiThread(()->{
+    long now=SystemClock.elapsedRealtime();
+    if(isDestroyed()||!web.hasWindowFocus()||now-lastFeedback<100)return;
+    lastFeedback=now;
+    web.performHapticFeedback(Build.VERSION.SDK_INT>=30?HapticFeedbackConstants.CONFIRM:HapticFeedbackConstants.VIRTUAL_KEY);
+   });
+  }
+  @JavascriptInterface public void systemBars(String hex){
+   if(hex==null||!hex.matches("#[a-fA-F0-9]{6}"))return;
+   int color=android.graphics.Color.parseColor(hex);
+   runOnUiThread(()->{
+    if(isDestroyed())return;
+    applySurface(color);
+    getSharedPreferences("surface",0).edit().putInt("background",color).apply();
+   });
+  }
   @JavascriptInterface public void alerts(int id,String owner,String action,String raw){
    queue.execute(()->{
     String reply="null";
@@ -190,6 +234,7 @@ public class MainActivity extends Activity {
   }
   @JavascriptInterface public void share(String text){runOnUiThread(()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Sadhana")));}
  }
- public void onBackPressed(){web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d)return false;d.dispatchEvent(new Event('cancel',{cancelable:true}));return true})()",r->{if(!"true".equals(r)){if(web.canGoBack())web.goBack();else moveTaskToBack(true);}});}
+ public void onBackPressed(){navigateBack();}
+ private void navigateBack(){web.evaluateJavascript("(()=>{const d=Array.from(document.querySelectorAll('dialog[open]')).pop();if(!d)return false;d.dispatchEvent(new Event('cancel',{cancelable:true}));return true})()",r->{if(!"true".equals(r)){if(web.canGoBack())web.goBack();else moveTaskToBack(true);}});}
  protected void onDestroy(){updates.detach();web.destroy();super.onDestroy();}
 }

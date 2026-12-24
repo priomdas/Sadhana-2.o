@@ -75,11 +75,14 @@ export function AttendanceLog({entry,date,prefs,saveDay,notify,close}) {
 
 export function JapaLog({entry,date,prefs,addRound,update,notify,close}) {
  const t=useText();
+ const submitted=useRef(false);
  const [count,setCount]=useState(entry?.count||1);
  const [time,setTime]=useState(entry?.time||'');
  const [band,setBand]=useState(entry&&!entry.time?chantingBand(entry):chantingBands.at(-1));
  function save(event) {
   event.preventDefault();
+  if(submitted.current)return;
+  submitted.current=true;
   const timing=time?{time}:{time:'',...periods[band]};
   if(entry){
    const {id:recordId,period:oldPeriod,before7:oldBefore,...record}=entry;

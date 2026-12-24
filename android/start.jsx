@@ -1,6 +1,10 @@
 import {usage} from './usage'
 import {createRoot} from 'react-dom/client'
 import Workspace from '../src/workspace'
+try{
+ const color=localStorage.getItem('sadhana.surface')
+ if(/^#[a-f0-9]{6}$/i.test(color))document.documentElement.style.setProperty('--launch-bg',color)
+}catch{}
 const local=window.fetch.bind(window), pending=new Map()
 window.networkBusy=()=>pending.size>0
 let seq=0

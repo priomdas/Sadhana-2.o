@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {feedback,usePullSync} from './interaction';
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {restFor as nativeRest} from './rest.mjs';
 import {usage,refreshUsage,setBedtimes} from './digital-client';
 import {archived,withoutArchived,tracking} from './academic-model.mjs';
@@ -91,8 +92,8 @@ function SignedInWorkspace({storage}) {
   setBedtimes(account.user.id,beds)
   return ()=>setBedtimes(account.user.id,null)
  },[ready,docs,account.user.id])
- const basePrefs=withoutArchived({...defaultPrefs,...docs['prefs:main']},archived(docs).map(a=>a.key));
- const experience=experienceFor(docs);
+ const basePrefs=useMemo(()=>withoutArchived({...defaultPrefs,...docs['prefs:main']},archived(docs).map(a=>a.key)),[docs]);
+ const experience=useMemo(()=>experienceFor(docs),[docs]);
  const simple=experience.mode==='simple';
  const [page,setPage]=useState(()=>{
    const hash=location.hash.slice(1).split('/')[0];
@@ -115,6 +116,15 @@ function SignedInWorkspace({storage}) {
  const [widgetDraft,setWidgetDraft]=useState([]);
  const [drag,setDrag]=useState(null);
  const toastTimeout=useRef(null);
+ const direction=useRef('forward');
+ const [slowSave,setSlowSave]=useState(false);
+ const saving=storage.pending>0;
+ useEffect(()=>{
+   if(!saving){setSlowSave(false);return}
+   const id=setTimeout(()=>setSlowSave(true),1800);
+   return ()=>clearTimeout(id);
+ },[saving]);
+ const pulled=usePullSync(ready&&['home','daily','sadhana','analysis','calendar'].includes(page),storage.sync);
  const notificationButton=useRef(null);
  const zone=basePrefs.zone || undefined;
  const today=now?dayKey(now,zone):'2026-01-01';
@@ -124,9 +134,11 @@ function SignedInWorkspace({storage}) {
  const prefs={...basePrefs,...(activeMode?{mode:activeMode.mode,reading:activeMode.reading,study:activeMode.study}:{}),enabledModules:experience.modules};
  const date=chosenDate||today;
  const student=experience.modules.study;
- const notify=(label,undo)=>{clearTimeout(toastTimeout.current);setToast({text:translate(prefs.language,label),undo});toastTimeout.current=setTimeout(()=>setToast(null),4800);};
+ const notify=(label,undo,goal=false)=>{clearTimeout(toastTimeout.current);setToast({goal,text:translate(prefs.language,label),undo});toastTimeout.current=setTimeout(()=>setToast(null),4800);};
  function update(changes) {
    if(!ready)return;
+   if((Object.hasOwn(changes,'timer:active')&&changes['timer:active']?.started!==docs['timer:active']?.started)||Object.keys(changes).some(k=>k.startsWith('round:')&&changes[k])||
+      (document.querySelector('dialog[open] form')&&Object.keys(changes).some(k=>/^(reading|day|session|sleep|rest):/.test(k))))feedback(prefs.haptics);
    const initialize=!docs['prefs:main']&&!experience.existing;
    writeDocs(initialize?{'prefs:main':{...basePrefs,interfaceMode:'simple',modules:experience.modules,lastSeenRelease:release.revision},...changes}:changes);
  }
@@ -142,7 +154,8 @@ function SignedInWorkspace({storage}) {
    update({...changes,...(goalChange?{['goal-target:'+today]:{goal:Number(values.goal)}}:{}),
     'prefs:main':{...basePrefs,...initial,...values}});
  }
- function handleHash() {
+ function handleHash(event) {
+   if(event?.type==='popstate')direction.current='back';
    const [hash,section]=window.location.hash.slice(1).split('/');
    if(special.includes(hash)) {setModal(hash);return;}
    setAccountSection(hash==='me'||hash==='mentor'?section||'':'');
@@ -162,7 +175,7 @@ function SignedInWorkspace({storage}) {
    setAccountSection(options.dashboard?'dashboard':key==='me'?options.section||'':'');
    if(options.date)setDate(options.date);
    else if (!['daily','sadhana'].includes(key)) setDate('');
-   setModal('');setPage(key);
+   direction.current='forward';setModal('');setPage(key);
    const nextHash='#'+key+(options.dashboard?'/dashboard':key==='me'&&options.section?'/'+options.section:'');
    if(location.hash!==nextHash){
      if(page==='me')history.replaceState({...history.state,hubScroll:window.scrollY},'');
@@ -172,7 +185,10 @@ function SignedInWorkspace({storage}) {
  }
  useEffect(()=>{
    handleHash();
-   const timeout=setInterval(()=>setNow(Date.now()),15000);
+   const tick=()=>{if(!document.hidden)setNow(Date.now());};
+   const visibility=()=>{document.documentElement.dataset.background=String(document.hidden);tick()};
+   const timeout=setInterval(tick,15000);
+   document.addEventListener('visibilitychange',visibility);
    window.addEventListener('hashchange',handleHash);window.addEventListener('popstate',handleHash);
    const before=event=>{event.preventDefault();setInstall(event);};
    window.addEventListener('beforeinstallprompt',before);
@@ -184,15 +200,19 @@ function SignedInWorkspace({storage}) {
        work.active?.postMessage({type:'cache-assets',paths:urls.filter(url=>url?.startsWith(location.origin+'/_next/static/')).map(url=>new URL(url).pathname)});
      }).catch(()=>{});
    }
-   return ()=>{clearInterval(timeout);clearTimeout(toastTimeout.current);window.removeEventListener('hashchange',handleHash);window.removeEventListener('popstate',handleHash);window.removeEventListener('beforeinstallprompt',before);};
+   return ()=>{clearInterval(timeout);document.removeEventListener("visibilitychange",visibility);delete document.documentElement.dataset.background;clearTimeout(toastTimeout.current);window.removeEventListener('hashchange',handleHash);window.removeEventListener('popstate',handleHash);window.removeEventListener('beforeinstallprompt',before);};
  },[]);
  useLayoutEffect(()=>{
    const root=document.documentElement;
    const media=window.matchMedia('(prefers-color-scheme: dark)');
-   const change=()=>{root.dataset.theme=prefs.theme.toLowerCase().replaceAll(' ','-');root.dataset.dark=String(prefs.appearance==='dark'||(prefs.appearance==='system'&&media.matches));root.dataset.motion=String(prefs.motion);root.dataset.reading=prefs.largeText?'large':'normal';root.lang=prefs.language;};
+   if(!ready)return;
+   const change=()=>{root.dataset.theme=prefs.theme.toLowerCase().replaceAll(' ','-');root.dataset.dark=String(prefs.appearance==='dark'||(prefs.appearance==='system'&&media.matches));root.dataset.motion=String(prefs.motion);root.dataset.reading=prefs.largeText?'large':'normal';root.lang=prefs.language;
+     const bg=getComputedStyle(root).getPropertyValue('--bg').trim();
+     try{window.Native?.systemBars?.(bg);if(window.Native?.installed)localStorage.setItem('sadhana.surface',bg)}catch{}
+   };
    change();media.addEventListener('change',change);
    return ()=>media.removeEventListener('change',change);
- },[prefs.theme,prefs.appearance,prefs.motion,prefs.language,prefs.largeText]);
+ },[ready,prefs.theme,prefs.appearance,prefs.motion,prefs.language,prefs.largeText]);
  function open(options) {
    if(options.modal==='account'){go('account');return;}
    if(options.focus) setFocus(options.focus==='study'&&!student&&!tracking(prefs)?'japa':options.focus);
@@ -245,7 +265,7 @@ function SignedInWorkspace({storage}) {
        oscillator.start();oscillator.stop(audio.currentTime+.35);oscillator.onended=()=>audio.close();
      } catch {}
    }
-   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':translate(prefs.language,'{count} rounds added.',{count:new Intl.NumberFormat(prefs.language).format(count)}),mala?undefined:()=>{update({[key]:null});setToast(null);});
+   notify(reached?'Hare Krishna! Your chanting goal is complete.':count===1?'One round added.':translate(prefs.language,'{count} rounds added.',{count:new Intl.NumberFormat(prefs.language).format(count)}),mala?undefined:()=>{update({[key]:null});setToast(null);},Boolean(reached));
    return key;
  }
  const messages=Object.keys(storage.conflicts).length;
@@ -267,7 +287,7 @@ function SignedInWorkspace({storage}) {
      const result=await connectedApi(userId,action,args);
      if(request!==inboxRequest.current)return false;
      if(!Array.isArray(result.items))throw new Error('Notifications could not be loaded.');
-     setInbox(result);
+     setInbox(old=>old&&JSON.stringify(old)===JSON.stringify(result)?old:result);
      setInboxError('');
      return true;
    } catch(error) {
@@ -278,7 +298,8 @@ function SignedInWorkspace({storage}) {
    }
  }
  useEffect(()=>{
-   const refresh=()=>{if(!document.hidden)void refreshInbox();};
+   let last=-Infinity;
+   const refresh=()=>{if(!document.hidden&&performance.now()-last>400){last=performance.now();void refreshInbox();}};
    refresh();
    const timer=setInterval(refresh,15000);
    window.addEventListener('focus',refresh);
@@ -385,14 +406,14 @@ function SignedInWorkspace({storage}) {
    <div className="app-body"><header className="topbar">
     <div className="breadcrumb"><a href="#home" onClick={pick('home')}>Workspace</a><ChevronRight size={13}/><strong>{translate(prefs.language,byKey[page]?.label||'Home')}</strong></div>
     <div className="mobile-brand"><a className="wordmark" href="#home" onClick={pick('home')}><span className="brand-mark"><Lotus size={27}/></span>Sadhana</a></div>
-    <div className="toolbar"><span className="sync-chip" role="status">{translate(prefs.language,storage.saveStatus)}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
+    <div className="toolbar"><span className="sync-chip" role="status" data-state={status==='Sync will retry'?'error':status==='Synced'&&!storage.pending?'done':'waiting'}>{translate(prefs.language,storage.saveStatus)}{status==='Sync will retry'&&<button className="clean-link" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</span><span className="date-chip"><CalendarDays size={15}/>{now&&dateLabel(today,prefs.language,{weekday:'long',month:'long',day:'numeric'})}</span>
       {!simple&&<button className={'icon-btn tool-menu '+(mobileActive==='more'?'active':'')} onClick={()=>setModal('more')} aria-label={translate(prefs.language,'More')} aria-expanded={modal==='more'}><Ellipsis size={20}/></button>}
       <button ref={notificationButton} className="icon-btn notify-btn" aria-label={translate(prefs.language,'Notifications')} aria-haspopup="dialog" aria-expanded={modal==='notifications'} aria-describedby={unread>0?'notification-count':undefined} onClick={()=>{setModal('notifications');void refreshInbox();}}><Bell size={17} aria-hidden="true"/>{unread>0&&<i className="notification-counter" aria-hidden="true">{unread>99?'99+':unread}</i>}</button>
       {unread>0&&<span id="notification-count" hidden>{translate(prefs.language,'{count} unread',{count:unread})}</span>}
       <button className="avatar" aria-label={simple?navTitle('me'):'Open profile'} onClick={()=>go(simple?'me':'account')}>{prefs.avatar?<img src={prefs.avatar} alt=""/>:displayName?displayName.split(/ +/).slice(0,2).map(x=>x[0].toUpperCase()).join(''):<UserRound size={17}/>}</button></div>
    </header>
    <main className="content" id="main-content" tabIndex={-1} aria-busy={!ready} data-view={page}>
-    {ready?<div className="view-enter" key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}{!simple&&analysisTabs.some(([key])=>key===page)&&<nav className="analysis-tabs no-print" aria-label={translate(prefs.language,'Sadhana Analysis')}>{analysisTabs.map(([key,label])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}>{translate(prefs.language,label)}</a>)}</nav>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<><Loading/>{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
+    {ready?<div className="view-enter" data-direction={direction.current} key={page==='admin'?`${page}-${canAdmin}`:page==='study'?`study-${studySection}`:page}>{page!=='me'&&typeof history!=='undefined'&&(history.state?.fromHub||['privacy','account-settings'].includes(page))&&<button className="clean-link hub-back no-print" onClick={()=>history.state?.fromHub?history.back():go('me')}>‹ {translate(prefs.language,'Back')}</button>}{!simple&&analysisTabs.some(([key])=>key===page)&&<nav className="analysis-tabs no-print" aria-label={translate(prefs.language,'Sadhana Analysis')}>{analysisTabs.map(([key,label])=><a key={key} href={'#'+key} onClick={pick(key)} aria-current={page===key?'page':undefined}>{translate(prefs.language,label)}</a>)}</nav>}<View key={page==='me'?accountSection:page} {...props} page={page}/></div>:<>{/retry|offline|unavailable/i.test(status)?<p role="alert">{translate(prefs.language,status)}</p>:<Loading/>}{/retry|offline|unavailable/i.test(status)&&<button className="secondary" onClick={storage.sync}>{translate(prefs.language,'Retry sync')}</button>}</>}
    </main>
    </div>
    <nav className="mobile-nav" aria-label="Mobile navigation" style={{'--nav-count':simple?mobile.length:5}}>{mobile.map(key=>{const {Icon}=byKey[key];return <a href={'#'+key} onClick={pick(key)} key={key} className={mobileActive===key?'active':''} aria-current={mobileActive===key?'page':undefined}><Icon aria-hidden="true"/>{prefs.language==='bn'?(key==='home'?(simple?'সাধনা':'হোম'):compactBengali[key]):navTitle(key)}</a>;})}</nav>
@@ -410,6 +431,8 @@ function SignedInWorkspace({storage}) {
    {modal==='onboarding'&&ready&&(simple&&!basePrefs.onboarded?<SimpleSetup {...props} prefs={{...basePrefs,name}} openAdvancedSetup={()=>setModal('detailed-setup')}/>:<Onboarding {...props} prefs={{...basePrefs,name}}/>)}
    {modal==='detailed-setup'&&ready&&<Onboarding {...props} prefs={{...basePrefs,name}}/>}
    {modal==='reset'&&<PasswordReset {...props}/>}
-   {toast&&<div className="toast" role="status"><Check size={17}/>{toast.text}{toast.undo&&<button onClick={toast.undo}>{translate(prefs.language,'Undo')}</button>}<button aria-label={translate(prefs.language,'Dismiss message')} onClick={()=>setToast(null)}><X size={14}/></button></div>}
+   {!pulled&&ready&&(/retry|offline|unavailable/i.test(status)||(slowSave&&saving))&&<button type="button" className="mobile-sync" data-error={status==='Sync will retry'} onClick={storage.sync} disabled={status!=='Sync will retry'}><span role="status">{translate(prefs.language,storage.saveStatus)}</span>{status==='Sync will retry'?' · '+translate(prefs.language,'Retry sync'):''}</button>}
+   {pulled&&<div className="pull-status" role="status">{translate(prefs.language,pulled)}</div>}
+   {toast&&<div className="toast" data-goal={toast.goal} role="status">{toast.goal?<Lotus size={26}/>:<Check size={17}/>}{toast.text}{toast.undo&&<button onClick={toast.undo}>{translate(prefs.language,'Undo')}</button>}<button aria-label={translate(prefs.language,'Dismiss message')} onClick={()=>setToast(null)}><X size={14}/></button></div>}
  </div></SectionGuidesVisible.Provider></Language.Provider>;
 }

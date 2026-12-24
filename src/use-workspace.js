@@ -121,7 +121,11 @@ export default function useWorkspace() {
  const sync=useCallback(async ()=>{
    const user=accountRef.current?.user;
    if (!user || workspace.current!==user.id || busy.current) return;
-   if (!navigator.onLine) {setStatus('Offline · pending sync');return;}
+   if (!navigator.onLine) {
+     const offline=Object.keys(current.current.pending).length?'Offline · pending sync':'Offline';
+     setStatus(offline);return offline;
+   }
+   if(Object.keys(current.current.pending).length)setStatus('Syncing…');
    busy.current=true;
    try {
      for (const [key,operation] of Object.entries(current.current.pending)) {
@@ -157,18 +161,21 @@ export default function useWorkspace() {
      if (changed||!latest.hydrated) set({...latest,docs,revisions,hydrated:true});
      setHydrated(true);
      if(window.Native?.alerts)setSyncedAt(Date.now());
-     setStatus(Object.keys(current.current.conflicts).length?'Review sync conflicts':Object.keys(current.current.pending).length?'Pending sync':'Synced');
-   } catch { if(workspace.current===user.id)setStatus('Sync will retry'); }
+     const result=Object.keys(current.current.conflicts).length?'Review sync conflicts':Object.keys(current.current.pending).length?'Pending sync':'Synced';
+     setStatus(result);return result;
+   } catch { if(workspace.current===user.id)setStatus('Sync will retry');return 'Sync will retry'; }
    finally { busy.current=false; }
  },[endSession,set]);
  useEffect(()=>{
    if (!account?.user || !ready) return;
    const trigger=()=>void sync();
    trigger();
-   const period=setInterval(trigger,10000);
+   const visible=()=>{if(!document.hidden)trigger();};
+   document.addEventListener('visibilitychange',visible);
+   const period=setInterval(visible,10000);
    window.addEventListener('online',trigger);
    window.addEventListener('offline',trigger);
-   return ()=>{clearInterval(period);window.removeEventListener('online',trigger);window.removeEventListener('offline',trigger);};
+   return ()=>{clearInterval(period);document.removeEventListener("visibilitychange",visible);window.removeEventListener('online',trigger);window.removeEventListener('offline',trigger);};
  },[account?.user?.id,ready,sync]);
  useEffect(()=>{
    if (!ready || !account?.user || !Object.keys(data.pending).length) return;

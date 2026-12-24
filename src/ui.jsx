@@ -1,5 +1,5 @@
 'use client';
-import { createContext, isValidElement, useContext, useEffect, useId, useRef } from 'react';
+import { createContext, isValidElement, useContext, useEffect, useId, useRef, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, CircleAlert, Info, Plus, X } from 'lucide-react';
 import { dateLabel, shift } from './model.mjs';
 import { translate } from './localization.mjs';
@@ -22,16 +22,49 @@ export function Ring({value,size=108,children,color='var(--gold)',label}) {
  </div>;
 }
 export function Modal({title,description,children,close,className='',lang,focusHeading=false}) {
+ const [confirm,ask]=useState(false);
+ const dirty=useRef(false);
+ const closing=useRef(false);
+ const drag=useRef(null);
  const modal=useRef(null); const heading=useRef(null); const titleId=useId();const descriptionId=useId();
  const t=useText();
  useEffect(()=>{
    const dialog=modal.current;
    dialog.showModal();
+   const fit=()=>dialog.style.setProperty('--viewport',Math.floor(window.visualViewport?.height||window.innerHeight)+'px');
+   fit();window.visualViewport?.addEventListener('resize',fit);
    if(focusHeading)heading.current?.focus({preventScroll:true});
-   return ()=>{if(dialog.open)dialog.close();};
+   return ()=>{window.visualViewport?.removeEventListener('resize',fit);if(dialog.open)dialog.close();};
  },[focusHeading]);
- return <dialog ref={modal} lang={lang} className={'modal '+className} aria-labelledby={titleId} aria-describedby={description?descriptionId:undefined} onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target===event.currentTarget)close();}}>
-   <section><div className="modal-top"><div><h2 id={titleId} ref={heading} tabIndex={focusHeading?-1:undefined}>{t(title)}</h2>{description&&<p id={descriptionId}>{t(description)}</p>}</div><button className="icon-btn" aria-label={t('Close')} onClick={close}><X size={19}/></button></div>{children}</section>
+ function resume(){
+  ask(false)
+  requestAnimationFrame(()=>modal.current?.querySelector('form input:not([type=hidden]),form textarea,form select')?.focus())
+ }
+ function dismiss(){
+  if(confirm){resume();return}
+  if(modal.current?.querySelector('form[aria-busy=true]'))return;
+  if(dirty.current){ask(true);return}
+  const dialog=modal.current
+  if(closing.current)return
+  if(!dialog?.animate||!className.includes('mobile-sheet')||document.documentElement.dataset.motion!=='true'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return close()
+  closing.current=true
+  const motion=dialog.animate([{opacity:1,transform:'none'},{opacity:.2,transform:'translateY(18px)'}],{duration:120,easing:'ease-in'})
+  dialog.inert=true;
+  motion.onfinish=motion.oncancel=()=>{dialog.inert=false;if(dialog.open){closing.current=false;close()}}
+ }
+ return <dialog onChangeCapture={event=>{
+    if(event.target.closest('form')&&event.target.matches('input:not([type=search]),textarea,select')&&
+      /record-modal|mobile-sheet/.test(className))dirty.current=true;
+   }} ref={modal} lang={lang} className={'modal '+className} aria-labelledby={titleId} aria-describedby={description?descriptionId:undefined} onCancel={event=>{event.preventDefault();event.stopPropagation();dismiss();}} onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>
+   <section><div className="modal-top"
+     onTouchStart={event=>{drag.current=className.includes('mobile-sheet')&&!event.target.closest('button')&&event.touches.length===1&&!modal.current.scrollTop?event.touches[0]:null}}
+     onTouchEnd={event=>{const start=drag.current,end=event.changedTouches[0];drag.current=null
+      if(start&&end&&start.identifier===end.identifier&&!event.touches.length&&end.clientY-start.clientY>86&&Math.abs(end.clientX-start.clientX)<35)dismiss()
+     }}><div><h2 id={titleId} ref={heading} tabIndex={focusHeading?-1:undefined}>{t(title)}</h2>{description&&<p id={descriptionId}>{t(description)}</p>}</div><button className="icon-btn" aria-label={t('Close')} onClick={dismiss}><X size={19}/></button></div>
+    {confirm&&<div role="alert" className="discard-panel"><strong>{t('Discard changes?')}</strong>
+     <button type="button" autoFocus className="primary" onClick={resume}>{t('Keep editing')}</button>
+     <button type="button" className="secondary" onClick={close}>{t('Discard changes')}</button></div>}
+    <div className="modal-content" hidden={confirm}>{children}</div></section>
  </dialog>;
 }
 export function SectionNote({guide}) {

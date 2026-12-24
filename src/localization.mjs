@@ -2,6 +2,14 @@ import {reportLabels} from './report-labels.mjs';
 import { tr } from './model.mjs';
 
 const entries = [
+  ['Haptic feedback','স্পর্শে কম্পন','स्पर्श प्रतिक्रिया'],
+  ['Pull to sync','সিঙ্ক করতে টানুন','सिंक करने के लिए खींचें'],
+  ['Release to sync','সিঙ্ক করতে ছেড়ে দিন','सिंक करने के लिए छोड़ें'],
+  ['Sync already running','সিঙ্ক চলছে','सिंक जारी है'],
+  ['Syncing…','সিঙ্ক হচ্ছে…','सिंक हो रहा है…'],
+  ['Discard changes?','পরিবর্তন বাতিল করবেন?','बदलाव हटाएँ?'],
+  ['Keep editing','সম্পাদনা চালিয়ে যান','संपादन जारी रखें'],
+  ['Discard changes','পরিবর্তন বাতিল করুন','बदलाव हटाएँ'],
   ['Add a round', 'এক রাউন্ড যোগ', 'एक माला जोड़ें'],
   ['Mark Arati', 'আরতি লিখুন', 'आरती दर्ज करें'],
   ['Log reading', 'পাঠ যোগ', 'पाठ जोड़ें'],

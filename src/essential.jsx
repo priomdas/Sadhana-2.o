@@ -130,7 +130,7 @@ export default function EssentialDay(props) {
    <Ring value={goals.length?100*done/goals.length:0} size={68} color="#f1c582" label={progressLabel}><Lotus size={30}/></Ring>
    <div className="goal-count">
     <h2>{t('Daily progress')}</h2>
-    <strong>{goals.length?n(Math.round(100*done/goals.length))+'%':'—'}</strong>
+    <strong key={done+":"+goals.length}>{goals.length?n(Math.round(100*done/goals.length))+'%':'—'}</strong>
     <p>{goals.length&&!remaining?t('All goals complete'):goals.length?t('{done} done · {left} left',{done:n(done),left:n(remaining)}):t('No goals selected')}</p>
    </div>
    <div className="v3-progress-rounds" aria-live="polite">
@@ -146,8 +146,8 @@ export default function EssentialDay(props) {
     <h2>{t('Nidra & Jagaran')}</h2>
     <div className="v3-rest-track"><button className="v3-rest-time" onClick={()=>setSheet({kind:'bed'})}><Moon size={16} aria-hidden="true"/><span>{t('Previous bedtime')}<strong>{displayTime(rest.bedTime)}</strong>{rest.bedTime&&<small>{dateLabel(rest.bedDate,prefs.language,{month:'short',day:'numeric'})}</small>}</span><ChevronRight size={16} aria-hidden="true"/></button>
      <button className="v3-rest-time" onClick={()=>setSheet({kind:'wake'})}><Sunrise size={16} aria-hidden="true"/><span>{t('Wake-up time')}<strong>{displayTime(rest.wakeTime)}</strong></span><ChevronRight size={16} aria-hidden="true"/></button></div>
-    <div className="rest-line" data-complete={rest.duration!==null} aria-hidden="true"><i/><i/></div>
-    <p className="v3-rest-estimate"><span>{t('Estimated rest interval')}</span><strong>{durationText(rest.duration,prefs.language,t)}</strong></p>
+    <div key={rest.bedTime+":"+rest.wakeTime} className="rest-line" data-complete={rest.duration!==null} aria-hidden="true"><i/><i/></div>
+    <p className="v3-rest-estimate"><span>{t('Estimated rest interval')}</span><strong key={rest.duration}>{durationText(rest.duration,prefs.language,t)}</strong></p>
     {rest.invalidOrder&&<p className="muted">{t('Bedtime is after the wake-up time. Check the dates and times.')}</p>}
     <button className="clean-link" onClick={()=>setSheet({kind:'actual'})}>{rest.actual===null?t('Add actual sleep (optional)'):t('Actual sleep')+' · '+durationText(rest.actual,prefs.language,t)}</button>
    </section>
@@ -162,7 +162,7 @@ export default function EssentialDay(props) {
     <button className="clean-link" onClick={()=>go('me',{section:'activities'})}>{t('Organize activities')}<ChevronRight size={15} aria-hidden="true"/></button>
    </section>
    <section className="v3-panel v3-japa"><div className="v3-section-head"><h2>{t('Japa')}</h2><Lotus size={25}/></div>
-    <div className="v3-japa-count"><strong>{n(current.count)} <small>/ {current.target?n(current.target):'—'}</small></strong><p>{!current.target?t('No saved goal'):t('{count} rounds remaining',{count:n(Math.max(0,current.target-current.count))})}</p></div>
+    <div className="v3-japa-count"><strong key={current.count}>{n(current.count)} <small>/ {current.target?n(current.target):'—'}</small></strong><p>{!current.target?t('No saved goal'):t('{count} rounds remaining',{count:n(Math.max(0,current.target-current.count))})}</p></div>
     {beads}
     <dl className="round-times">{chantingBands.filter(label=>bands[label]>0).map(label=><div key={label}><dt>{t(label)}</dt><dd>{n(bands[label])}</dd></div>)}</dl>
     <div className="v3-japa-actions"><button className="secondary" aria-label={t('Remove one round')} onClick={removeRound} disabled={!current.rounds.length}><Minus size={18} aria-hidden="true"/></button>

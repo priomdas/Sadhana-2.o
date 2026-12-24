@@ -14,6 +14,7 @@ import './public-info.css';
 import './refinement.css';
 import './smart-report.css';
 import './administration.css';
+import './motion.css';
 export const metadata = {
   other:{'sadhana-version':release.version},
   title: 'Sadhana — Your Daily Spiritual Journey',
