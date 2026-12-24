@@ -2,27 +2,30 @@
     "schema":  1,
     "applicationId":  "app.sadhana.practice",
     "channel":  "stable",
-    "versionCode":  40013,
+    "versionCode":  40014,
     "versionName":  "4.0.0",
     "minimumVersionCode":  1,
-    "date":  "2026-12-24T06:59:24Z",
+    "date":  "2026-12-24T10:31:41Z",
     "importance":  "optional",
     "minSdk":  26,
-    "bytes":  13723904,
-    "sha256":  "3bea3cb679da1bb9800973abe324b537020b651ce288546e98eeeac5416009b5",
-    "url":  "https://github.com/priomdas/Sadhana-2.o/releases/download/android-stable-40013/Sadhana-40013.apk",
+    "bytes":  13729668,
+    "sha256":  "77fce91d2ec7ef3cab907d75c9374deb97da6f07104da5126620233606cdbea6",
+    "url":  "https://github.com/priomdas/Sadhana-2.o/releases/download/android-stable-40014/Sadhana-40014.apk",
     "notes":  {
                   "en":  [
-                             "Administration now shows account, group and report totals first.",
-                             "Announcement forms, member actions and audit history are easier to use on smaller screens."
+                             "Gentler motion, Japa feedback and clearer sleep and sync states.",
+                             "Optional Android haptics in Accessibility. Pull down on the daily page to sync.",
+                             "Focus and study clocks now pause display work while hidden."
                          ],
                   "bn":  [
-                             "অ্যাডমিন পেজের শুরুতেই অ্যাকাউন্ট, গ্রুপ ও রিপোর্টের সংখ্যা দেখুন।",
-                             "ছোট স্ক্রিনে ঘোষণা লেখা, সদস্যদের রোল ও রিপোর্ট দেখা এবং অডিটের ইতিহাস পড়া সহজ হয়েছে।"
+                             "জপ, ঘুমের সময় আর সিঙ্কের অবস্থা আরও সহজে দেখুন।",
+                             "অ্যাক্সেসিবিলিটি থেকে স্পর্শে কম্পন চালু করতে পারেন। সিঙ্ক করতে দৈনিক পাতায় নিচে টানুন।",
+                             "আড়ালে থাকলে ফোকাস ও পড়ার ঘড়ির প্রদর্শন থামে, সময়ের হিসাব থাকে।"
                          ],
                   "hi":  [
-                             "प्रशासन में खातों, समूहों और रिपोर्ट की संख्या सबसे ऊपर देखें।",
-                             "छोटी स्क्रीन पर घोषणाएँ लिखना, सदस्यों की भूमिकाएँ और रिपोर्ट देखना और गतिविधि इतिहास पढ़ना आसान हुआ है।"
+                             "जप, विश्राम और सिंक की स्थिति अधिक स्पष्ट है।",
+                             "सुलभता में स्पर्श प्रतिक्रिया चुनें। सिंक करने के लिए दैनिक पृष्ठ नीचे खींचें।",
+                             "ऐप छिपा होने पर भी फ़ोकस और अध्ययन समय का हिसाब रहता है।"
                          ]
               }
 }
