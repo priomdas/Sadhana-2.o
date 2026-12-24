@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.sadhana.practice",
+      "sha256_cert_fingerprints": [
+        "E9:3F:D5:2B:C6:B4:EC:BF:48:94:B8:B5:2E:A5:91:74:55:97:61:E7:AF:6C:00:55:D5:B8:12:E7:C7:C3:50:74"
+      ]
+    }
+  }
+]
